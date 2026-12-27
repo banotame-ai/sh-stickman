@@ -56,6 +56,8 @@ text-shadow:3px 3px 0 #E2412F,-1px -1px 0 #fff;transform:rotate(-3deg);font-styl
 .tab{flex:1;border:3px solid var(--ink);border-radius:14px;background:#fff;font-size:16px;font-weight:800;min-height:52px;padding:2px 6px;line-height:1.15}
 .tab small{display:block;font-size:12px;font-weight:700;opacity:.7}
 .tab.on{background:var(--ink);color:#fff}
+.tab{word-break:keep-all}
+@media (max-width:430px){.tab{font-size:13.5px;padding:2px 3px;white-space:nowrap}}
 .wbody{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:6px}
 #wGrid{flex:0 0 auto;display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:4px 2px 6px;scroll-snap-type:x mandatory;touch-action:pan-x}
 .card{flex:0 0 96px;height:116px;border:3px solid #999;border-radius:16px;background:#fff;position:relative;padding:2px;display:flex;flex-direction:column;align-items:center;scroll-snap-align:start}
@@ -1926,7 +1928,7 @@ const UI={
     const rs=$('resStars'); rs.innerHTML=''; rs.style.display=win?'block':'none';
     if(win){for(let i=0;i<3;i++){const s=document.createElement('i'); s.textContent='⭐'; if(i>=stars) s.className='off'; rs.appendChild(s); setTimeout(()=>{s.classList.add('pop'); if(i<stars) sfx('star',null);},250+i*280);}}
     $('resNew').style.display=win&&newUnlock?'block':'none';
-    $('resMsg').textContent=win?(n===3?'모든 스테이지 클리어! 🎉 대무쌍 달성!':'별 '+stars+'개를 받았어요! 무찌른 적 '+G.kos+'명 · 최고 '+G.bestCombo+' 연타'):'괜찮아요! 별이 기다려요. 다시 도전!';
+    $('resMsg').textContent=win?(n===3?'모든 스테이지 클리어! 🎉 대무쌍 달성!':'별 '+stars+'개를 받았어요! 무찌른 적 '+G.kos+'명'+(G.bestCombo>0?' · 최고 '+G.bestCombo+' 연타':'')):'괜찮아요! 별이 기다려요. 다시 도전!';
     $('btnNext').style.display=win&&n<3?'block':'none';
     $('btnRetry').textContent=win?'다시':'다시 도전';
     openModal('mdResult');

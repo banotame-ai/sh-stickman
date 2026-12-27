@@ -394,10 +394,20 @@ const SCROLL_FN = () => { const vw = innerWidth, vh = innerHeight, de = document
     await page.evaluate(() => localStorage.clear()); await page.reload(); await page.waitForFunction(() => window.__game);
     const g7 = await page.evaluate(async () => {
       const g = window.__game; const b = g.bench(600);
+      // 참고: 적 36 + 파티클 풀 400 상태에서 step(1/60)(update+render) 1프레임 비용
+      g.setAuto(false); g.startStage(1); g.setSpawn(false); g.step(0.8); const G = g.G; G.hp = 1e9;
+      const types = ['soldier', 'spear', 'shield', 'archer'];
+      for (let i = 0; i < 36; i++) { const a = i * Math.PI * 2 / 36, r = 90 + (i % 4) * 40; const e = g.spawnEnemy(types[i % 4], G.p.x + Math.cos(a) * r, G.p.y + Math.sin(a) * r); e.hp = e.hpMax = 1e9; }
+      g.step(0.5); let fsum = 0, fmax = 0, maxParts = 0; const N = 180;
+      for (let i = 0; i < N; i++) { if (i % 60 === 0) g.setGauge(100); if (G.p.state === 'idle') { if (G.gauge >= 100) g.tapMusou(); else if (G.p.heavyCd <= 0) g.tapHeavy(); else g.tapAttack(); }
+        for (let k = 0; k < 400; k++) { const q = G.parts[k]; if (!q.on) { q.on = true; q.type = ['star', 'petal', 'ember', 'spark'][k % 4]; q.x = G.p.x + Math.random() * 400 - 200; q.y = G.p.y + Math.random() * 300 - 150; q.vx = q.vy = 0; q.life = q.max = 1; q.size = 4; q.color = '#FFD93D'; q.drag = 1; q.g = 0; } }
+        const t0 = performance.now(); g.step(1 / 60); const dt = performance.now() - t0; fsum += dt; fmax = Math.max(fmax, dt); maxParts = Math.max(maxParts, G.partCount); }
+      const frame = { avgMs: +(fsum / N).toFixed(2), maxMs: +fmax.toFixed(2), enemies: g.getSnapshot().enemyCount, parts: maxParts };
+      g.stopStage(); G.hp = 100;
       g.setAuto(true); g.startStage(1); await new Promise(r => setTimeout(r, 400));
       const ts = []; await new Promise(res => { const f = (t) => { ts.push(t); if (ts.length < 121) requestAnimationFrame(f); else res(); }; requestAnimationFrame(f); });
       const fps = 120 / ((ts[120] - ts[0]) / 1000); g.stopStage(); g.show('title');
-      return { bench: b, fps: Math.round(fps * 10) / 10 };
+      return { bench: b, fps: Math.round(fps * 10) / 10, frame };
     });
     check('G7', 'bench(600) 평균 update ≤ 5ms (rAF fps 참고 기록)', g7.bench.updateMs <= 5, g7);
     await tctx.close();
