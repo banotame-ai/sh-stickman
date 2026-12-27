@@ -167,7 +167,7 @@ background:rgba(9,11,24,.97);border:3px solid var(--gold);border-radius:18px;pad
 #hudCombo{font-size:24px;font-weight:900;color:#fff;-webkit-text-stroke:1.5px #000;paint-order:stroke;text-shadow:2px 2px 0 #000;display:none;white-space:nowrap;margin-top:8px}
 #hudCombo.hot{color:#FF9A3D}
 #btnPause{width:52px;height:52px;border-radius:14px;border:3px solid #07080e;background:var(--paper);color:var(--ink);font-size:22px;font-weight:900;padding:0;pointer-events:auto;touch-action:none}
-#banner{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);font-size:30px;font-weight:900;color:#fff;-webkit-text-stroke:2px #000;paint-order:stroke;text-shadow:3px 3px 0 #000;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s}
+#banner{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);font-size:min(30px,6.4vw);font-weight:900;color:#fff;-webkit-text-stroke:2px #000;paint-order:stroke;text-shadow:3px 3px 0 #000;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s}
 #banner.on{opacity:1}
 #smallBanner{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);font-size:20px;font-weight:900;color:#fff;-webkit-text-stroke:1.5px #000;paint-order:stroke;pointer-events:none;opacity:0;white-space:nowrap}
 #smallBanner.on{opacity:1}
@@ -209,7 +209,7 @@ background:radial-gradient(circle,rgba(255,255,255,.10),rgba(20,24,48,.55) 70%);
 #btnMusou.dim .in{opacity:.7}
 @keyframes pulse{from{transform:scale(1);filter:brightness(1)}to{transform:scale(1.06);filter:brightness(1.25)}}
 @media (max-height:480px){:root{--atk:76px;--sk:56px;--dsh:54px;--mus:64px;--gap:6px;--dp:50px;--stk:120px}
- .rb em{font-size:17px} #btnAtk em{font-size:22px} .rb span{font-size:14px}#btnAtk span{font-size:16px} .sk .sn{font-size:12px} .sk.long .sn{font-size:12px}
+ .rb em{font-size:17px} #btnAtk em{font-size:22px} .rb span{font-size:14px}#btnAtk span{font-size:16px} .sk .sn{font-size:11px;letter-spacing:-0.6px} .sk.long .sn{font-size:11.5px}
  #banner{font-size:24px}}
 @media (min-width:900px) and (min-height:600px){:root{--atk:88px;--sk:66px;--dsh:62px;--mus:76px;--stk:140px}}
 /* ===== modal ===== */
