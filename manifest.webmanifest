@@ -1,0 +1,17 @@
+{
+  "name": "졸라맨 무쌍",
+  "short_name": "졸라맨 무쌍",
+  "description": "검은 졸라맨 영웅이 18가지 무기로 몰려오는 적을 별로 펑! 무찌르는 아이용 2D 액션 게임",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "lang": "ko",
+  "background_color": "#FFF1D6",
+  "theme_color": "#FFF1D6",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
