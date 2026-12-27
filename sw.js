@@ -54,7 +54,8 @@ async function handleDoc(request) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 3000);
   try {
-    const res = await fetch(request, { signal: ctrl.signal, cache: 'no-store' });
+    // navigate 요청에는 init 을 붙일 수 없으므로 URL 로 새 요청을 만든다
+    const res = await fetch(new Request(request.url, { signal: ctrl.signal, cache: 'no-store', credentials: 'same-origin' }));
     clearTimeout(timer);
     if (res && res.ok) {
       const clean = await unredirect(res);

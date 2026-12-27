@@ -89,8 +89,8 @@ text-shadow:3px 3px 0 #E2412F,-1px -1px 0 #fff;transform:rotate(-3deg);font-styl
 }
 @media (orientation:portrait){ .wleft{display:flex;flex-direction:column;gap:6px} }
 @media (max-height:480px){
- .whead h2{font-size:18px} .tab{min-height:48px;font-size:14px} .tab small{display:inline;margin-left:3px}
- #wName{font-size:19px} #wDesc{font-size:13px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+ .whead h2{font-size:18px} .tab{min-height:48px;font-size:14px;white-space:nowrap;padding:2px 3px} .tab small{display:none}
+ #wName{font-size:19px} #wDesc{font-size:12.5px;line-height:1.25}
  .card{flex:0 0 84px;height:94px}.card canvas{width:72px;height:46px}.card .cn{font-size:13px}
  .dbtns .btn{min-height:52px;font-size:17px}
  .demoWrap{min-height:80px}
@@ -136,6 +136,7 @@ text-shadow:3px 3px 0 #E2412F,-1px -1px 0 #fff;transform:rotate(-3deg);font-styl
 #bossHp{position:relative;height:12px;border-radius:6px;background:#ddd;overflow:hidden}
 #bossHp i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#FFB300,#FF5E3A);width:100%}
 #bossHp u{position:absolute;top:0;bottom:0;width:2px;background:var(--ink)}
+@media (max-width:600px){#hudC{left:auto;right:calc(10px + var(--sar));transform:none;top:calc(66px + var(--sat));align-items:flex-end;width:190px}}
 #hudR{right:calc(10px + var(--sar));top:calc(8px + var(--sat));display:flex;align-items:flex-start;gap:8px}
 #hudCombo{font-size:24px;font-weight:900;color:#fff;-webkit-text-stroke:1.5px var(--ink);paint-order:stroke;text-shadow:2px 2px 0 var(--ink);display:none;white-space:nowrap;margin-top:8px}
 #hudCombo.hot{color:#FF7A00}
@@ -1657,12 +1658,12 @@ function renderWorld(W,ctx,cw,ch,dpr){
 }
 function drawPlayer(ctx,W){
   const p=W.p, w=W.weaponDef;
-  if(p.invT>0&&p.state!=='dash'&&p.state!=='musou'&&p.state!=='heavy'&&((W.rt*16)|0)%2===0) return;
+  const blink=p.invT>0&&p.state!=='dash'&&p.state!=='musou'&&p.state!=='heavy'&&((W.rt*14)|0)%2===0;
   const ps=playerPose(W), wa=playerWeaponAng(W);
   if(p.state==='atk'||p.state==='heavy'){const a=p.state==='atk'?p.sw.ang:p.act.ang; const c=Math.cos(a); if(Math.abs(c)>0.1) p.fx=c>0?1:-1;}
   if(p.state==='musou'&&!W.cutin.active){ctx.save(); ctx.globalAlpha=0.35; ctx.fillStyle=w.ink; ctx.beginPath(); ctx.ellipse(p.x,p.y,40,14,0,0,TAU); ctx.fill(); ctx.restore();}
   if(p.parryT>0){ctx.save(); ctx.strokeStyle=hexA(w.ink,0.8); ctx.lineWidth=4; ctx.beginPath(); ctx.arc(p.x+Math.cos(p.dir)*20,p.y-26+Math.sin(p.dir)*10,26,p.dir-1.2,p.dir+1.2); ctx.stroke(); ctx.restore();}
-  drawFigure(ctx,{x:p.x,y:p.y,s:1,face:p.fx,band:'#E2412F',pose:ps.pose,t:ps.t,wid:w.id,wAng:wa,wLen:p.wLen||null,moving:p.moving&&p.state==='idle',walk:p.walk,breath:p.breath,swingT:ps.t,shield:p.parryT>0});
+  drawFigure(ctx,{x:p.x,y:p.y,s:1,face:p.fx,band:'#E2412F',pose:ps.pose,t:ps.t,wid:w.id,wAng:wa,wLen:p.wLen||null,moving:p.moving&&p.state==='idle',walk:p.walk,breath:p.breath,swingT:ps.t,shield:p.parryT>0,alpha:blink?0.35:null});
 }
 function drawEnt(ctx,W,e){
   if(e.isDummy){drawDummy(ctx,e); return;}
@@ -1703,19 +1704,20 @@ function drawCutin(ctx,W,cw,ch){
   ctx.fillStyle=g; ctx.fillRect(-L/2,-bh/2,L,bh);
   ctx.fillStyle='rgba(255,255,255,0.85)'; ctx.fillRect(-L/2,-bh/2,L,4); ctx.fillRect(-L/2,bh/2-4,L,4);
   // 무기 실루엣 그림자
-  ctx.save(); ctx.translate(-Math.min(cw,ch)*0.42,0); const sc=bh/90; ctx.scale(sc*1.4,sc*1.4); ctx.globalAlpha=0.35; ctx.filter='none';
-  drawWeapon(ctx,w.id,-30,10,-0.6,w.look.len*1.0,0.3); ctx.globalAlpha=1;
-  drawFigure(ctx,{x:-6,y:30,s:0.75,face:1,band:'#E2412F',pose:'stance',t:0,wid:w.id,wAng:-1.2,breath:t*4}); ctx.restore();
+  const half=Math.min(cw*0.5,L/2); const sc=Math.min(bh/110,cw/260);
+  ctx.save(); ctx.translate(-half*0.62,bh*0.08); ctx.scale(sc,sc); ctx.globalAlpha=0.3;
+  drawWeapon(ctx,w.id,-34,-6,-0.7,w.look.len*1.3,0.3); ctx.globalAlpha=1;
+  drawFigure(ctx,{x:0,y:38,s:1,face:1,band:'#E2412F',pose:'stance',t:0,wid:w.id,wAng:-1.2,breath:t*4}); ctx.restore();
   // 글자
-  const fs=Math.max(26,Math.min(cw*0.075,bh*0.42));
+  const fs=Math.max(28,Math.min(cw*0.11,bh*0.36));
   ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.lineJoin='round';
   ctx.font='800 '+Math.round(fs*0.42)+'px system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif';
   ctx.lineWidth=5; ctx.strokeStyle=INKC; ctx.fillStyle='#fff'; const top=w.weaponName+' · '+w.name;
-  ctx.strokeText(top,fs*0.6,-bh*0.30); ctx.fillText(top,fs*0.6,-bh*0.30);
+  const tx=half*0.18; ctx.strokeText(top,tx,-bh*0.30); ctx.fillText(top,tx,-bh*0.30);
   ctx.font='900 '+Math.round(fs)+'px system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif';
-  ctx.lineWidth=8; ctx.strokeText(w.musou.name,fs*0.6,0); ctx.fillStyle='#fff'; ctx.fillText(w.musou.name,fs*0.6,0);
+  ctx.lineWidth=8; ctx.strokeText(w.musou.name,tx,0); ctx.fillStyle='#fff'; ctx.fillText(w.musou.name,tx,0);
   ctx.font='800 '+Math.round(fs*0.38)+'px system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif';
-  ctx.lineWidth=4; ctx.strokeText('무쌍 난무!',fs*0.6,bh*0.31); ctx.fillStyle='#FFE066'; ctx.fillText('무쌍 난무!',fs*0.6,bh*0.31);
+  ctx.lineWidth=4; ctx.strokeText('무쌍 난무!',tx,bh*0.31); ctx.fillStyle='#FFE066'; ctx.fillText('무쌍 난무!',tx,bh*0.31);
   ctx.restore();
 }
 /* 배경 (스테이지 시작 때 1회) */
@@ -2012,7 +2014,7 @@ function fitCanvas(c,maxLong){const cw=Math.max(1,c.clientWidth), ch=Math.max(1,
   const W=Math.round(cw*dpr), H=Math.round(ch*dpr); if(c.width!==W||c.height!==H){c.width=W; c.height=H;} return {cw,ch,dpr};}
 function resizeAll(){
   if(screen==='play'){const r=fitCanvas(cv,1400); CV.cw=r.cw; CV.ch=r.ch; CV.dpr=r.dpr; G.cam.zoom=clamp(Math.min(r.cw,r.ch)/520,0.75,1.15);}
-  if(screen==='weapons'){const r=fitCanvas(dcv,900); DEMO.view_=r; DEMO.cam.zoom=clamp(Math.min(r.ch/250,r.cw/330),0.45,1.3);}
+  if(screen==='weapons'){const r=fitCanvas(dcv,900); DEMO.view_=r; DEMO.cam.zoom=clamp(Math.min(r.ch/250,r.cw/330),0.45,1.75);}
   if(screen==='title'){UI.tview=fitCanvas(tcv,700);}
 }
 let AUTO=true, lastTs=0, acc=0;
@@ -2078,7 +2080,7 @@ window.__game={
   tapAttack:()=>pressAtk(G), tapHeavy:()=>pressHeavy(G), tapDash:()=>pressDash(G), tapMusou:()=>pressMusou(G),
   setDir(dx,dy){input.ext.x=+dx||0; input.ext.y=+dy||0; recomputeInput(); return {mx:input.mx,my:input.my};},
   step, setAuto(b){AUTO=!!b; return AUTO;}, bench, fxLog, sfxLog, input, demoWeapon, getSnapshot,
-  setSpawn(b){G.noSpawn=!b; return !G.noSpawn;}, get DEMO(){return DEMO;}, get actLog(){return G.actLog;}, releaseAll
+  setSpawn(b){G.noSpawn=!b; return !G.noSpawn;}, clearEnts(){while(G.ents.length) removeEnt(G,G.ents.length-1); G.eshots.length=0; G.shots.length=0; G.boss=null; return true;}, get DEMO(){return DEMO;}, get actLog(){return G.actLog;}, releaseAll
 };
 
 function boot(){
