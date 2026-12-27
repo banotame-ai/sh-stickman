@@ -4,7 +4,7 @@
 무기마다 **색깔·실루엣·콤보 3타·강공격·무쌍 난무·2D 이펙트·효과음**이 전부 다릅니다.
 
 - **배포(예정)**: https://banotame-ai.github.io/sh-stickman/ (GitHub Pages, Public)
-- **버전**: `v1-0` · 서비스워커 캐시 `sh-stickman-v1-0` (TASK 001 — 첫 발주 · 워커 구현 대기)
+- **버전**: `v1-0` · 서비스워커 캐시 `sh-stickman-v1-0` (TASK 001 구현 완료 · 검증 PASS 37 / FAIL 0 — `node tests/verify-v1-0.js`)
 - **대상 기기**: 갤럭시 탭 S8 가로 1024×768 (기준) · 갤럭시 울트라 폰 390×844 세로 / 844×390 가로 · 60fps 목표
 - **기술**: 단일 `index.html` (인라인 CSS + JS, Canvas 2D) · 외부 CDN/이미지/폰트 **0** · Web Audio 합성 효과음(오디오 파일 0) · `localStorage` 전용 · 오프라인 PWA
 - **설치**: 주소를 연 뒤 타이틀의 `📲 앱 설치` 또는 크롬 `⋮ → 앱 설치`. 삼성 인터넷은 `≡ → 현재 페이지 추가 → 홈 화면에 추가`
