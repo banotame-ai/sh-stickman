@@ -26,36 +26,48 @@ function segDist(px, py, ax, ay, bx, by) {
   const dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy || 1)));
   return Math.hypot(px - (ax + dx * t), py - (ay + dy * t));
 }
-// 단위 좌표(0~1) 도형 목록 — 뒤에 있을수록 위에 칠함
-const INK = hex('#14161f'), CREAM = hex('#FFF1D6'), RED = hex('#E2412F'), GOLD = hex('#FFB627'), GOLD2 = hex('#FF7A00'), WHITE = [255, 252, 244];
+// 단위 좌표(0~1) 도형 목록 — v2: 남색 밤하늘 · 붉은 달 · 먹선 원 · 셀 셰이딩 무협 영웅(두건·머리끈·검)
+const INK = hex('#14161f'), NAVY = hex('#0E1236'), NAVY2 = hex('#232A66'), MOON = hex('#D8452F'), MOON2 = hex('#FF8A6A'),
+  RIM = hex('#FFC94A'), BAND = hex('#E2412F'), STEEL = hex('#E6F0FF'), GOLD = hex('#FFB627'), WHITE = [255, 252, 244], HI = hex('#3C4666');
 function shade(x, y) {
-  // 반환: [r,g,b] (안티앨리어싱은 바깥에서 슈퍼샘플)
-  let c = CREAM;
-  const cx = 0.5, cy = 0.5, r = Math.hypot(x - cx, y - cy);
-  // 연한 원 배경
-  if (r < 0.40) c = [255, 226, 168];
-  // 붓글씨 원 (한쪽이 열린 링)
-  const ang = Math.atan2(y - cy, x - cx);
-  const ringW = 0.035 + 0.02 * Math.sin(ang * 1.5 + 1);
-  if (Math.abs(r - 0.40) < ringW && !(ang > -1.3 && ang < -0.75)) c = INK;
-  // 검 (오른쪽 위로)
-  const hx = 0.60, hy = 0.47, tx = 0.82, ty = 0.16;
-  if (segDist(x, y, hx, hy, tx, ty) < 0.028) c = GOLD;
-  if (segDist(x, y, hx + 0.005, hy - 0.01, tx - 0.01, ty + 0.012) < 0.008) c = WHITE;
-  if (segDist(x, y, 0.565, 0.43, 0.64, 0.51) < 0.016) c = GOLD2; // 가드
-  if (segDist(x, y, 0.56, 0.51, 0.60, 0.47) < 0.016) c = hex('#5a3a1e');
-  // 졸라맨 (먹빛 선)
-  const L = 0.03;
-  const lines = [[0.47, 0.47, 0.47, 0.64], [0.47, 0.64, 0.38, 0.80], [0.47, 0.64, 0.57, 0.80], [0.47, 0.50, 0.58, 0.50], [0.47, 0.50, 0.37, 0.58]];
-  for (const s of lines) if (segDist(x, y, ...s) < L) c = INK;
-  // 머리
-  const hr = Math.hypot(x - 0.47, y - 0.385);
-  if (hr < 0.075) c = hr > 0.052 ? INK : WHITE;
-  // 붉은 두건 + 꼬리
-  if (Math.abs(y - 0.365) < 0.016 && Math.abs(x - 0.47) < 0.075) c = RED;
-  if (segDist(x, y, 0.40, 0.365, 0.30, 0.34) < 0.014 || segDist(x, y, 0.40, 0.37, 0.31, 0.41) < 0.013) c = RED;
-  // 눈
-  if (Math.hypot(x - 0.50, y - 0.395) < 0.011) c = INK;
+  const cx = 0.5, cy = 0.5, r = Math.hypot(x - cx, y - cy), ang = Math.atan2(y - cy, x - cx);
+  // 밤하늘 그라디언트
+  const k = Math.min(1, Math.max(0, y));
+  let c = [NAVY[0] + (NAVY2[0] - NAVY[0]) * k, NAVY[1] + (NAVY2[1] - NAVY[1]) * k, NAVY[2] + (NAVY2[2] - NAVY[2]) * k];
+  // 붉은 달
+  const mr = Math.hypot(x - 0.66, y - 0.33);
+  if (mr < 0.2) { const t = mr / 0.2; c = [MOON2[0] + (MOON[0] - MOON2[0]) * t, MOON2[1] + (MOON[1] - MOON2[1]) * t, MOON2[2] + (MOON[2] - MOON2[2]) * t]; }
+  else if (mr < 0.26) { const a = (0.26 - mr) / 0.06 * 0.35; c = c.map((v, i) => v * (1 - a) + MOON[i] * a); }
+  // 먹선 원 (붓 굵기 변화 + 열린 구간)
+  const ringW = 0.03 + 0.022 * Math.sin(ang * 1.3 + 0.8);
+  if (Math.abs(r - 0.41) < ringW && !(ang > -2.2 && ang < -1.75)) c = INK;
+  if (Math.abs(r - 0.41 - ringW) < 0.006 && ang > -0.6 && ang < 1.2) c = RIM;
+  // 검 (오른쪽 위로) — 림 → 날
+  const hx = 0.58, hy = 0.50, tx = 0.86, ty = 0.14;
+  if (segDist(x, y, hx, hy, tx, ty) < 0.034) c = INK;
+  if (segDist(x, y, hx, hy, tx, ty) < 0.022) c = STEEL;
+  if (segDist(x, y, hx + 0.01, hy - 0.016, tx - 0.004, ty + 0.01) < 0.006) c = RIM;
+  if (segDist(x, y, 0.54, 0.455, 0.63, 0.545) < 0.02) c = GOLD;
+  if (segDist(x, y, 0.53, 0.55, 0.575, 0.505) < 0.018) c = hex('#5a3a1e');
+  // 영웅 (림라이트 → 먹 본체)
+  const limbs = [[0.46, 0.50, 0.44, 0.66, 0], [0.44, 0.66, 0.34, 0.74, 0], [0.34, 0.74, 0.30, 0.86, 0], [0.44, 0.66, 0.52, 0.76, 0], [0.52, 0.76, 0.56, 0.87, 0], [0.46, 0.52, 0.53, 0.56, 0], [0.53, 0.56, 0.57, 0.51, 0], [0.46, 0.52, 0.37, 0.60, 0], [0.37, 0.60, 0.33, 0.66, 0]];
+  for (const s of limbs) if (segDist(x, y, s[0], s[1], s[2], s[3]) < 0.034) c = RIM;
+  for (const s of limbs) if (segDist(x, y, s[0], s[1], s[2], s[3]) < 0.024) c = INK;
+  // 몸통 테이퍼
+  if (segDist(x, y, 0.462, 0.50, 0.442, 0.66) < 0.036) c = INK;
+  if (segDist(x, y, 0.452, 0.52, 0.44, 0.62) < 0.007) c = HI;
+  // 도복 자락
+  if (y > 0.64 && y < 0.74 && x > 0.36 && x < 0.47 && (x - 0.36) > (0.74 - y) * 0.6) c = hex('#0E1220');
+  // 머리 + 림 + 하이라이트
+  const hr = Math.hypot(x - 0.47, y - 0.40);
+  if (hr < 0.085) c = RIM;
+  if (hr < 0.072) c = INK;
+  if (hr > 0.05 && hr < 0.062 && Math.atan2(y - 0.40, x - 0.47) < -1.4 && Math.atan2(y - 0.40, x - 0.47) > -2.7) c = HI;
+  // 두건 + 휘날리는 두 갈래 머리끈
+  if (Math.abs(y - 0.375 + (x - 0.47) * 0.05) < 0.014 && Math.abs(x - 0.47) < 0.074) c = BAND;
+  for (let i = 0; i < 2; i++) { const ox = 0.40, oy = 0.375 + i * 0.012; for (let t = 0; t < 1; t += 0.05) { const px = ox - t * 0.2, py = oy + Math.sin(t * 6 + i * 1.7) * 0.025 * t + t * 0.03; if (Math.hypot(x - px, y - py) < 0.013 * (1 - t * 0.5)) c = BAND; } }
+  // 눈 (먹 위 흰 눈매)
+  if (segDist(x, y, 0.49, 0.405, 0.525, 0.398) < 0.008) c = WHITE;
   return c;
 }
 function render(size) {
