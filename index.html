@@ -1830,6 +1830,7 @@ function musouFx(W,w,tk,p,R){
   const ra=Math.random()*TAU, rr=R*rand(0.3,0.9), rx=x+Math.cos(ra)*rr, ry=y+Math.sin(ra)*rr*0.8;
   if(f){ fxRing(W,w,{x,y:p.y,r:20,r2:R,wd:18,life:0.6,c:i1,c2:c2,tag:'final-ring:'+kind}); fx(W,'ring',{x,y:p.y,r:10,r2:R*0.75,wd:9,life:0.65,c:c1,w:id,tag:'final-ring2:'+kind});
     burst(W,'star',x,y,16,i1,380,{w:id,colors:[i1,c1,c2,'#fff'],life:0.9,size:6,tag:'final-stars'}); }
+  part(W,'spark',rx,ry,rand(-160,160),rand(-160,160),0.35,2,k%2?ac:c1); part(W,'star',rx,ry,rand(-90,90),rand(-120,20),0.6,4,k%2?c1:ac);
   if(w.sumi&&k%3===0&&!f) fxArc(W,w,{x,y,r:R*rand(0.4,0.75),a0:ra,a1:ra+rand(1.6,2.6),wd:18,life:0.3,c:ac,c2:c1,tag:'sumi-sweep:'+kind});
   switch(kind){
     case 'lotus': if(k===0&&!f) fx(W,'glyph',{x,y:p.y,r:R*0.7,life:w.musou.dur*0.85,c:i1,c2:c1,w:id,tag:'lotus-wheel',spin:1.5});
@@ -1886,7 +1887,7 @@ function musouFx(W,w,tk,p,R){
       if(f) burst(W,'star',x,y,22,c1,460,{w:id,colors:[c1,ac,'#fff'],size:7,tag:'genesis-burst'}); break;
     case 'ringsFire': fx(W,'ring',{x,y,r:R*(0.2+0.1*(k%6)),r2:R*(0.3+0.1*(k%6)),wd:5,life:0.3,c:k%2?c1:c2,w:id,tag:'fire-ring-layer'}); part(W,'ember',rx,ry,rand(-80,80),rand(-120,-20),0.6,4,k%2?c1:c2);
       if(k%5===0) fx(W,'bolt',{x:rx,y:ry+20,life:0.25,c:ac,c2:'#fff',w:id,tag:'storm-bolt',h:180}); if(f) burst(W,'ember',x,y,24,c2,420,{w:id,colors:[c1,c2,ac],size:5,tag:'flame-burst'}); break;
-    case 'thunder': fx(W,'arc',{x,y,r:R*0.65,a0:k*1.4,a1:k*1.4+3.6,wd:20,life:0.32,c:c1,c2:'#8B5A2B',w:id,tag:'thunder-axe-spin'}); if(k%2===0) fx(W,'bolt',{x:rx,y:ry+20,life:0.3,c:ac,c2:'#FFF6B0',w:id,tag:'mjolnir-bolt',h:240});
+    case 'thunder': burst(W,'spark',rx,ry,4,ac,300,{w:id,life:0.4,tag:'thunder-spark'}); fx(W,'arc',{x,y,r:R*0.65,a0:k*1.4,a1:k*1.4+3.6,wd:20,life:0.32,c:c1,c2:'#8B5A2B',w:id,tag:'thunder-axe-spin'}); if(k%2===0) fx(W,'bolt',{x:rx,y:ry+20,life:0.3,c:ac,c2:'#FFF6B0',w:id,tag:'mjolnir-bolt',h:240});
       if(f) for(let j=0;j<8;j++){fx(W,'crack',{pts:crackPts(x,p.y,j*TAU/8,R*1.1,7),life:1.2,c:'#8B5A2B',c2:ac,wd:6,w:id,tag:'thunder-crack'});} break;
   }
 }
