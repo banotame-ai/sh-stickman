@@ -4,7 +4,7 @@
 중국 무협 15종 · 서양 전설 무구 5종 · 특수 무기 2종 — **무기 22종 · 기술 66가지 · 무쌍 22가지 · 보법 대시 22가지 · 복장 9종**.
 
 - **배포(예정)**: https://banotame-ai.github.io/sh-stickman/ (GitHub Pages, 하위 경로 `/sh-stickman/`)
-- **버전**: `v2-0` · 서비스워커 캐시 `sh-stickman-v2-0` (TASK 002 · 검증 PASS 48 / FAIL 0 — `node tests/verify-v2-0.js <스크린샷 폴더>`)
+- **버전**: `v2-1` · 서비스워커 캐시 `sh-stickman-v2-1` (TASK 003 시각 보완 · 검증 `node tests/verify-v2-1.js <스크린샷 폴더>` — 결과는 [`REPORT.md`](REPORT.md))
 - **대상 기기**: 태블릿 1024×768 · 폰 390×844 세로 / 844×390 가로 · 60fps 목표
 - **기술**: 단일 `index.html`(인라인 CSS+JS, Canvas 2D) · 외부 CDN/폰트/요청 0 · Web Audio 합성 효과음 · `localStorage` 전용 · 오프라인 PWA
 - **설치**: 타이틀 `📲 앱 설치` 또는 크롬 `⋮ → 앱 설치` / 삼성 인터넷 `≡ → 현재 페이지 추가 → 홈 화면`
@@ -25,17 +25,17 @@
 - **수호용 안전**: 유혈·사망 0 — 맞은 적은 별과 먼지로 사라지고, 쓰러지면 "앗! 쓰러졌어요 — 다시 도전!".
 - **저장**: `localStorage` `stickmanMusou_v1` (v2 스키마, v1 세이브 자동 이전).
 
-발주서: [`TASK.md`](TASK.md) · 규칙: [`CLAUDE.md`](CLAUDE.md) · 결과: [`REPORT.md`](REPORT.md) · 제안: [`PROPOSALS.md`](PROPOSALS.md) · 이전 발주: [`TASK-v1-0-done.md`](TASK-v1-0-done.md)
+발주서: [`TASK.md`](TASK.md) · 규칙: [`CLAUDE.md`](CLAUDE.md) · 결과: [`REPORT.md`](REPORT.md) · 제안: [`PROPOSALS.md`](PROPOSALS.md) · 이전 발주: [`TASK-v2-0-done.md`](TASK-v2-0-done.md) · [`TASK-v1-0-done.md`](TASK-v1-0-done.md)
 
 ## 파일
 
 - `index.html` — 단일 파일 앱 (`window.__game` 테스트 핸들 포함)
-- `sw.js` — 서비스워커 (`sh-stickman-v2-0`, 항목별 프리캐시·unredirect·HTML network-first 3초·오프라인 카드)
+- `sw.js` — 서비스워커 (`sh-stickman-v2-1`, 항목별 프리캐시·unredirect·HTML network-first 3초·오프라인 카드)
 - `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`, `.nojekyll`
-- `assets/bg-moonlight.png` — 스테이지 1·타이틀 배경(제공 이미지, 프리캐시) · `assets/outfits-ref.png` — 복장 참고(앱에서 불러오지 않음)
+- `assets/bg-moonlight.png` — 스테이지 1·타이틀 배경(제공 이미지, 프리캐시) · `assets/outfits-ref.png`(복장)·`assets/weapons-ref.png`(HANDOFF-008 무기 10종)·`assets/enemies-ref.png`(HANDOFF-009 적·보스 6종) — 디자인 참고용, 앱에서 불러오지 않음(프리캐시 ❌)
 - `tools/make_icons.mjs` — 아이콘 생성 (`node tools/make_icons.mjs`)
-- `tests/verify-v2-0.js` — Playwright 검증: `node tests/verify-v2-0.js ../_qa/shots/sh-stickman-v2`
+- `tests/verify-v2-1.js` — Playwright 검증: `node tests/verify-v2-1.js ../_qa/shots/sh-stickman-v2-1` (R1·R2 기준 해시는 먼저 v2-0 코드에서 `--baseline` 으로 `<폴더>/baseline.json` 생성)
 
 ## 업데이트 방법
 
-HTML을 바꾸면 `APP_VER`(`v2-0` → `v2-1`)와 `sw.js` `CACHE_NAME`(`sh-stickman-v2-0` → `sh-stickman-v2-1`)을 함께 올립니다.
+HTML을 바꾸면 `APP_VER`(`v2-1` → `v2-2`)와 `sw.js` `CACHE_NAME`(`sh-stickman-v2-1` → `sh-stickman-v2-2`)을 함께 올립니다.
