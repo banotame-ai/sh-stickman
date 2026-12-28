@@ -1558,7 +1558,7 @@ const SPRITES_READY =() => typeof SPRITE_OUTFITS === 'undefined' || [SPRITE_OUTF
       const df2b = await np.evaluate(() => { const g = window.__game, r = {}; r.reload = [g.SAVE.outfit, g.SAVE.outfitAuto, g.SAVE.weapon]; r.back = g.setOutfitAuto(true); r.after = [g.SAVE.outfit, g.SAVE.outfitAuto];
         g.selectWeapon('knightsword'); r.arthur = g.SAVE.outfit; r.autoText = document.querySelector('#oAuto .ost').textContent; return r; });
       await np.waitForFunction(SPRITES_READY, null, { timeout: 15000 });
-      await np.evaluate(() => { const g = window.__game; g.show('weapons'); document.getElementById('btnOutfit').click(); }); await sleep(350); await shot(np, 'outfit-panel-auto.png');
+      await np.evaluate(() => { const g = window.__game; g.show('weapons'); document.getElementById('btnOutfit').click(); }); await sleep(350); await shot(np, 'outfit-panel-auto.png'); const df2c = await np.evaluate(() => ({ auto: window.__game.SAVE.outfitAuto, sel: document.getElementById('oAuto').classList.contains('sel'), outfit: window.__game.SAVE.outfit }));
       await np.evaluate(() => { document.getElementById('btnOutfitClose').click(); const g = window.__game; g.startStage(1); g.setSpawn(false); g.clearEnts(); g.step(0.4); }); await shot(np, 'auto-outfit-arthur.png');
       await np.evaluate(() => window.__game.stopStage());
       /* 구 세이브 이전 (§3-3 표 6줄 + 깨진 JSON) */
@@ -1571,10 +1571,10 @@ const SPRITES_READY =() => typeof SPRITE_OUTFITS === 'undefined' || [SPRITE_OUTF
       await np.evaluate(() => { const g = window.__game; g.startStage(1); g.setSpawn(false); g.clearEnts(); g.step(0.4); }); await shot(np, 'start-basic-1024.png');
       const basicSha = sha('assets/sprite-basic.png') === 'ab7e906caa04ec0d07c5195f400656752f3a13f321d48214d1a70a5aa5d22b31';
       const EXP_SEQ = 'huashan=huashan slin=shaolin knightsword=arthur arondight=lancelot greatsword=lionheart ea=gilgamesh cheonma=cheonma yeouibong=wukong sonlimgwon=shaolin wudang=basic manual=cheonma!';
-      check('DF2', '기본 복장 basic·자동 꺼짐 · outfitForWeapon 22종(매핑 11·basic 11) · 장착/구매 → 자동 복장 연쇄 · 수동 cheonma → 자동 꺼짐·새로고침 유지 · setOutfitAuto(true) → 현재 무기 복장 · #oAuto 맨 앞 + basic 먼저 · 구 세이브 이전 7줄 · sprite-basic.png 정본',
+      check('DF2', '기본 복장 basic·자동 꺼짐 · outfitForWeapon 22종(매핑 11·basic 11) · 장착/구매 → 자동 복장 연쇄 · 수동 cheonma → 자동 꺼짐·새로고침 유지 · setOutfitAuto(true) → 현재 무기 복장 · #oAuto 맨 앞 + basic 먼저 · 복장 패널 열기만으로 자동 꺼짐 0 · 구 세이브 이전 7줄 · sprite-basic.png 정본',
         df2.fresh.join() === 'basic,false,basic,basic' && df2.map.length === 0 && df2.mapN.join() === '11,11' && df2.seq === EXP_SEQ && df2.cards.split(',').slice(0, 2).join() === '__auto,basic' && df2.cards.split(',').length === 10 && !df2.autoSel && df2.cheonmaSel &&
-        df2b.reload.join() === 'cheonma,false,wudang' && df2b.back === true && df2b.after.join() === 'basic,true' && df2b.arthur === 'arthur' && /켜짐/.test(df2b.autoText) && Object.values(mig).every(m => m.ok) && basicSha,
-        { df2, df2b, mig, basicSha });
+        df2b.reload.join() === 'cheonma,false,wudang' && df2b.back === true && df2b.after.join() === 'basic,true' && df2b.arthur === 'arthur' && /켜짐/.test(df2b.autoText) && Object.values(mig).every(m => m.ok) && basicSha && df2c.auto === true && df2c.sel && df2c.outfit === 'arthur',
+        { df2, df2b, df2c, mig, basicSha });
 
       /* ---- CB2 타격 모션 ---- */
       const cb2u = await np.evaluate(() => { const g = window.__game, M = g.ATK_MOTION, r = { M: { windup: M.windup, hitstop: M.hitstop, ghostN: M.ghostN, recoil: M.recoil }, steps: [] };

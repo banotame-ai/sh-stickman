@@ -3822,7 +3822,7 @@ function bindUI(){
   on('btnInstall',()=>{ if(UI.deferred){UI.deferred.prompt(); UI.deferred.userChoice&&UI.deferred.userChoice.then(()=>{UI.deferred=null;}).catch(()=>{});} else openModal('mdInstall'); });
   on('btnWBack',()=>show('title')); on('btnGo',()=>show('stages')); on('btnStBack',()=>show('weapons'));
   on('btnDemo',()=>demoWeapon(SAVE.weapon,'showcase'));
-  on('btnOutfit',()=>{$('outfitPanel').classList.add('on'); selectOutfit(SAVE.outfit);});
+  on('btnOutfit',()=>{$('outfitPanel').classList.add('on'); UI.syncOutfitCards();});   // v3-3: 패널 열기만으로 자동 복장이 꺼지지 않게(선택 강조만 동기화)
   on('btnOutfitClose',()=>$('outfitPanel').classList.remove('on'));
   on('btnShopTitle',()=>openShop()); on('btnShopWeapons',()=>openShop()); on('btnShopPause',()=>openShop()); on('btnShopClose',()=>closeShop());
   ['tabCn','tabWest','tabSpecial'].forEach(t=>on(t,()=>{UI.renderWeaponTab($(t).dataset.cat); const first=WEAPONS.find(w=>w.cat===$(t).dataset.cat&&isOwned(w.id)); if(first&&WEAPON_BY_ID[SAVE.weapon].cat!==$(t).dataset.cat) selectWeapon(first.id); $('wGrid').scrollLeft=0; $('wGrid').scrollTop=0;}));
