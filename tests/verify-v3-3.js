@@ -1,14 +1,14 @@
-/* 졸라맨 무쌍 v3-2 — Playwright 검증 (TASK.md §8·§13) — v3-0 77검사 + v3-2 신규(SP5·SP6·EN1·VFX1·SC1~SC6·UI1·UI2)
-   사용: node tests/verify-v3-2.js [스크린샷 폴더]   (기본 ../_qa/shots/sh-stickman-v3-2/) */
+/* 졸라맨 무쌍 v3-3 — Playwright 검증 (TASK.md §8·§13) — v3-0 77검사 + v3-3 신규(SP5·SP6·EN1·VFX1·SC1~SC6·UI1·UI2)
+   사용: node tests/verify-v3-3.js [스크린샷 폴더]   (기본 ../_qa/shots/sh-stickman-v3-3/) */
 'use strict';
 const path = require('path'), http = require('http'), fs = require('fs'), crypto = require('crypto');
 let pw; try { pw = require('playwright'); } catch (e) { pw = require(path.resolve(__dirname, '../../_qa/node_modules/playwright')); }
 const ROOT = path.resolve(__dirname, '..');
-const OUT = path.resolve(process.argv[2] || path.join(ROOT, '../_qa/shots/sh-stickman-v3-2'));
+const OUT = path.resolve(process.argv[2] || path.join(ROOT, '../_qa/shots/sh-stickman-v3-3'));
 fs.mkdirSync(OUT, { recursive: true });
 const PORT = 8781, BASE = `http://localhost:${PORT}/sh-stickman/`;
 let MARK = null; const REQS = [];
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.json': 'application/json' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.jpg': 'image/jpeg', '.json': 'application/json' };
 const server = http.createServer((req, res) => {
   let u = decodeURIComponent(req.url.split('?')[0]); REQS.push(u);
   if (u === '/sh-stickman') { res.writeHead(301, { Location: '/sh-stickman/' }); return res.end(); }
@@ -105,8 +105,8 @@ const INIT = () => { window.__mk = (log) => log[log.length - 1] || null; window.
 async function newCtx(browser, vp, extra) { const c = await browser.newContext(Object.assign({ viewport: vp, deviceScaleFactor: 1, serviceWorkers: 'block', hasTouch: true }, extra || {})); await c.addInitScript(INIT); return c; }
 async function openGame(ctx, label, fresh, noGrant) {
   const page = await ctx.newPage(); watch(page, label);
-  await page.goto(BASE); await page.waitForFunction(() => window.__game && window.__game.VERSION === 'v3-2');
-  if (fresh) { await page.evaluate(() => localStorage.clear()); await page.reload(); await page.waitForFunction(() => window.__game && window.__game.VERSION === 'v3-2'); }
+  await page.goto(BASE); await page.waitForFunction(() => window.__game && window.__game.VERSION === 'v3-3');
+  if (fresh) { await page.evaluate(() => localStorage.clear()); await page.reload(); await page.waitForFunction(() => window.__game && window.__game.VERSION === 'v3-3'); }
   await page.evaluate(() => window.__game.setAuto(false));
   /* v3-2: 22무기 전수 회귀 검사는 전 무기·전 기술 해금(Lv.3) 상태에서 v2-2 와 같은 기준으로 측정(TASK §6) */
   if (!noGrant) await page.evaluate(() => window.__game.grantAllWeapons(3));
@@ -329,9 +329,9 @@ const SPRITES_READY =() => typeof SPRITE_OUTFITS === 'undefined' || [SPRITE_OUTF
     let manOk = false; try { const j = JSON.parse(man); manOk = j.name === '졸라맨 무쌍' && j.short_name && j.icons.length === 2 && j.start_url === './' && j.scope === './' && j.id === './' && j.display === 'standalone' && j.lang === 'ko' && j.orientation === 'any' && /22가지 무기와 66가지 기술/.test(j.description); } catch (e) {}
     const pngOk = [['icon-192.png', 192], ['icon-512.png', 512], ['apple-touch-icon.png', 180]].map(([f, s]) => { try { const b = fs.readFileSync(path.join(ROOT, f)); return b.slice(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])) && b.readUInt32BE(16) === s && b.readUInt32BE(20) === s; } catch (e) { return false; } });
     const swNoCmt = swjs.replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
-    const s3 = /const CACHE_NAME = 'sh-stickman-v3-2'/.test(swjs) && /'\.\/assets\/bg-moonlight\.png'/.test(swjs.match(/PRECACHE = \[[^\]]*\]/)[0]) && /APP_VER='v3-2'/.test(html) && /href="\.\/manifest\.webmanifest"/.test(html) && /serviceWorker\.register\('\.\/sw\.js'\)/.test(html) && /\.\/assets\/bg-moonlight\.png/.test(html)
+    const s3 = /const CACHE_NAME = 'sh-stickman-v3-3'/.test(swjs) && /'\.\/assets\/bg-moonlight\.png'/.test(swjs.match(/PRECACHE = \[[^\]]*\]/)[0]) && /APP_VER='v3-2'/.test(html) && /href="\.\/manifest\.webmanifest"/.test(html) && /serviceWorker\.register\('\.\/sw\.js'\)/.test(html) && /\.\/assets\/bg-moonlight\.png/.test(html)
       && !/addAll/.test(swNoCmt) && /ignoreSearch:\s*true/.test(swjs) && /clients\.claim/.test(swjs) && /skipWaiting/.test(swjs) && /redirected/.test(swjs);
-    const tfiles = !fs.existsSync(path.join(ROOT, 'tests/verify-v1-0.js')) && fs.existsSync(path.join(ROOT, 'tests/verify-v3-2.js'));
+    const tfiles = !fs.existsSync(path.join(ROOT, 'tests/verify-v1-0.js')) && fs.existsSync(path.join(ROOT, 'tests/verify-v3-3.js'));
     check('S3', '문서 구조(CACHE_NAME v3-2·PRECACHE bg·APP_VER·manifest·register·아이콘 3장·테스트 파일)', s3 && manOk && pngOk.every(Boolean) && tfiles, { s3, manOk, pngOk, tfiles });
     /* v3-2 SP0 — 에셋 11장(영웅 9 + 적 1 + VFX 1) 정적 검사 · 테두리 alpha>10 개수 표(TASK §2-4) */
     const SPR = [['sprite-cheonma', 881541, '51f1b43a48e45a7994db111b548400fe4f263032b6a687d77f25d1e8be83f6c8', 0], ['sprite-wukong', 847510, '1f22a32a48f66e88fdce3c15e83e470093c9f007348de22a1b0d4a8d6c2618ce', 0], ['sprite-arthur', 989155, '318ae4f9b973e311e37a74ba020dc61e2d6bdaecc15282c17c4f84a5aeb99133', 0],
@@ -564,7 +564,7 @@ const SPRITES_READY =() => typeof SPRITE_OUTFITS === 'undefined' || [SPRITE_OUTF
     const o2b = await page.evaluate(() => ({ save: window.__game.SAVE.outfit, sel: document.querySelector('#oGrid .ocard[data-outfit="gilgamesh"]').classList.contains('sel') }));
     await page.click('#btnOutfitClose'); await sleep(150);
     const closed = await page.evaluate(() => getComputedStyle(document.getElementById('outfitPanel')).display === 'none');
-    await page.reload(); await page.waitForFunction(() => window.__game && window.__game.VERSION === 'v3-2');
+    await page.reload(); await page.waitForFunction(() => window.__game && window.__game.VERSION === 'v3-3');
     const persisted = await page.evaluate(() => window.__game.SAVE.outfit);
     check('O2', '#btnOutfit → 패널·9카드 · gilgamesh 탭 저장·선택 · 닫기 · 새로고침 유지 · #wDemo basic≠gilgamesh', o2a.visible && o2a.n === 9 && o2b.save === 'gilgamesh' && o2b.sel && closed && persisted === 'gilgamesh' && sigBasic.h !== sigGil.h, { o2a, o2b, closed, persisted, diff: sigBasic.h !== sigGil.h });
     check('L8a', '1024×768 복장 패널 9카드 뷰포트 안 · 미니 캔버스 채워짐 · 무스크롤', o2a.inside && o2a.filled && o2a.scroll, o2a);
@@ -705,7 +705,7 @@ const SPRITES_READY =() => typeof SPRITE_OUTFITS === 'undefined' || [SPRITE_OUTF
     check('G1', 'intro→wave · 적 ≤36 · wave 1→3 → 보스 「대나무 도깨비 대장」 · 스테이지 「달빛 매화 폭포」', g1.p0 === 'wave' && g1.maxEn <= 36 && g1.phase === 'boss' && g1.bossName === '대나무 도깨비 대장' && g1.bossBar && /달빛 매화 폭포/.test(g1.stageName), g1);
     await page.evaluate(() => { const g = window.__game; g.spawnEnemy('soldier', g.G.p.x + 120, g.G.p.y); g.spawnEnemy('spear', g.G.p.x - 140, g.G.p.y + 40); g.setGauge(60); g.step(0.6); }); await shot(page, 'play-boss-tablet.png'); await shot(page, 'boss-bamboo.png');
     const g2 = await page.evaluate(async () => { const g = window.__game, G = g.G; G.boss.hp = 0; g.step(2.0); return { modal: document.getElementById('mdResult').classList.contains('on'), title: document.getElementById('resTitle').textContent, stars: g.SAVE.stars[0], unlocked: g.SAVE.unlocked }; });
-    await page.reload(); await page.waitForFunction(() => window.__game && window.__game.VERSION === 'v3-2'); await page.evaluate(() => window.__game.setAuto(false));
+    await page.reload(); await page.waitForFunction(() => window.__game && window.__game.VERSION === 'v3-3'); await page.evaluate(() => window.__game.setAuto(false));
     const g2p = await page.evaluate(() => ({ stars: window.__game.SAVE.stars[0], unlocked: window.__game.SAVE.unlocked }));
     check('G2', '보스 HP 0 → clear → 결과 모달 「스테이지 클리어!」 · 별 ≥1 · 해금 ≥2 · 새로고침 유지', g2.modal && g2.title === '스테이지 클리어!' && g2.stars >= 1 && g2.unlocked >= 2 && g2p.stars >= 1 && g2p.unlocked >= 2, { g2, g2p });
     const g3 = {};
@@ -741,9 +741,9 @@ const SPRITES_READY =() => typeof SPRITE_OUTFITS === 'undefined' || [SPRITE_OUTF
     await shot(page, 'play-tablet-1024x768.png');
     // G6 저장
     const g6 = {};
-    for (const [k, raw] of [['bad', '{bad'], ['empty', '{}']]) { await page.evaluate((raw) => localStorage.setItem('stickmanMusou_v1', raw), raw); await page.reload(); await page.waitForFunction(() => window.__game && window.__game.VERSION === 'v3-2');
+    for (const [k, raw] of [['bad', '{bad'], ['empty', '{}']]) { await page.evaluate((raw) => localStorage.setItem('stickmanMusou_v1', raw), raw); await page.reload(); await page.waitForFunction(() => window.__game && window.__game.VERSION === 'v3-3');
       g6[k] = await page.evaluate(() => { const S = window.__game.SAVE; return S.v === 3 && S.weapon === 'slin' && S.outfit === 'cheonma' && S.pad === 'stick' && S.diff === 'easy' && S.stars.length === 3 && S.gold === 0 && JSON.stringify(S.owned) === '{"slin":1,"huashan":1}'; }); }
-    await page.evaluate(() => localStorage.setItem('stickmanMusou_v1', JSON.stringify({ v: 1, stars: [2, 1, 0], unlocked: 2, weapon: 'huashan', diff: 'normal', pad: 'dpad', kos: 12 }))); await page.reload(); await page.waitForFunction(() => window.__game && window.__game.VERSION === 'v3-2');
+    await page.evaluate(() => localStorage.setItem('stickmanMusou_v1', JSON.stringify({ v: 1, stars: [2, 1, 0], unlocked: 2, weapon: 'huashan', diff: 'normal', pad: 'dpad', kos: 12 }))); await page.reload(); await page.waitForFunction(() => window.__game && window.__game.VERSION === 'v3-3');
     g6.mig = await page.evaluate(() => { const S = window.__game.SAVE; return { v: S.v, pad: S.pad, outfit: S.outfit, stars: S.stars.join(), weapon: S.weapon, diff: S.diff, kos: S.kos, owned: S.owned, gold: S.gold }; });
     check('G6', '깨진 JSON·{} → 기본값(v3·gold 0·owned slin/huashan·outfit cheonma) · v1 세이브 이전(v3·stick·cheonma·별/무기/난이도/kos 유지)', g6.bad && g6.empty && g6.mig.v === 3 && g6.mig.pad === 'stick' && g6.mig.outfit === 'cheonma' && g6.mig.stars === '2,1,0' && g6.mig.weapon === 'huashan' && g6.mig.diff === 'normal' && g6.mig.kos === 12 && g6.mig.owned.huashan === 1 && g6.mig.gold === 0, g6);
     await page.evaluate(() => localStorage.clear());
@@ -828,7 +828,7 @@ const SPRITES_READY =() => typeof SPRITE_OUTFITS === 'undefined' || [SPRITE_OUTF
       const u = document.getElementById('dU'), ur = u.getBoundingClientRect(), y0 = G.p.y; u.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 32, clientX: ur.left + ur.width / 2, clientY: ur.top + ur.height / 2 })); g.step(0.2); const jz = G.p.z, jy = G.p.y === y0;
       window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 32 })); g.step(1.0); return { vis, dx: Math.round(dx), save: g.SAVE.pad, jz: Math.round(jz), jy }; });
     const ld = await page.evaluate(LAYOUT_FN, 56);
-    await page.reload(); await page.waitForFunction(() => window.__game && window.__game.VERSION === 'v3-2');
+    await page.reload(); await page.waitForFunction(() => window.__game && window.__game.VERSION === 'v3-3');
     const i5b = await page.evaluate(() => window.__game.SAVE.pad);
     await page.evaluate(() => { window.__game.openModal('mdSettings'); }); await page.click('#padTgl'); const i5c = await page.evaluate(() => window.__game.SAVE.pad); await page.evaluate(() => window.__game.closeModal('mdSettings'));
     check('I5', '#padTgl → D-pad(#dpad 보임·#stick 숨김) · #dR → x 증가 · #dU → 점프(p.z>0·p.y 불변) · 새로고침 유지 · 다시 stick', i5a.vis && i5a.dx > 30 && i5a.jz > 30 && i5a.jy && i5a.save === 'dpad' && i5b === 'dpad' && i5c === 'stick', { i5a, i5b, i5c });
@@ -892,10 +892,10 @@ const SPRITES_READY =() => typeof SPRITE_OUTFITS === 'undefined' || [SPRITE_OUTF
       const pre = (swt.match(/PRECACHE\s*=\s*\[([\s\S]*?)\]/) || [, ''])[1];
       const assetImgs = (pre.match(/\.\/assets\/[^'"]+\.png/g) || []);
       let manSame = null; try { const cp = require('child_process'); const base = cp.execSync('git log --format=%H -n1 -- TASK.md', { cwd: ROOT }).toString().trim(); manSame = cp.execSync('git diff --name-only ' + base + ' -- manifest.webmanifest assets tools CLAUDE.md TASK.md TASK-v3-1-done.md tests/baseline-v3-1.json tests/baseline-v3-0.json', { cwd: ROOT }).toString().trim() === ''; } catch (e) { manSame = 'git?'; }
-      const v0 = { appVer: /const APP_VER\s*=\s*'v3-2'/.test(idx), badges: (idx.match(/>v3-2</g) || []).length, cache: /CACHE_NAME\s*=\s*'sh-stickman-v3-2'/.test(swt), assetImgs, urls: [idx, swt, man].map(t => (t.match(/https?:\/\//g) || []).length),
-        baseline: fs.existsSync(path.join(ROOT, 'tests/baseline-v3-2.json')) && fs.existsSync(path.join(ROOT, 'tests/baseline-v3-0.json')), readme: /새 아트\(HANDOFF-016~020\) 투입 방법/.test(readme) && /v3-2/.test(readme) && /9\/9/.test(readme) && /점프/.test(readme) && /sh-stickman-v3-2/.test(readme) && /verify-v3-2\.js/.test(readme) && /0\.68/.test(readme),
+      const v0 = { appVer: /const APP_VER\s*=\s*'v3-2'/.test(idx), badges: (idx.match(/>v3-2</g) || []).length, cache: /CACHE_NAME\s*=\s*'sh-stickman-v3-3'/.test(swt), assetImgs, urls: [idx, swt, man].map(t => (t.match(/https?:\/\//g) || []).length),
+        baseline: fs.existsSync(path.join(ROOT, 'tests/baseline-v3-2.json')) && fs.existsSync(path.join(ROOT, 'tests/baseline-v3-0.json')), readme: /새 아트\(HANDOFF-016~020\) 투입 방법/.test(readme) && /v3-2/.test(readme) && /9\/9/.test(readme) && /점프/.test(readme) && /sh-stickman-v3-3/.test(readme) && /verify-v3-2\.js/.test(readme) && /0\.68/.test(readme),
         manSame, oldTest: fs.existsSync(path.join(ROOT, 'tests/verify-v2-2.js')) || fs.existsSync(path.join(ROOT, 'tests/verify-v3-0.js')) || fs.existsSync(path.join(ROOT, 'tests/verify-v3-1.js')), baseline31: fs.existsSync(path.join(ROOT, 'tests/baseline-v3-1.json')), btnJump: (idx.match(/btnJump/g) || []).length, helpJump: /<div class="modal" id="mdHelp">[\s\S]*?점프[\s\S]*?<\/ul>/.test(idx) };
-      check('V0', 'APP_VER v3-2 · 배지 4 · CACHE sh-stickman-v3-2 · PRECACHE 이미지 15 · http(s) 0 · baseline-v3-2.json(+v3-1·v3-0 보존) · README v3-2 절 · manifest/assets/TASK/CLAUDE 불변 · verify-v3-1 제거 · index.html btnJump 0 · #mdHelp 점프 문구',
+      check('V0', 'APP_VER v3-2 · 배지 4 · CACHE sh-stickman-v3-3 · PRECACHE 이미지 15 · http(s) 0 · baseline-v3-2.json(+v3-1·v3-0 보존) · README v3-2 절 · manifest/assets/TASK/CLAUDE 불변 · verify-v3-1 제거 · index.html btnJump 0 · #mdHelp 점프 문구',
         v0.appVer && v0.badges >= 4 && v0.cache && assetImgs.length === 15 && v0.baseline31 && v0.btnJump === 0 && v0.urls.every(n => n === 0) && v0.baseline && v0.readme && v0.manSame === true && !v0.oldTest && v0.helpJump, v0);
     }
 
@@ -1270,7 +1270,7 @@ const SPRITES_READY =() => typeof SPRITE_OUTFITS === 'undefined' || [SPRITE_OUTF
     const ec1b = await ep.evaluate(() => { const g = window.__game, G = g.G, r = {}; g.SAVE.diff = 'normal'; g.writeSave(); g.startStage(1); g.setSpawn(false); g.clearEnts(); g.step(0.2);
       for (const t of ['soldier', 'spear', 'shield', 'archer']) { g.clearEnts(); G.goldDrops.length = 0; g.spawnEnemy(t, G.p.x + 300, G.p.y); g.killAll(); let k = 0; while (!G.goldDrops.length && k++ < 120) g.step(1 / 60); r[t] = G.goldDrops.reduce((a, c) => a + c.value, 0); }
       G.goldDrops.length = 0; g.stopStage(); g.SAVE.diff = 'easy'; g.writeSave(); r.gold = g.SAVE.gold; return r; });
-    await ep.reload(); await ep.waitForFunction(() => window.__game && window.__game.VERSION === 'v3-2'); await ep.evaluate(() => window.__game.setAuto(false));
+    await ep.reload(); await ep.waitForFunction(() => window.__game && window.__game.VERSION === 'v3-3'); await ep.evaluate(() => window.__game.setAuto(false));
     const ec1p = await ep.evaluate(() => window.__game.SAVE.gold);
     check('EC1', '새 저장 gold 0 · 졸병 KO 드롭→흡수 gold 3·#hudGold·localStorage · 웨이브 +20 · 보스 동전 6~10개 합 80 · 클리어 +50 · #resGold +goldRun · normal round(3/5/7/5) · 새로고침 유지',
       ec1.g0 === 0 && ec1.drop.length === 1 && ec1.drop[0].v === 3 && ec1.drop[0].keys && ec1.gold1 === 3 && /3/.test(ec1.hud) && ec1.ls === 3 && ec1.wave.delta === ec1.wave.K + 20 && ec1.wave.left === 0 &&
@@ -1311,7 +1311,7 @@ const SPRITES_READY =() => typeof SPRITE_OUTFITS === 'undefined' || [SPRITE_OUTF
       r.again = g.buyWeapon('cheongseong').reason; r.costs = [];
       for (const lv of [2, 3, 4, 5]) { const c = g.LEVEL_COST[lv]; const pre = g.levelUpWeapon('cheongseong'); g.addGold(c); const res = g.levelUpWeapon('cheongseong'); r.costs.push({ c, poor: pre.reason, ok: res.ok, lv: res.lv, gold: g.SAVE.gold }); }
       r.max = g.levelUpWeapon('cheongseong').reason; r.eq = g.equipWeapon('huashan'); r.final = { gold: g.SAVE.gold, owned: Object.assign({}, g.SAVE.owned), weapon: g.SAVE.weapon }; return r; });
-    await ep.reload(); await ep.waitForFunction(() => window.__game && window.__game.VERSION === 'v3-2'); await ep.evaluate(() => window.__game.setAuto(false));
+    await ep.reload(); await ep.waitForFunction(() => window.__game && window.__game.VERSION === 'v3-3'); await ep.evaluate(() => window.__game.setAuto(false));
     const sh2p = await ep.evaluate(() => ({ gold: window.__game.SAVE.gold, owned: Object.assign({}, window.__game.SAVE.owned), weapon: window.__game.SAVE.weapon }));
     const priceBad = Object.keys(PRICE_EXP).filter(id => sh2.prices[id] !== PRICE_EXP[id]);
     check('SH2', '카탈로그 22 · 무료 slin/huashan(0·보유 Lv1) · 20종 가격표 정본 · 골드 부족 실패(gold 불변) · 80 → 송풍검법 구매·장착·gold 0 · 중복 구매 owned · 레벨업 120/240/420/650(합 1430) · Lv5 max · equip · 새로고침 유지',
@@ -1432,7 +1432,7 @@ const SPRITES_READY =() => typeof SPRITE_OUTFITS === 'undefined' || [SPRITE_OUTF
     const df1b = await ep.evaluate(() => [...document.querySelectorAll('#oGrid .ocard')].map(c => c.dataset.outfit));
     await shot(ep, 'outfits-panel.png');
     const df1c = await ep.evaluate(() => { const g = window.__game; g.selectOutfit('basic'); return JSON.parse(localStorage.getItem('stickmanMusou_v1')).outfit; });
-    await ep.reload(); await ep.waitForFunction(() => window.__game && window.__game.VERSION === 'v3-2');
+    await ep.reload(); await ep.waitForFunction(() => window.__game && window.__game.VERSION === 'v3-3');
     const df1d = await ep.evaluate(() => { const g = window.__game, r = g.SAVE.outfit; g.selectOutfit('cheonma'); return { reload: r, back: JSON.parse(localStorage.getItem('stickmanMusou_v1')).outfit }; });
     const sp3r = results.find(x => x.id === 'SP3'), sp1r = results.find(x => x.id === 'SP1');
     check('DF1', '새 저장 outfit cheonma(SAVE·G) · 타이틀 천마 스프라이트(SP3) · 복장 패널 순서 cheonma·wukong·arthur 먼저 · 9카드 · basic 도 스프라이트(SP1 9종 전부) · basic 저장/새로고침 로드 · cheonma 복귀',
@@ -1442,12 +1442,12 @@ const SPRITES_READY =() => typeof SPRITE_OUTFITS === 'undefined' || [SPRITE_OUTF
     /* ===== PWA · 오프라인 ===== */
     const sctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'allow' });
     const sp = await sctx.newPage(); watch(sp, 'pwa'); const spFailed = []; sp.on('requestfailed', r => spFailed.push(r.url())); sp.on('response', r => { if (/sprite-|vfx-/.test(r.url()) && r.status() >= 400) spFailed.push(r.url() + ' ' + r.status()); });
-    await sp.goto(BASE); await sp.waitForFunction(() => window.__game && window.__game.VERSION === 'v3-2');
+    await sp.goto(BASE); await sp.waitForFunction(() => window.__game && window.__game.VERSION === 'v3-3');
     await sp.evaluate(() => navigator.serviceWorker.ready); await sleep(1200);
-    const p1 = await sp.evaluate(async () => { const c = await caches.open('sh-stickman-v3-2'); const keys = (await c.keys()).map(r => new URL(r.url).pathname); return keys; });
+    const p1 = await sp.evaluate(async () => { const c = await caches.open('sh-stickman-v3-3'); const keys = (await c.keys()).map(r => new URL(r.url).pathname); return keys; });
     const need = ['/sh-stickman/', '/sh-stickman/index.html', '/sh-stickman/manifest.webmanifest', '/sh-stickman/icon-192.png', '/sh-stickman/icon-512.png', '/sh-stickman/apple-touch-icon.png', '/sh-stickman/assets/bg-moonlight.png', '/sh-stickman/assets/sprite-cheonma.png', '/sh-stickman/assets/sprite-wukong.png', '/sh-stickman/assets/sprite-arthur.png',
       ...['sprite-basic', 'sprite-hwasan', 'sprite-shaolin', 'sprite-lancelot', 'sprite-lionheart', 'sprite-gilgamesh', 'sprite-enemies-1', 'sprite-enemies-2', 'vfx-skills-musou', 'bg-stage2-autumn', 'bg-stage3-citadel'].map(f => `/sh-stickman/assets/${f}.png`)];
-    check('P1', 'SW 캐시 sh-stickman-v3-2 에 ./·index·manifest·아이콘 3·배경 3·영웅 9·적 시트 2·VFX 시트(이미지 15)', need.every(n => p1.includes(n)), p1);
+    check('P1', 'SW 캐시 sh-stickman-v3-3 에 ./·index·manifest·아이콘 3·배경 3·영웅 9·적 시트 2·VFX 시트(이미지 15)', need.every(n => p1.includes(n)), p1);
     await sp.reload(); await sp.waitForFunction(() => navigator.serviceWorker.controller); await sleep(300);
     await sctx.setOffline(true); await sp.reload(); await sleep(800);
     const p2 = await sp.evaluate(() => ({ v: window.__game && window.__game.VERSION, title: document.getElementById('scTitle').classList.contains('on') }));

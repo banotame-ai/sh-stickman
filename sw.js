@@ -1,10 +1,14 @@
 /* 졸라맨 무쌍 — 서비스워커 (오프라인 5대 규칙) */
-const CACHE_NAME = 'sh-stickman-v3-2';
+const CACHE_NAME = 'sh-stickman-v3-3';
 const PRECACHE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png',
   './assets/bg-moonlight.png', './assets/bg-stage2-autumn.png', './assets/bg-stage3-citadel.png', './assets/sprite-cheonma.png', './assets/sprite-wukong.png', './assets/sprite-arthur.png',
   './assets/sprite-basic.png', './assets/sprite-hwasan.png', './assets/sprite-shaolin.png',
   './assets/sprite-lancelot.png', './assets/sprite-lionheart.png', './assets/sprite-gilgamesh.png',
-  './assets/sprite-enemies-1.png', './assets/sprite-enemies-2.png', './assets/vfx-skills-musou.png'];
+  './assets/sprite-enemies-1.png', './assets/sprite-enemies-2.png', './assets/vfx-skills-musou.png',
+  './assets/sprite-boss-iron.png', './assets/sprite-boss-dragon.png', './assets/sprite-enemy-soldier.png', './assets/sprite-enemy-archer.png', './assets/sprite-enemy-spear.png',
+  './assets/vfx-murim-musou.png', './assets/title-keyart.jpg',
+  './assets/wpn-huashan.png', './assets/wpn-cheonma.png', './assets/wpn-cheongryongdo.png', './assets/wpn-yeouibong.png', './assets/wpn-nunchaku.png', './assets/wpn-wudang.png',
+  './assets/wpn-knightsword.png', './assets/wpn-arondight.png', './assets/wpn-greatsword.png', './assets/wpn-rapier.png', './assets/wpn-ea.png', './assets/wpn-battleaxe.png'];
 
 // 규칙 2: 리다이렉트 응답은 새 Response 로 감싼다
 async function unredirect(res) {
