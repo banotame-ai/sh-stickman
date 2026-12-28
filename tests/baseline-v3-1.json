@@ -1,0 +1,105 @@
+{
+ "ver": "v3-1",
+ "note": "v3-1 완성 시점 결정적 드로잉 해시(SPH_FN·HASH_FN, 1024×768 DPR1). 다음 발주부터 회귀 비교 기준.",
+ "sprite": {
+  "fig": {
+   "basic": 629937941,
+   "huashan": 564285198,
+   "shaolin": 416522071,
+   "cheonma": 178672101,
+   "wukong": 382969078,
+   "arthur": 311852190,
+   "lancelot": 435897151,
+   "lionheart": 589630414,
+   "gilgamesh": 218428738
+  },
+  "play": {
+   "basic": 276900281,
+   "huashan": 417401416,
+   "shaolin": 850479435,
+   "cheonma": 208868740,
+   "wukong": 146782365,
+   "arthur": 653824604,
+   "lancelot": 758364346,
+   "lionheart": 609711654,
+   "gilgamesh": 73590556
+  },
+  "cards": {
+   "cheonma": 754884847,
+   "wukong": 86689545,
+   "arthur": 528510832,
+   "basic": 315041114,
+   "huashan": 738870695,
+   "shaolin": 448249343,
+   "lancelot": 397804961,
+   "lionheart": 839756720,
+   "gilgamesh": 421661742
+  },
+  "title": 424181288
+ },
+ "hashes": {
+  "weapons": {
+   "huashan": {
+    "draw": 516580973,
+    "icon": 290439665,
+    "demo": 115093348
+   },
+   "cheonma": {
+    "draw": 332555652,
+    "icon": 518841547,
+    "demo": 185879329
+   },
+   "cheongryongdo": {
+    "draw": 744867754,
+    "icon": 605072811,
+    "demo": 944353852
+   },
+   "yeouibong": {
+    "draw": 488627728,
+    "icon": 629521239,
+    "demo": 651810733
+   },
+   "nunchaku": {
+    "draw": 43187918,
+    "icon": 125875377,
+    "demo": 957012506
+   },
+   "knightsword": {
+    "draw": 55202171,
+    "icon": 80251536,
+    "demo": 98441902
+   },
+   "arondight": {
+    "draw": 766007260,
+    "icon": 23487233,
+    "demo": 164191679
+   },
+   "greatsword": {
+    "draw": 623038151,
+    "icon": 480412247,
+    "demo": 219940493
+   },
+   "ea": {
+    "draw": 76156030,
+    "icon": 700120155,
+    "demo": 117336755
+   },
+   "battleaxe": {
+    "draw": 760795574,
+    "icon": 851361859,
+    "demo": 723686482
+   }
+  },
+  "enemies": {
+   "soldier": 673004985,
+   "spear": 785372352,
+   "shield": 3925152,
+   "archer": 429548288
+  },
+  "bosses": {
+   "bamboo": 359949855,
+   "iron": 553660465,
+   "dragon": 909145089
+  }
+ }
+}
