@@ -104,7 +104,7 @@
 - 커밋:
   - `a0cf665` TASK 004: v2-2 검증 스크립트·기준 해시
   - `09cd515` TASK 004: 인게임 스프라이트 엔진 drawHeroSprite·타이틀/복장 카드 스프라이트 미리보기·v2-2·PRECACHE·SP0~SP4·OFF1 검사
-  - (마지막) TASK 004: README·REPORT·PROPOSALS
+  - `2bf084b` TASK 004: README·REPORT·PROPOSALS (PASS 61 / FAIL 0)
 
 ## 7. 스크린샷 (저장소 밖 `D:\pickle-junior\_qa\shots\sh-stickman-v2-2\`, 123장)
 - `sprite-title.png`: 기본 저장 타이틀에 천마 스프라이트(보라 화염 검)가 절벽 위에 서 있습니다. 막대기 없음, 초록 테두리 없음.
