@@ -807,7 +807,7 @@ const SPRITES_READY =() => typeof SPRITE_OUTFITS === 'undefined' || [SPRITE_OUTF
     await page.keyboard.down('ArrowRight'); const kxr = await page.evaluate(() => window.__game.G.p.x); await page.evaluate(() => window.__game.step(0.3)); await page.keyboard.up('ArrowRight'); kj.arrowR = (await page.evaluate(() => window.__game.G.p.x)) > kxr + 30;
     await page.keyboard.press('Escape'); const paused = await page.evaluate(() => window.__game.G.paused && document.getElementById('mdPause').classList.contains('on'));
     await page.evaluate(() => window.__game.resumeGame());
-    Object.assign(i4, { combo: acts.includes('combo'), s1: acts.includes('skill1'), s2: acts.includes('skill2'), s3: acts.includes('skill3'), dash: acts.includes('dash'), musou: acts.includes('musou'), paused,
+    Object.assign(i4, { combo: acts.some(a => /^combo[0-3]?$/.test(a)), s1: acts.includes('skill1'), s2: acts.includes('skill2'), s3: acts.includes('skill3'), dash: acts.includes('dash'), musou: acts.includes('musou'), paused,
       jumpKeys: ['Space', 'KeyW', 'ArrowUp'].every(k => kj[k].z > 30 && kj[k].y && !kj[k].musou), downNone: ['KeyS', 'ArrowDown'].every(k => kj[k].y && kj[k].x && kj[k].z === 0), left: kj.left, arrowR: kj.arrowR });
     check('I4', '키보드 D/A/→ 좌우 · J 콤보 · K/U/I 기술1/2/3 · L 대시 · O 무쌍 · Space/W/↑ 점프(무쌍 아님·p.y 불변) · S/↓ 변화 0 · Esc 일시정지', Object.values(i4).every(Boolean), Object.assign({ kj }, i4));
     // 전투 스크린샷 · 게이지 오라 · 컷인
@@ -1089,15 +1089,16 @@ const SPRITES_READY =() => typeof SPRITE_OUTFITS === 'undefined' || [SPRITE_OUTF
         for (const [k, b] of [['spear', null], ['archer', null], ['boss', 'bamboo'], ['boss', 'dragon']]) { const c = document.createElement('canvas'); c.width = 240; c.height = 240; const x = c.getContext('2d'); x.translate(120, 225); x.scale(2.4, 2.4); g.drawEnemySprite(x, { etype: k, boss: b });
           const d = x.getImageData(0, 0, 240, 240).data, A = (xx, yy) => d[(yy * 240 + xx) * 4 + 3]; let top = -1; for (let y = 0; y < 240 && top < 0; y++) for (let xx = 0; xx < 240; xx++) if (A(xx, y) > 200) { top = y; break; }
           let bot = top; for (let y = 239; y > top; y--) { let f = false; for (let xx = 0; xx < 240; xx++) if (A(xx, y) > 200) { f = true; break; } if (f) { bot = y; break; } }
-          const yh = Math.round(top + (bot - top) * 0.03), xs = []; for (let xx = 0; xx < 240; xx++) if (A(xx, yh) > 200) xs.push(xx); const hx = Math.round(xs.reduce((a, v) => a + v, 0) / Math.max(1, xs.length));
-          const y8 = Math.round(top + (bot - top) * 0.08); let opaque = 0; for (let dx = -2; dx <= 2; dx++) if (A(hx + dx, y8) > 200) opaque++; r[b || k] = { top, bot, hx, y8, opaque }; }
+          /* 머리 중심 = 몸 축(x 120±45, 무기 제외) 안에서 높이 6~16% 띠의 불투명 픽셀 무게중심 → 그 주변 5×5 가 불투명해야 함(구멍 0) */
+          let sx = 0, sy = 0, n = 0; const y0 = Math.round(top + (bot - top) * 0.06), y1 = Math.round(top + (bot - top) * 0.16); for (let y = y0; y <= y1; y++) for (let xx = 75; xx <= 165; xx++) if (A(xx, y) > 200) { sx += xx; sy += y; n++; }
+          const hx = Math.round(sx / Math.max(1, n)), hy = Math.round(sy / Math.max(1, n)); let opaque = 0; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (A(hx + dx, hy + dy) > 200) opaque++; r[b || k] = { top, bot, hx, hy, n, opaque }; }
         return r; });
       /* 스테이지 카드 3장 해시 서로 다름 + 이미지 배경 */
       await ep.evaluate(() => { const g = window.__game; g.stopStage(); g.SAVE.unlocked = 3; g.show('stages'); UI.buildStages(); UI.renderStages(); }); await sleep(200);
       const cards = await ep.evaluate(() => { const H = (cv) => { const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let h = 0; for (let i = 0; i < d.length; i += 4) h = (h * 31 + d[i] + d[i + 1] * 3 + d[i + 2] * 7) % 1000000007; return h; };
         const cvs = [...document.querySelectorAll('#stCards canvas')]; const g = window.__game; return { n: cvs.length, hashes: cvs.map(H), imgOk: ['moon', 'sunset', 'night'].every(t => g.BGIMG[t].ok) }; });
       await shot(ep, 'stage-cards.png');
-      const okH = Object.values(heads).every(h => h.opaque >= 4);
+      const okH = Object.values(heads).every(h => h.opaque >= 20);
       check('EN2', '적군 2차 4종 화면: 스테이지1 보스 bamboo=흑마 도인 스프라이트 렌더 · 스테이지3 보스 dragon=타락 흑기사 렌더 · archer·spear(2차) 렌더 · 스테이지 카드 3장 해시 서로 다름·배경 이미지 로드 · 4종 머리(투구·삿갓) 구멍 0',
         b1.boss === 'bamboo' && b1.drawn.bamboo > 0 && b1.px > 500 && b3.boss === 'dragon' && b3.drawn.dragon > 0 && b3.px > 500 && b1.hash !== b3.hash && da.archer > 0 && ds.spear > 0 && cards.n === 3 && new Set(cards.hashes).size === 3 && cards.imgOk && okH,
         { b1, b3, da, ds, heads, cards });
@@ -1106,8 +1107,8 @@ const SPRITES_READY =() => typeof SPRITE_OUTFITS === 'undefined' || [SPRITE_OUTF
     {
       const mctx = await newCtx(browser, { width: 1024, height: 768 }); const mp = await openGame(mctx, 'v3-2-motion', true);
       /* ---- CB1 연타 3콤보 ---- */
-      const COMBO_FN = (wid) => { const g = window.__game, G = g.G; g.grantAllWeapons(3); g.selectWeapon(wid); g.startStage(1); g.setSpawn(false); g.clearEnts(); g.setDir(0, 0); g.step(0.4);
-        G.p.dir = 0; G.p.fx = 1; G.p.invT = 0; const d = g.spawnDummy(G.p.x + 60, G.p.y, 1e9); const h0 = d.hits; g.actLog.length = 0; g.fxLog.length = 0; const m0 = 0, f0 = 0;
+      const COMBO_FN = ([wid, dum]) => { const g = window.__game, G = g.G; g.grantAllWeapons(3); g.selectWeapon(wid); g.startStage(1); g.setSpawn(false); g.clearEnts(); g.setDir(0, 0); g.step(0.4);
+        G.p.dir = 0; G.p.fx = 1; G.p.invT = 0; const d = dum ? g.spawnDummy(G.p.x + 60, G.p.y, 1e9) : { hits: 0 }; const h0 = d.hits; g.actLog.length = 0; g.fxLog.length = 0; const m0 = 0, f0 = 0;
         const st = [null, null, null].map(() => ({ seen: false, x0: null, x1: null, hopMax: 0, hits: 0, hs: 0, sh: 0 })); let guard = 0, last = -1;
         g.tapAttack();
         while (guard++ < 400) { const sw = G.p.state === 'atk' ? G.p.sw : null; if (!sw) { if (last >= 2) break; if (guard > 5 && last >= 0 && last < 2) { g.tapAttack(); } }
@@ -1118,7 +1119,7 @@ const SPRITES_READY =() => typeof SPRITE_OUTFITS === 'undefined' || [SPRITE_OUTF
         return { wid, steps: st.map(x => x.seen), fwd: st.map(x => x.seen ? +(x.x1 - x.x0).toFixed(1) : null), hop: st.map(x => +x.hopMax.toFixed(1)), hits: st.map(x => x.hits), hs: Math.max(...st.map(x => x.hs)), sh: Math.max(...st.map(x => x.sh)), hopEnd: G.p.hop, acts,
           t1: tags.some(t => t.includes('combo1:horiz')), t2: tags.some(t => t.includes('combo2:vert')), t3: tags.filter(t => t.includes('combo3:thrust')).length, tc: tags.some(t => t.includes('combo3:core')) }; };
       const allW = await mp.evaluate(() => window.__game.WEAPONS.map(w => w.id)); const cbAll = [];
-      for (const wid of allW) cbAll.push(await mp.evaluate(COMBO_FN, wid));
+      for (const wid of allW) { const a = await mp.evaluate(COMBO_FN, [wid, true]), b = await mp.evaluate(COMBO_FN, [wid, false]); a.fwdHit = a.fwd; a.fwd = b.fwd; a.hopFree = b.hop; a.stepsFree = b.steps; cbAll.push(a); }   // 전진량은 더미 없이(적에 막히지 않은 무입력 전진) 측정
       const cbW = cbAll.filter(r => !(r.steps.every(Boolean) && r.hits.every(h => h > 0) && r.hs === 0 && r.sh === 0 && r.t1 && r.t2 && r.t3 >= 2 && r.tc && r.acts.slice(0, 3).join() === '1,2,3' && r.fwd[0] <= 8 && r.fwd[2] >= 40 && r.fwd[2] <= 120 && r.hop[1] >= 6 && r.hop[1] <= 16 && r.hop[0] === 0 && r.hop[2] === 0 && r.hopEnd === 0));
       /* 정적: swingAngles · COMBO_MOTION · 이펙트 ya/len · 단계별 영웅 렌더(해시·폭·최상단) */
       const cbS = await mp.evaluate(() => { const g = window.__game, G = g.G, r = {}; const h = g.WEAPONS[0].combo[0];
@@ -1130,7 +1131,7 @@ const SPRITES_READY =() => typeof SPRITE_OUTFITS === 'undefined' || [SPRITE_OUTF
         const cap = () => { const c = document.createElement('canvas'); c.width = 300; c.height = 300; const x = c.getContext('2d'); x.translate(150, 280); x.scale(2, 2); x.translate(-G.p.x, -G.p.y); drawPlayer(x, G);
           const d = x.getImageData(0, 0, 300, 300).data; let hsh = 0, top = -1, l = 300, rr = -1; for (let y = 0; y < 300; y++) for (let xx = 0; xx < 300; xx++) { const i = (y * 300 + xx) * 4; hsh = (hsh * 31 + d[i] + d[i + 1] * 3 + d[i + 2] * 7 + d[i + 3] * 11) % 1000000007; if (d[i + 3] > 200) { if (top < 0) top = y; if (xx < l) l = xx; if (xx > rr) rr = xx; } } return { hsh, top, w: rr - l }; };
         r.idle = cap(); const fr = [];
-        g.tapAttack(); let k = 0; const want = [0.5, 0.4, 0.45];
+        g.tapAttack(); let k = 0; const want = [0.5, 0.27, 0.45];   // 2타는 도약 최고점(0.55/2) 근처
         while (k++ < 300 && fr.length < 3) { const sw = G.p.sw; if (G.p.state === 'atk' && sw && sw.i === fr.length && sw.t / sw.dur >= want[sw.i]) { fr.push(Object.assign(cap(), { i: sw.i, hop: +(G.p.hop || 0).toFixed(1) })); if (sw.i < 2) g.tapAttack(); }
           else if (G.p.state === 'atk' && sw && sw.t / sw.dur >= 0.55 && sw.i === fr.length - 1 && sw.i < 2) g.tapAttack(); g.step(1 / 60); }
         r.frames = fr; g.step(0.8);
@@ -1139,9 +1140,9 @@ const SPRITES_READY =() => typeof SPRITE_OUTFITS === 'undefined' || [SPRITE_OUTF
           if (G.p.state === 'atk' && sw && sw.t / sw.dur >= 0.55 && sw.i < 2) g.tapAttack(); if (G.p.state !== 'atk' && q > 10) break; g.step(1 / 60); }
         r.ya = ya; r.len = len; r.reach = reach; return r; });
       const fr = cbS.frames || [];
-      const cbOk = cbW.length === 0 && cbS.horiz && cbS.vert && cbS.thrust && cbS.cm && cbS.ya >= 0.3 && cbS.ya <= 0.45 && cbS.len >= cbS.reach && fr.length === 3 && new Set(fr.map(f => f.hsh)).size === 3 && fr[2].w > fr[0].w && fr[1].top < cbS.idle.top - 4;
+      const cbOk = cbW.length === 0 && cbS.horiz && cbS.vert && cbS.thrust && cbS.cm && cbS.ya >= 0.3 && cbS.ya <= 0.45 && cbS.len >= cbS.reach && fr.length === 3 && new Set(fr.map(f => f.hsh)).size === 3 && fr[2].w > fr[0].w && fr[1].hop >= 9 && fr[1].top <= fr[0].top - fr[1].hop;   // 2타 최상단이 1타(같은 공격 포즈) 대비 hop(world)×2px 의 절반 이상 위
       check('CB1', '연타 3콤보 횡→종→찌르기: swingAngles 1타 수평(폭≤1.6)·2타 위→아래 수직(폭≥2.0)·3타 [ang,ang] · COMBO_MOTION · 22무기 전수 step0/1/2·actLog 1·2·3·각 타 더미 적중·히트스톱 0·흔들림 0·combo1:horiz(ya 0.3~0.45)·combo2:vert·combo3:thrust≥2·combo3:core(len≥reach) · 1타 전진≤8·2타 hop 6~16(끝나면 0)·3타 무입력 전진 40~120 · 단계 중간 프레임 해시 3개 다름·3타 폭>1타·2타 최상단 hop 만큼 위',
-        cbOk, { bad: cbW, sample: cbAll.filter(r => ['huashan', 'cheonma', 'sonlimgwon', 'nunchaku'].includes(r.wid)), static: Object.assign({}, cbS, { frames: fr.map(f => ({ i: f.i, top: f.top, w: f.w, hop: f.hop })) }) });
+        cbOk, { static: { horiz: cbS.horiz, vert: cbS.vert, thrust: cbS.thrust, cm: cbS.cm, ya: cbS.ya, len: cbS.len, reach: cbS.reach, idleTop: cbS.idle && cbS.idle.top, idleW: cbS.idle && cbS.idle.w, frames: fr.map(f => ({ i: f.i, top: f.top, w: f.w, hop: f.hop, h: f.hsh })), a: cbS.a }, bad: cbW.map(r => r.wid), sample: cbAll.filter(r => ['huashan', 'cheonma', 'sonlimgwon', 'nunchaku'].includes(r.wid)).map(r => ({ wid: r.wid, fwd: r.fwd, fwdHit: r.fwdHit, hop: r.hop, hits: r.hits, hs: r.hs, sh: r.sh })), fwdAll: cbAll.map(r => r.fwd[2]) });
       /* 콤보 스크린샷(실제 게임 화면, 일시정지 프레임) */
       for (const [i, file] of [[0, 'combo1-horiz.png'], [1, 'combo2-vert.png'], [2, 'combo3-thrust.png']]) {
         await mp.evaluate((i) => { const g = window.__game, G = g.G; g.selectOutfit('cheonma'); g.selectWeapon('huashan'); g.startStage(1); g.setSpawn(false); g.clearEnts(); g.step(0.3); G.p.dir = 0; G.p.fx = 1;
