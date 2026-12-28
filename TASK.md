@@ -1,185 +1,232 @@
-# TASK.md — TASK 003. ⚔️ 졸라맨 무쌍 `v2-1` — 시각 보완 4항목 (배경 정리 · 기술 버튼 번호 · 타이틀 부제 · HANDOFF-008/009 디자인 반영)
+# TASK.md — TASK 004. ⚔️ 졸라맨 무쌍 `v2-2` — 인게임 스프라이트 3종(천마 · 손오공 · 아더왕) 실제 투입
 
-> **한 실장 발주 (2026-12-28 09:13 KST)** · **세 번째 발주** — `v2-0` 라이브(`main` `b84c71d`) 위를 **시각 보완만** 고쳐 `v2-1` 로 올린다.
+> **한 실장 발주 (2026-12-28 13:00 KST)** · **네 번째 발주** — `v2-1` 라이브(`main` `8afce18`) 위에, 벡터(막대기) 캐릭터 대신 **실제 일러스트 스프라이트**로 그리는 복장 3종을 처음 넣는다.
 > **대상 저장소**: `banotame-ai/sh-stickman` (Public · GitHub Pages `https://banotame-ai.github.io/sh-stickman/` · 하위 경로 `/sh-stickman/`)
-> **앱 버전**: `APP_VER = 'v2-1'` ↔ `sw.js` `CACHE_NAME = 'sh-stickman-v2-1'` · **저장 키**: `stickmanMusou_v1` (`v:2`, v2-0 그대로) · **테스트 핸들**: `window.__game` (v2-0 이름 그대로)
-> **이전 발주서**는 같은 저장소의 `TASK-v2-0-done.md` 에 **바이트 동일**로 보존돼 있다(참고용, 수정 금지). 이 문서에 없는 규칙·데이터·수치·검증 항목은 **`TASK-v2-0-done.md` 와 `CLAUDE.md` 를 그대로 따른다** — 특히 `CLAUDE.md` §2 Git(`main` push 금지)·§6 수호용 안전 톤.
-> **준비된 자산 (repo `assets/` 에 추가됨 — 수정·삭제 금지, 디자인 참조 전용 정본)**:
-> - `assets/weapons-ref.png` — **HANDOFF-008** 확정 무기 10종 기준 시트(1280×720 · 1,154,483 bytes · SHA-256 `384a2e79893f8fbdaba84c6bad24093891e54a4cbdfeb736f2f51cd58f2f62f7`)
-> - `assets/enemies-ref.png` — **HANDOFF-009** 확정 적·보스 6종 기준 시트(1280×720 · 987,282 bytes · SHA-256 `5fe0ad6df0c0199349a0cc0b6f21174c1f9f48229185e26169727e219853ff1f`)
-> - 두 시트는 **앱에서 로드 ❌ · `sw.js` PRECACHE ❌ · `index.html` 에서 참조 ❌** (`assets/outfits-ref.png` 와 같은 규칙). 캔버스 드로잉 코드로만 반영한다.
+> **앱 버전**: `APP_VER = 'v2-2'` ↔ `sw.js` `CACHE_NAME = 'sh-stickman-v2-2'` · **저장 키**: `stickmanMusou_v1` (`v:2`, 그대로) · **테스트 핸들**: `window.__game` (그대로)
+> **이전 발주서**는 같은 저장소의 `TASK-v2-1-done.md` 에 **바이트 동일**로 보존돼 있다(참고용, 수정 금지). 이 문서에 없는 규칙·데이터·수치·검증 항목은 **`TASK-v2-1-done.md`·`TASK-v2-0-done.md`·`CLAUDE.md`** 를 그대로 따른다 — 특히 `CLAUDE.md` §2 Git(`main` push 금지)·§6 수호용 안전 톤.
+
+## 준비된 자산 — 이미 저장소 `assets/` 에 추가됨 (**이번엔 실제 런타임 에셋!** 수정·삭제 금지)
+
+| 파일 | 크기 | 바이트 | SHA-256 | 원본 |
+|---|---|---|---|---|
+| `assets/sprite-cheonma.png` | 1024×1024 RGBA | 881,541 | `51f1b43a48e45a7994db111b548400fe4f263032b6a687d77f25d1e8be83f6c8` | HANDOFF-011 |
+| `assets/sprite-wukong.png` | 1024×1024 RGBA | 740,424 | `d0d646164bda30dfeb415adf1fda16c5e5bfac1a2ca251b039d97252cde98c87` | HANDOFF-013 (v2) |
+| `assets/sprite-arthur.png` | 1024×1024 RGBA | 989,155 | `318ae4f9b973e311e37a74ba020dc61e2d6bdaecc15282c17c4f84a5aeb99133` | HANDOFF-014 (v2) |
+
+- 세 장 모두 **발주 전처리 완료**(한 실장이 PIL 로 처리). 다시 가공하지 말고 **그대로 사용**한다.
+  - `alpha` 는 **0 또는 255 이중값**(반투명 픽셀 0개). `alpha == 0` 픽셀의 RGB 는 **전부 `(0,0,0)`** 으로 초기화(원본의 투명 픽셀 초록 RGB 제거 → `drawImage` 축소 보간 시 초록 halo 원인 제거).
+  - 외곽 2px 경계의 크로마키 초록빛 **despill 완료**: 불투명 픽셀 중 `g > max(r,b)+25` 인 픽셀 **0개**(cheonma 16,443 · wukong 12,434 · arthur 15,536 픽셀 정화). 캐릭터 색(황금·붉은색·보라색·파란색·검정)은 그대로.
+  - 전처리 후 각 사분면 테두리(`alpha>10`)는 0 — 4포즈가 서로 침범하지 않는다.
+- **`bg-moonlight.png` 와 달리 이 3장은 `sw.js` `PRECACHE` 에 반드시 넣는다**(런타임 에셋).
+- 기존 ref 3장(`outfits-ref.png`·`weapons-ref.png`·`enemies-ref.png`)은 **여전히 참조 0 · PRECACHE ❌ · 요청 0** (디자인 참조 전용, 손대지 않는다).
 
 ---
 
-## 0. 왜 — 보스 지시 (v2-0 라이브 확인 후, 2026-12-28 09:13 KST)
+## 0. 왜 — 보스 지시 (v2-1 라이브 확인 후, 2026-12-28)
 
-보스가 `v2-0` 라이브를 해 보고 **시각 보완 4가지**를 짚었다(`HANDOFF-008·009` 는 합격 처리돼 이 저장소에 들어왔다). 기능·데이터는 v2-0 그대로 두고 **눈에 보이는 것만** 고친다.
+보스가 확정한 스프라이트 3종(**천마 흑포 · 손오공 의복 · 아더왕 갑옷**)을 **실제 인게임 런타임 에셋으로 투입**한다. 지금까지 이 3복장은 다른 6복장처럼 막대기(stickman stroke) 도형으로 그려졌는데, 이제 이 3복장만은 **일러스트 스프라이트(4포즈)** 로 그린다. 나머지 6복장은 기존 Canvas 렌더링 fallback 그대로.
 
-1. **배경 벽돌/사각 패턴 겹침** — 스테이지 1·2·3 모두 화면 전체가 반투명 사각 타일(벽돌)로 덮여 `bg-moonlight.png`(보름달·매화·폭포)와 패럴랙스 배경이 가려진다.
-2. **기술 버튼 번호 `1/2/3` 과 기술명 겹침** — `#btnSkill1/2/3` 안에서 작은 번호가 기술명 왼쪽 위 글자와 겹친다.
-3. **타이틀 부제 가독성** — 390×844 에서 부제(`먹선 무협 · 22무기 66기술`)가 왼쪽 화면 밖으로 잘리고 매화 가지에 겹쳐 읽힘이 떨어진다.
-4. **합격 디자인 시트 인게임 반영** — `assets/weapons-ref.png`(무기 10종)·`assets/enemies-ref.png`(적 3·보스 3)의 팔레트·실루엣·이펙트 색감을 인게임 캔버스 드로잉과 무기 고르기 데모에 더 선명하게 반영한다.
-
-**한 줄 목표**: v2-0 기능을 하나도 건드리지 않고(회귀 0) 위 4가지만 고쳐 `v2-1` 로 올린다. **60분 안에** 수정 → `tests/verify-v2-1.js` FAIL 0 → `REPORT.md` → 커밋까지.
-**가볍게 간다**: `tests/verify-v2-1.js` 는 `tests/verify-v2-0.js` 를 **복사해서** 버전 문자열만 바꾸고 신규 검사만 더한다(처음부터 다시 쓰지 말 것). 범위 밖 확장 금지.
+**한 줄 목표**: v2-1 기능을 하나도 건드리지 않고(회귀 0) 스프라이트 3종을 인게임·타이틀·미리보기에 꽂아 `v2-2` 로 올린다. **60분 안에** 수정 → `tests/verify-v2-2.js` FAIL 0 → `REPORT.md` → 커밋까지.
+**가볍게 간다**: `tests/verify-v2-2.js` 는 `tests/verify-v2-1.js` 를 **복사해서** 버전 문자열만 바꾸고 신규 검사만 더한다(처음부터 다시 쓰지 말 것). 범위 밖 확장 금지.
 
 ### 반드시 지킬 다섯 줄
-1. **기능·데이터 불변**: `WEAPONS` 22종(66기술·22무쌍·22보법·`ink`/`accent`/`c1`/`c2` hex·스탯·`short`/`name`), `OUTFITS` 9종, `STAGES` 3(보스 id `bamboo`/`iron`/`dragon`, 이름·체력·패턴), `ENEMY` 4종(스탯·`band` hex), `DIFF`, 저장 스키마, `window.__game` 이름, 화면 흐름·전투 로직 — **v2-0 그대로**. 바꾸는 것은 캔버스 드로잉·CSS 배치·버전 문자열뿐이다.
-2. **버전만 `v2-1`**: `APP_VER`, `.vb` 배지(`#verBadge`·`#verBadgePlay`·무기·스테이지), `sw.js` `CACHE_NAME`, README·테스트 이름.
-3. **외부 요청 0**: `index.html`·`sw.js`·`manifest.webmanifest` 안 `http://`·`https://` 0 유지. 앱이 로드하는 로컬 이미지는 `assets/bg-moonlight.png` 1장뿐. `outfits-ref.png`·`weapons-ref.png`·`enemies-ref.png` 는 **참조 0 · 런타임 요청 0**.
-4. **유혈 0** (`CLAUDE.md` §6): 새 적·보스 디자인도 피·상처·공포 얼굴 없음 — 보라 마기·번개·불꽃은 기운/빛으로만. KO 연출(흰 번쩍→별·반짝이·먼지) 그대로.
-5. **`TASK.md`·`TASK-v2-0-done.md`·`TASK-v1-0-done.md`·`CLAUDE.md`·`assets/*.png` 수정 금지.** 스크린샷·임시 파일은 저장소 밖(`../_qa/shots/sh-stickman-v2-1/`).
+1. **기능·데이터 불변**: `WEAPONS` 22종(66기술·22무쌍·22보법·hex·스탯), `OUTFITS` 9종(id·이름·팔레트·desc), `STAGES` 3, `ENEMY` 4, `DIFF`, 저장 스키마, `window.__game` 이름, 화면 흐름·전투 로직 — **v2-1 그대로**. 바꾸는 것은 캐릭터 드로잉·버전 문자열뿐이다.
+2. **버전만 `v2-2`**: `APP_VER`, HTML 배지 4곳, `sw.js` `CACHE_NAME`·`PRECACHE`(sprite 3장 추가), 테스트 이름·스크린샷 폴더.
+3. **외부 요청 0**: `index.html`·`sw.js`·`manifest.webmanifest` 안 `http://`·`https://` 0 유지. 앱이 로드하는 로컬 이미지는 `assets/bg-moonlight.png` + `assets/sprite-*.png` 3장 = **총 4장뿐**. ref 3장 참조 0·요청 0 유지.
+4. **유혈 0** (`CLAUDE.md` §6): 새 스프라이트에 피·상처·공포 얼굴 없음(원래 그렇다). KO 연출·문구 그대로.
+5. **`TASK.md`·`TASK-*-done.md`·`CLAUDE.md`·`assets/*.png`(bg·ref 3장·**sprite 3장**) 수정 금지.** 스크린샷·임시 파일은 저장소 밖(`../_qa/shots/sh-stickman-v2-2/`).
 
 ---
 
-## 1. 버전 범프 `v2-0` → `v2-1` (기존 규약 유지)
+## 1. 버전 범프 `v2-1` → `v2-2`
 
-- `index.html`: `const APP_VER='v2-1'`; HTML 에 박힌 `v2-0` 배지 4곳(`#verBadge`, `.vbw`, `.vbs`, `#verBadgePlay`)을 `v2-1` 로(부트의 `.vb` 일괄 갱신 코드도 그대로).
-- `sw.js`: `const CACHE_NAME = 'sh-stickman-v2-1'`; `PRECACHE` 는 v2-0 그대로(`./`, `./index.html`, `./manifest.webmanifest`, `icon` 3장, `./assets/bg-moonlight.png`) — 새 ref 2장은 넣지 않는다. 5대 규칙 그대로.
-- `manifest.webmanifest`: 내용 그대로(버전 필드 없음; name "졸라맨 무쌍", 아이콘 192/512).
-- `README.md`: 버전 `v2-1`·캐시 `sh-stickman-v2-1`·검증 `tests/verify-v2-1.js`·파일 목록(새 ref 2장은 "참고용, 앱에서 불러오지 않음") 갱신.
-- `tests/verify-v2-0.js` → `tests/verify-v2-1.js`: **복사 후** `v2-0`→`v2-1`, `sh-stickman-v2-0`→`sh-stickman-v2-1`, `verify-v2-0`→`verify-v2-1`, 기본 스크린샷 폴더 `../_qa/shots/sh-stickman-v2-1/` 로 치환하고 §6 신규 검사를 더한다. `verify-v2-0.js` 는 삭제.
-- 확인: 4뷰포트에서 모든 `.vb`·`#verBadgePlay` 가 `v2-1`.
-
----
-
-## 2. 보완 1 — 배경 벽돌/사각 패턴 겹침 제거 (최우선)
-
-**현상(v2-0 실측)**: `makeFloor(st)` 가 월드 전체(1800×1300 · 2000×1400 · 1900×1400)에 90~110px 사각 타일 2줄 반복 패턴을 그려 `G.floor` 에 담고, `renderWorld` 가 배경 위에 매 프레임 덮는다. 그래서 스테이지 1 은 `bg-moonlight.png`(밤하늘·보름달·매화 가지·폭포·호수)가 반투명 남색 벽돌에 가려지고, 스테이지 2·3 은 패럴랙스 4레이어(하늘·원경 산맥·성채/누각·깃발/나무)가 벽돌에 묻힌다.
-
-**요구**
-- **(1-a) 스테이지 1 (`theme==='moon'`)**: 바닥 타일 레이어를 **완전히 제거**한다. `bg-moonlight.png` 그림이 깨끗하게 그대로 보여야 한다 — 사각 타일·격자·벽돌·체크무늬 0. `makeFloor(STAGES[0])` 는 `null` 을 돌려주거나 `G.floor` 를 만들지 않는다. 걷는 땅 표시가 꼭 필요하면 화면 맨 아래 18% 띠 안의 은은한 안개/달빛 그라디언트만(타일 아님). 카메라 패럴랙스 범위·달빛 광선(alpha ≤ 0.08)은 v2-0 그대로. 캐릭터·적 가독성은 배경을 흐리지 말고 캐릭터 쪽(림라이트·그림자 타원)으로 확보.
-- **(1-b) 스테이지 2 (`sunset`)·3 (`night`)**: 빽빽한 반복 벽돌 타일을 없앤다. 패럴랙스 4레이어가 먼저 보여야 한다. 허용되는 바닥 처리: 화면 **아래 20~25% 띠에만** 낮은 대비의 흙/돌바닥 그라디언트 + 드문 자갈·균열 점(타일 격자 ❌, 알파는 배경 대비 낮게), 또는 아주 옅은 안개(alpha ≤ 0.12). **화면 위 55% 영역에는 어떤 반복 사각 패턴도 금지.** 캐릭터·적·이펙트가 잘 떠 보이도록 배경 레이어 대비를 조금 낮춘다(예: 어두운 베일 한 장 alpha 0.10~0.18). 배경이 너무 어두워지지 않게 중간 밝기 유지.
-- **(1-c) 스테이지 선택 카드**(`UI.buildStages` 미리보기)도 같은 배경을 쓰므로 거기서도 타일 0 으로 맞춘다.
-- **(1-d)** `FLOOR_CACHE`·바닥 그리기 분기는 안전하게 정리한다(쓰지 않는 바닥 캔버스를 만들지 않기). `G.floor` 를 읽는 다른 코드가 있으면 `null` 이어도 죽지 않게.
-
-**검증(정량 — `tests/verify-v2-1.js`)**
-- `B1` 스테이지 1: `startStage(1)`·`setAuto(false)`·`setSpawn(false)`·`clearEnts()`·`step(0.2)` 후 ① `G.floor == null`(또는 바닥 캔버스 미생성)이고, ② 캔버스 픽셀(390×844·1024×768)에서 상단 60% 영역이 배경 이미지 단독 렌더와 비슷함(평균 절대차 ≤ 14/255 수준 — 방법은 자유, 예: 캔버스 `getImageData` 비교 또는 수평 엣지 밀도가 v2-0 보다 크게 낮음). `bg-stage1.png` 스크린샷.
-- `B2` 스테이지 2·3: ① `G.floor == null` 또는 ② 화면 위 55% 영역에 타일 픽셀 차 0(배경 레이어만). `bg-stage2.png`·`bg-stage3.png` 스크린샷.
+- `index.html`:
+  - `const APP_VER='v2-2'` (현재 372행).
+  - HTML 에 박힌 `v2-1` 배지 **4곳**을 `v2-2` 로: `#verBadge`(256행) · `.vb.vbw`(290행) · `.vb.vbs`(298행) · `#verBadgePlay`(302행). 부트의 `.vb` 일괄 갱신 코드는 그대로.
+- `sw.js`:
+  - `const CACHE_NAME = 'sh-stickman-v2-2';`
+  - `PRECACHE` 에 sprite 3장 **추가**(bg 는 유지):
+    ```js
+    const PRECACHE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png',
+      './assets/bg-moonlight.png', './assets/sprite-cheonma.png', './assets/sprite-wukong.png', './assets/sprite-arthur.png'];
+    ```
+  - 서비스워커 5대 규칙(항목별 fetch+put, unredirect, ignoreSearch, HTML network-first+3초 타임아웃, activate 정리+clients.claim) 그대로.
+- `manifest.webmanifest`: 내용 그대로(버전 필드 없음).
+- `README.md`: 버전 `v2-2` · 캐시 `sh-stickman-v2-2` · 검증 `tests/verify-v2-2.js` · 파일 목록 갱신(`sprite-*.png` 3장 = "런타임 스프라이트, PRECACHE 포함", ref 3장 = "참고용, 앱에서 불러오지 않음").
+- `tests/verify-v2-1.js` → `tests/verify-v2-2.js`: **복사 후** `v2-1`→`v2-2`, `sh-stickman-v2-1`→`sh-stickman-v2-2`, `verify-v2-1`→`verify-v2-2`, 기본 스크린샷 폴더 `../_qa/shots/sh-stickman-v2-2/` 로 치환하고 §3 신규 검사를 더한다. `verify-v2-1.js` 는 삭제.
 
 ---
 
-## 3. 보완 2 — 기술 버튼 번호 `1/2/3` 과 기술명 겹침 해소
+## 2. 인게임 스프라이트 엔진 — `drawHeroSprite(ctx, o)`
 
-**현상**: `.sk .num` 이 `position:absolute; left:4px; top:2px; font-size:11px` 이라, 버튼 가운데 정렬된 `.sn`(기술명, 13px)의 왼쪽 위 글자와 겹친다 — 세로 390×844(`이십사수`·`매화난무`·`칠매검`), 가로 844×390(`금강불괴`·`만불조향`) 모두.
+### 2-1. 시트 구조 (정본)
 
-**요구**
-- 번호를 기술명과 겹치지 않는 별도 자리로 분리한다. **권장**: 버튼을 세로 flex 배치로 바꿔 **상단 가운데(또는 상단 모서리 안쪽) 작은 번호 배지(10~11px) + 그 아래 기술명**, 또는 번호를 상단 전용 줄에 둔다. 번호는 늘 보이게(장식 아님 — 아이가 1·2·3 을 구분), 대비 유지(흰색 또는 `var(--wink)`).
-- 기술명은 번호·쿨타임 숫자(`.cdt`)와 겹치지 않고 버튼 안에서 잘리지 않는다(2~5글자, 5글자 `long` 은 2줄 분할 유지, 각 줄 3글자 이하). `.cdr`(쿨 링)은 지금처럼 배경 레이어(z-index 1), 번호·기술명·`cdt` 는 그 위(z-index 2).
-- **4뷰포트**(390×844 · 844×390 · 1024×768 · 1280×800) 전부에서 번호·기술명·`cdt` 가 버튼 사각형 안에 **여백 ≥ 2px** 로 들어온다. 버튼 크기 유지(현재 `--sk` 62 / 56 / 66px — 4뷰포트 모두 ≥ 56, 가로 ≥ 52 규칙 유지). 6버튼 서로 교차 0, 터치 영역 그대로.
-- **22무기 × 3슬롯 = 66개 라벨 전수 확인**.
-- **검증 `N1`**: 22무기 각각 `selectWeapon(id)` 후 4뷰포트에서 `#btnSkill1/2/3` 마다 — `.num` 사각형과 `.sn` 각 줄 사각형(`Range.getClientRects()`) **교차 0**, 셋 다 버튼 rect 안(여백 ≥ 2px), `.sn` 각 줄 폭 ≤ 버튼 안쪽 폭(잘림 0), `.num` computed style 표시됨·대비 있는 색. `play-phone.png`·`play-landscape-844x390.png`·`play-tablet-1024x768.png`·`play-1280x800.png` 스크린샷 눈 확인.
+1024×1024 RGBA · **2×2 = 4포즈 × 512×512**. 오른쪽을 보고 서 있는 그림이다(왼쪽은 반전).
+
+| 슬롯 | 프레임 사각형 `sx, sy, 512, 512` | 게임 상태 | 연출 |
+|---|---|---|---|
+| **좌상** Idle / 대기 | `0, 0` | 서 있음 (idle · stance · 컷인 중) | 아주 미세한 호흡 ±0.5 world px (선택) |
+| **우상** Run / 달리기 | `512, 0` | 이동·대시 (`p.moving`, `state==='dash'`) | **미세 상하 바운스** `-|sin(walk)| * 1.6~2.0` world px |
+| **좌하** Attack / 공격 | `0, 512` | 공격·기술 (`state==='atk'` · `state==='skill'`) | (선택) 아주 살짝 앞으로 0~2 world px |
+| **우하** Musou / 무쌍 | `512, 512` | 무쌍 필살 (`state==='musou'`, 컷인 중 제외) | **확대 ×1.10~1.18** + 발밑/몸 뒤 **오라 글로우** |
+
+### 2-2. 복장 id ↔ 에셋 매핑 (실제 `OUTFITS` id — `index.html` 697행 `OUTFITS` 에서 확인 완료, 변경 금지)
+
+| `OUTFITS[].id` | 이름 | 에셋 | 오라 색 (`palette.aura`) |
+|---|---|---|---|
+| `cheonma` | 천마 흑포 | `./assets/sprite-cheonma.png` | `#933CF4` |
+| `wukong` | 손오공 의복 | `./assets/sprite-wukong.png` | `#F9C011` |
+| `arthur` | 아더왕 갑옷 | `./assets/sprite-arthur.png` | `#3C96EA` |
+
+- 나머지 6복장(`basic` · `huashan` · `shaolin` · `lancelot` · `lionheart` · `gilgamesh`)은 **기존 stickman 렌더링 그대로**.
+
+### 2-3. 실측 기준표 — 512×512 **프레임 로컬 좌표** (`alpha>10` bounding box 기준)
+
+프레임 로컬 좌표는 각 512 사분면의 왼쪽 위가 `(0,0)`, 오른쪽 아래가 `(511,511)` 이다(전체 1024 좌표 = 로컬 + `(sx, sy)`).
+
+**① 천마 `sprite-cheonma.png`** — Idle bbox 높이 `idleBodyH = 385`
+
+| 포즈 | `sx, sy` | bbox `x0–x1` (폭) | bbox `y0–y1` (높이) | **`bottomY` 발바닥** | **`cx` 가로 중심** |
+|---|---|---|---|---|---|
+| idle (좌상) | 0, 0 | 52–460 (409) | 62–446 (385) | **444** | **256** |
+| run (우상) | 512, 0 | 18–485 (468) | 87–432 (346) | **427** | **252** |
+| attack (좌하) | 0, 512 | 28–494 (467) | 78–435 (358) | **433** | **261** |
+| musou (우하) | 512, 512 | 38–450 (413) | 12–466 (455) | **465** | **244** |
+
+**② 손오공 `sprite-wukong.png`** — Idle bbox 높이 `idleBodyH = 315`
+
+| 포즈 | `sx, sy` | bbox `x0–x1` (폭) | bbox `y0–y1` (높이) | **`bottomY` 발바닥** | **`cx` 가로 중심** |
+|---|---|---|---|---|---|
+| idle (좌상) | 0, 0 | 102–384 (283) | 113–427 (315) | **426** | **243** |
+| run (우상) | 512, 0 | 26–439 (414) | 114–424 (311) | **411** | **233** |
+| attack (좌하) | 0, 512 | 42–471 (430) | 60–422 (363) | **420** | **257** |
+| musou (우하) | 512, 512 | 23–478 (456) | 66–427 (362) | **425** | **251** |
+
+**③ 아더왕 `sprite-arthur.png`** — Idle bbox 높이 `idleBodyH = 461`
+
+| 포즈 | `sx, sy` | bbox `x0–x1` (폭) | bbox `y0–y1` (높이) | **`bottomY` 발바닥** | **`cx` 가로 중심** |
+|---|---|---|---|---|---|
+| idle (좌상) | 0, 0 | 80–395 (316) | 26–486 (461) | **485** | **238** |
+| run (우상) | 512, 0 | 18–406 (389) | 66–466 (401) | **465** | **212** |
+| attack (좌하) | 0, 512 | 8–491 (484) | 87–459 (373) | **457** | **250** |
+| musou (우하) | 512, 512 | 28–472 (445) | 14–477 (464) | **476** | **250** |
+
+**읽는 법**
+- **`bottomY`** = 부츠 바닥 실측값(무기·화염·궤적 VFX 제외). bbox `y1` 이 `bottomY` 보다 큰 프레임(예: 천마 idle 446 vs 444, 손오공 run bbox 424 는 **지팡이 끝**이라 부츠는 411, 아더왕 run 466 은 앞 발끝)은 VFX·무기가 아래로 삐져나온 것 — **앵커는 반드시 `bottomY`** 를 쓴다.
+- **`cx`** = 가로 중심 = `round((x0+x1)/2)`. 각 프레임의 몸이 이 x 에 선다.
+- **`idleBodyH`** = Idle 프레임 bbox 높이(머리끝~발바닥). **스프라이트 3종을 같은 월드 키로 정규화**하는 기준: `k = 84 / idleBodyH` (world px per sprite px; 스틱맨 키 ≈ 79 world px 보다 살짝 큼). 세 포즈 모두 **같은 `k`** 를 쓴다(프레임별 bbox 높이는 화염·뿔 때문에 다르니 쓰지 않는다).
+  - 천마 `k = 84/385 ≈ 0.2182` · 손오공 `k = 84/315 ≈ 0.2667` · 아더왕 `k = 84/461 ≈ 0.1822`.
+
+### 2-4. 그리기 규칙
+
+1. **진입점 — `drawFigure(ctx, o)` 안에서 가로챈다.** `drawFigure` 는 `ctx.translate(o.x,o.y)` → 그림자 → `ctx.scale(f*s, s)` 를 이미 적용한 상태다. 그 뒤 본체(stickman)를 그리기 전에:
+   ```js
+   if(o.outfit && SPRITE_OUTFITS[o.outfit.id] && !o.enemy && !o.white && !o.color && !o.ew && !o.clone && drawHeroSprite(ctx, o)) return;
+   ```
+   이렇게 하면 **플레이어 · 타이틀 · 무쌍 컷인 · 무기 데모(`#wDemo`) · 스테이지 카드 · 복장 카드 · `slam/spin` FX** 가 한 번에 적용된다. (`o.color`·`o.ew`·`o.enemy` 는 적·잔상·소환물이므로 제외 — 스프라이트를 그리지 않는다. 구현 방식은 재량.)
+2. **기존 선형 도형(stickman stroke) 완전 숨김**: 스프라이트가 적용된 복장에서는 막대기 몸통·팔다리·머리·머리끈·복장 레이어(`outfitLayer`)·**무기 스트로크(`drawWeapon`)** 를 하나도 그리지 않는다(스프라이트에 무기가 이미 그려져 있다). 그림자 타원(`ellipse(0,0,15*s,5*s)`)과 `o.glow` 발밑 오라 타원은 기존대로 유지한다. → **중복 표시 0.**
+3. **기준선 정렬(앵커)**: 로컬 좌표에서 `(0,0)` 이 곧 플레이어의 발밑 `(p.x, p.y)` 다.
+   ```js
+   ctx.drawImage(img, F.sx, F.sy, 512, 512, -F.cx * k * sc, -F.bottomY * k * sc + bob, 512 * k * sc, 512 * k * sc);
+   ```
+   `F` 는 위 §2-3 표의 `{sx,sy,bottomY,cx}`, `k = 84/idleBodyH`, `sc` 는 Musou 확대(1.0 또는 1.10~1.18), `bob` 은 Run/Idle 미세 바운스. → 발바닥이 항상 지면 `y` 에 닿고, 프레임이 바뀌어도 붕 뜨거나 가라앉지 않는다.
+4. **좌우 반전**: `drawFigure` 안의 `ctx.scale(f*s, s)` 가 이미 `f = -1` 반전을 해 주므로 로컬 좌표에 그리면 **자동 미러**된다. (`drawFigure` 밖에서 따로 그릴 때만 `if(face<0){ctx.translate(x,y); ctx.scale(-1,1);}` → `ctx.scale(-1,1)`.)
+5. **포즈 선택 필드**: `o.spritePose` (`'idle' | 'run' | 'attack' | 'musou'`, 없으면 `'idle'`). `drawPlayer` 에서 상태로 정해 넣는다:
+   ```js
+   const sp = p.state==='musou' ? (W.cutin.active?'idle':'musou')
+            : (p.state==='atk'||p.state==='skill') ? 'attack'
+            : (p.state==='dash'||p.moving) ? 'run' : 'idle';
+   ```
+   `drawFigure` 호출 객체에 `spritePose: sp` 추가.
+6. **Musou 연출**: `pose==='musou'` 이면 `sc = 1.14` 정도로 확대하고, 몸 뒤 발밑에 `createRadialGradient` 오라 1겹(복장 `palette.aura` 색, alpha 0.40 → 0, 반경 ≈ 50~60 world px)을 그린다. 기존 `drawPlayer` 의 musou 오라 타원은 그대로 둬도 좋다.
+7. **이미지 로드**: 부트에서 `new Image()` 3장 프리로드(`onload`/`onerror` try/catch). 로드 전·실패 시 `drawHeroSprite` 가 `false` 를 돌려주고 기존 stickman 이 그려지게 **fallback**(앱이 죽지 않는다). `img.decode()` 가능하면 활용. 경로는 상대경로 `./assets/sprite-*.png`.
+8. `ctx.imageSmoothingEnabled = true` 유지(축소 시 부드럽게). 매 프레임 `drawImage` 1회뿐이라 비용 미미.
+
+**데이터 표 초안(그대로 써도 됨)** — `drawHeroSprite` 위에 둘 것:
+```js
+const SPRITE_OUTFITS = {
+  cheonma:{ src:'./assets/sprite-cheonma.png', idleH:385, aura:'#933CF4', frames:{
+    idle:{sx:0,sy:0,bottomY:444,cx:256}, run:{sx:512,sy:0,bottomY:427,cx:252},
+    attack:{sx:0,sy:512,bottomY:433,cx:261}, musou:{sx:512,sy:512,bottomY:465,cx:244} } },
+  wukong:{ src:'./assets/sprite-wukong.png', idleH:315, aura:'#F9C011', frames:{
+    idle:{sx:0,sy:0,bottomY:426,cx:243}, run:{sx:512,sy:0,bottomY:411,cx:233},
+    attack:{sx:0,sy:512,bottomY:420,cx:257}, musou:{sx:512,sy:512,bottomY:425,cx:251} } },
+  arthur:{ src:'./assets/sprite-arthur.png', idleH:461, aura:'#3C96EA', frames:{
+    idle:{sx:0,sy:0,bottomY:485,cx:238}, run:{sx:512,sy:0,bottomY:465,cx:212},
+    attack:{sx:0,sy:512,bottomY:457,cx:250}, musou:{sx:512,sy:512,bottomY:476,cx:250} } }
+};
+```
+
+### 2-5. 타이틀 화면 · 복장/무기 선택 미리보기
+
+- **타이틀(`renderTitle`)**: `SAVE.outfit` 이 3복장 중 하나면 그 복장 스프라이트를, 아니면(기본값 `basic` 등) **타이틀 대표 기본값 `cheonma`(천마)** 스프라이트를 **표시만** 한다(`TITLE_SPRITE_OUTFIT = 'cheonma'`). **`SAVE.outfit`·localStorage 값은 절대 바꾸지 않는다.** 타이틀의 베기 연출(`sl`) 동안은 `attack` 슬롯(또는 `idle`) — 자연스러운 쪽. 타이틀 영웅의 `hp.s` 스케일·위치(`titleHeroPos`)는 그대로.
+- **복장 선택 카드 9장(`UI.drawOutfitCards`)**: `cheonma` · `wukong` · `arthur` 카드는 각각 그 스프라이트 `idle` 슬롯으로 미리보기(다른 6장은 기존 stickman). 카드 캔버스는 192×192 · `g.setTransform(1.9,0,0,1.9,92,176)` → 스프라이트가 카드 안에 머리부터 발까지 꽉 차게(`drawFigure` 가로채기만으로 자동 처리됨을 확인). `SAVE.outfit` 강조(`.sel`)·클릭 동작 그대로.
+- **스테이지 카드 · 무기 데모(`#wDemo`) · 무쌍 컷인**은 `curOutfit()` 경로라 3복장이 선택돼 있으면 자동으로 스프라이트가 된다(추가 작업 최소; 단, **무기 선택 데모의 기존 무기 그림·휘두름 연출은 그대로 두고 캐릭터만 스프라이트**).
+- **플레이 중 복장 변경**(`selectOutfit` → `curOutfit()` 가 매 프레임 읽음) — 즉시 반영 유지.
+- **복장 카드 9장 중 나머지 6장·적·보스·`drawOutfit`(컷인 아이콘 등)** 은 아무것도 바뀌지 않아야 한다.
 
 ---
 
-## 4. 보완 3 — 타이틀 부제 가독성 미세 조정
+## 3. 회귀 방지 · `tests/verify-v2-2.js` (필수)
 
-**현상(390×844)**: `.logo small`("먹선 무협 · 22무기 66기술")이 왼쪽 화면 밖으로 잘려 첫 글자(`먹`)가 반쯤 나가고, 뒤로 지나가는 매화 가지·꽃잎과 겹쳐 읽힘이 떨어진다. (1024×768·844×390 에서도 매화 가지가 부제 자리를 지난다.)
-
-**요구**
-- 부제가 뷰포트 안에 온전히 들어오게(잘림 0) — 좁은 폭에서는 `font-size`/`letter-spacing` 을 줄이거나 줄바꿈을 허용한다. 4뷰포트 모두 `.logo small` 사각형이 화면 안(좌우 여백 ≥ 8px).
-- 매화 가지 위에서도 또렷하게 읽히도록 **반투명 어두운 스크림 캡슐**(예: `background: rgba(10,12,30,.55); border-radius: 999px; padding: 2px 10px`) **또는** 두터운 텍스트 외곽선·그림자(`-webkit-text-stroke` 1~2px `#07080a` + `paint-order: stroke` + `text-shadow`)를 적용한다 — 권장: 스크림 + 그림자 둘 다. HTML/CSS 만으로 처리(캔버스 타이틀 로직은 건드리지 않아도 됨). 타이틀 구도(로고·붉은 달·영웅·매화 가지)는 유지.
-- **검증 `N2`**: 4뷰포트에서 `.logo small` rect 가 뷰포트 안, rect 와 타이틀 버튼(`#btnStart`·`#btnHelp`·`#btnSettings`·`#btnInstall`) 교차 0, 스크림 또는 `text-stroke`/`text-shadow` 적용됨(computed style 확인). `title-phone.png`·`title-landscape-844x390.png`·`title-tablet.png` 스크린샷 눈 확인 — 부제가 매화 가지 위에서도 또렷.
-
----
-
-## 5. 보완 4 — HANDOFF-008/009 기준 시트 인게임 반영
-
-두 시트는 **디자인 정본**이다. 앱에서 이미지를 불러오지 말고, 아래 표의 키포인트를 캔버스 드로잉으로 반영한다. **무기·적·보스 데이터(hex·스탯·이름·패턴·`band`)는 절대 바꾸지 않는다**(§S2·§G 정본). 시트 색이 데이터 색과 다르면(쌍절곤·대부의 하늘빛 번개, 엑스칼리버의 푸른 검신) **드로잉의 보조색으로만** 더한다.
-
-### 5-1. `assets/weapons-ref.png` — 무기 10종 (위줄 5 + 아래줄 5)
-
-반영 대상: `drawWeapon(id,…)`(플레이·무기 고르기 데모 `#wDemo`·컷인·타이틀·복장 카드), `drawWeaponIcon(id,…)`(무기 카드), 해당 무기 VFX·궤적의 보조 색감.
-
-| id (in-game 이름) | 시트 디자인 키포인트 |
-|---|---|
-| `huashan` 매화검법 | 은백 검신 + 분홍 매화 문양 코등이 + 분홍 술·칼자루 감개 + 흩날리는 매화잎(분홍 테두리·흰 심) |
-| `cheonma` 천마검 | 검보라 칼날 + 검은 가시 날개 코등이 + 검은 톱니 자루 + 보라 연기·불꽃 오라 |
-| `cheongryongdo` 청룡도 | 은청 초승달 도신 + 청록 소용돌이 문양 + 옥빛 구슬 + 자루 끝 청록 술 + 구름 무늬 |
-| `yeouibong` 여의봉 | 붉은 봉 몸통 + 금장 띠·문양 + 금테 양끝 + 금빛 구름 장식·반짝이 |
-| `nunchaku` 쌍절곤 | 검은 봉 + 금테 끝·금 사슬 + 하늘빛 번개 스파크(보조색 `#8FD8FF` 계열) |
-| `knightsword` 엑스칼리버 | 하늘빛 푸른 검신 + 금빛 날개 코등이 + 푸른 보석 + 흰 날개 깃 + 푸른 성광 |
-| `arondight` 아론다이트 | 은청 호수 물결 칼날 + 물줄기·물방울 오라 + 푸른 물결 코등이 |
-| `greatsword` 라이온하트 | 진홍 대검 + 황금 사자 머리 코등이 + 주황 불꽃 오라 |
-| `ea` 에아 | 황금 장식 성검 + 푸른 보석 + 금빛 화살촉 날 + 별빛 반짝임 |
-| `battleaxe` 묠니르 배틀액스 | 시트의 '양날 대부' — 은회 양날 도끼 + 검은 자루 + 뿔 장식 + 하늘빛 번개 오라 |
-
-- 나머지 12무기(구대문파 검 8·소림 권/각/장·뒤랑달)는 v2-0 디자인 유지.
-- **검증 `R1`**: 수정 전(작업 시작 직후, v2-0 코드)에 10무기 `#wDemo`·무기 카드 아이콘의 캔버스 픽셀 해시를 측정해 저장소 밖에 기준값으로 남기고, 수정 후 10종 모두 해시가 달라졌는지 확인(실제로 드로잉이 바뀜). `demo-<id>.png` 10장 스크린샷 눈 확인. 데이터 정본(S2) 불변.
-
-### 5-2. `assets/enemies-ref.png` — 적 3·보스 3 (위줄 잡졸 3 / 아래줄 보스 3)
-
-반영 대상: `drawFigure` 의 적·보스 분기(복장·투구·망토·오라), `drawEnemyWeapon`, `drawEShot`. **기존 `band` 식별색은 유지**하되 두건·허리끈·망토끝·창 술 같은 포인트로 녹인다(6세가 적 종류를 색으로 구분).
-
-| 인게임 (id·이름 그대로) | 시트 디자인 | 반영 키포인트 |
-|---|---|---|
-| `soldier` 졸병 | 산적 도적 | 갈색 두건·얼굴 가린 천·가죽 조끼·허리 끈·팔 붕대·짧은 단검 |
-| `spear` 창병 | 갑옷 보병 | 철모(코가리개)·사슬갑옷·회색 어깨 망토·장창 |
-| `shield` 방패병 | 갑옷 보병(중갑) | 철모·사슬갑옷 + 큰 철제 방패(은청 테두리·금 보스) |
-| `archer` 활병 | 흑의 자객 | 검은 복면·검은 닌자 복·등 뒤로 휘날리는 검은 띠·쌍단검. 활 대신 **단검 투척** 외형으로 바꿔도 좋다(투사체 `kind:'arrow'`·속도·판정·데이터는 그대로, `drawEShot` 그림만 단검) |
-| 보스 `bamboo` 대나무 도깨비 대장 (stage 1) | 흑마 도인 | 검은 도포·긴 흑발·수염·보라 마기 불꽃·보랏빛 번개 검·무릎 벌린 자세(대나무 초록 포인트 1개는 남겨도 좋다) |
-| 보스 `iron` 철갑 대장군 (stage 2) | 흑철 대장군 | 검은 판금·뿔 달린 투구·붉은 부채꼴 망토·가슴 붉은 보석·큰 은빛 곡도(언월도) |
-| 보스 `dragon` 흑룡 대마왕 (stage 3) | 타락 흑기사 | 검은 판금·뿔 투구·찢긴 검은 망토·보랏빛 번개 대검·보라 오라 (분신 `clone` 도 같은 톤) |
-
-- 스케일(보스 1.8배)·히트박스·속도·공격 예고(`tele`) 표시·KO 연출·체력바는 그대로. 어두운 복장이 배경에 묻히지 않게 **림라이트 필수**. 유혈·상처·공포 얼굴 금지.
-- **검증 `R2`**: 수정 전 기준 해시를 4종 적·3종 보스(`spawnEnemy(type)`·보스 소환 후 캔버스 픽셀 해시)로 남기고 수정 후 달라졌는지 확인. `enemy-<type>.png` 4장 · `boss-<id>.png` 3장 스크린샷 눈 확인. `spawnEnemy(type)`·`step(0.5)` 오류 0.
+- `tests/verify-v2-1.js` 를 복사해 `verify-v2-2.js` 로 만든다(§1 치환). **기존 PASS 87 항목은 이름·기준 그대로 전부 PASS** 여야 한다 — 버전 문자열만 `v2-2` 로 바뀐다(`L5` 배지, `S3` `CACHE_NAME==='sh-stickman-v2-2'`, `P1` 캐시 이름).
+- `S1` 확장 → **`SP0`**: `assets/sprite-cheonma.png`(881,541 B · `51f1b43a…`)·`sprite-wukong.png`(740,424 B · `d0d64616…`)·`sprite-arthur.png`(989,155 B · `318ae4f9…`) 3장 존재·크기·SHA-256 일치, 1024×1024 RGBA, 4사분면 테두리 alpha 0, **`alpha==0` 픽셀의 RGB≠0 이 0개**, 불투명 픽셀 중 `g > max(r,b)+25` **0개**(전처리 상태 검증). `index.html` 에 `./assets/sprite-` 참조 3건, `sw.js` `PRECACHE` 에 3건 포함. ref 3장(`outfits-ref`·`weapons-ref`·`enemies-ref`)은 `index.html`·`sw.js` 참조 0 · 실행 중 `REQS` 요청 0 · 외부(다른 origin) 요청 0.
+- **신규 검사(권장 id)** — 이름은 달라도 같은 내용을 반드시 포함:
+  - **`SP1` 복장별 렌더 분기**: `selectOutfit` 9종 각각에 대해 플레이/데모 캔버스 픽셀 해시 측정 → ① `cheonma`·`wukong`·`arthur` 3종은 v2-1 시점(스틱맨)과 **다르고**(스프라이트로 바뀜) 서로도 다르다. ② 나머지 6종(`basic` 등)은 **v2-1 때와 동일**(stickman fallback 유지 — 기준 해시는 작업 시작 직후 v2-1 코드로 먼저 측정해 저장소 밖에 보관). ③ 스프라이트 복장 캔버스에 **크로마키 초록(`g>r+25 && g>b+25`) 픽셀 0**.
+  - **`SP2` 4포즈 슬롯 전환**: 3복장 각각 `idle`(정지) · `run`(이동/대시) · `attack`(공격 또는 기술) · `musou`(무쌍, 컷인 종료 후) 상태별 캔버스 해시가 **서로 다르다**(4포즈가 실제로 그려짐). 무쌍 중 확대·오라, Run 중 바운스 존재. 프레임 전환 후에도 캐릭터 발바닥 대역(지면 y 근처 ±3 world px)에 스프라이트 픽셀이 있고 그 위가 비어 있지 않다(붕 뜸/가라앉음 0 — 캔버스 픽셀 행 범위로 확인).
+  - **`SP3` 타이틀 대표 스프라이트**: 새 저장(기본 `basic`) 상태에서 타이틀 캔버스 픽셀 해시가 v2-1 타이틀과 **다르고**(천마 스프라이트 표시) `SAVE.outfit === 'basic'` 그대로 · `localStorage` 변경 0. `cheonma` 저장 시 타이틀 해시가 기본 타이틀과 다르다.
+  - **`SP4` 복장 카드 미리보기**: 복장 패널 9카드의 미니 캔버스가 전부 비어 있지 않고, `cheonma`·`wukong`·`arthur` 3카드 해시가 v2-1 과 다르며(스프라이트) 나머지 6카드 해시는 v2-1 과 같다.
+  - **`OFF1` 오프라인**: 기존 오프라인 절차(`P1`~`P5`) 그대로 통과 + 오프라인 상태에서 3복장 각각 플레이 진입·`step(0.5)` 시 `sprite-*.png` 요청 실패 0(캐시에서 200)·`console.error` 0.
+  - **`REG` v2-1 회귀 0**: `B1`·`B2`(배경 벽돌 0) · `N1`(기술 버튼 번호) · `N2`(타이틀 부제 스크림) · `R1`·`R2`(HANDOFF-008/009 반영) · 22무기·66기술·22무쌍·22보법 전수 · 복장 9종 · 조이스틱/D-pad · 쉬움 자동 보조 · 저장(v1 이전 포함) · 스테이지 3·보스 3·난이도 · `bench(600)` `updateMs ≤ 5` · **4뷰포트 × 주요 화면 무스크롤** · `console.error` 0 · `pageerror` 0 · 외부 요청 0.
+- **스크린샷 추가**: `sprite-title.png`(타이틀 천마) · `sprite-<id>-idle.png` · `sprite-<id>-run.png` · `sprite-<id>-attack.png` · `sprite-<id>-musou.png` (3복장) · `outfits-panel.png`(9카드) — 눈으로 **초록 테두리 0 · 막대기 중복 0 · 발이 지면에 붙음** 확인.
 
 ---
 
-## 6. 회귀 방지 · `tests/verify-v2-1.js` (필수)
-
-- `tests/verify-v2-0.js` 를 복사해 `verify-v2-1.js` 로 만든다(§1 치환). **기존 PASS 48 항목은 이름·기준 그대로 전부 PASS** 여야 한다 — 버전 문자열만 `v2-1` 로 바뀐다(`L5` 배지 `v2-1`, `S3` `CACHE_NAME==='sh-stickman-v2-1'`·PRECACHE 에 ref 2장 미포함, `P1` 캐시 이름 `sh-stickman-v2-1`).
-- `S1` 확장 → **`A1`**: `assets/weapons-ref.png`(SHA-256 `384a2e79…`, 1280×720, 1,154,483 B)·`assets/enemies-ref.png`(SHA-256 `5fe0ad6d…`, 1280×720, 987,282 B) 존재 확인, `index.html`·`sw.js` 에서 `weapons-ref`·`enemies-ref`·`outfits-ref` 참조 0, 실행 중 `REQS` 에 세 ref 요청 0, 외부(다른 origin) 요청 0.
-- 신규 검사(권장 id): `B1`·`B2`(§2) · `N1`(§3) · `N2`(§4) · `R1`·`R2`(§5).
-- **회귀 0 기준**: 무기 22종·66기술 전수(더미 hits)·22무쌍·22보법·복장 9종·조이스틱/D-pad·쉬움 자동 보조·저장(v1 이전 포함)·스테이지 3·보스 3·난이도·PWA 오프라인 P1~P5·`bench(600)` updateMs ≤ 5. **4뷰포트 × 주요 화면 무스크롤**, `console.error` 0, `pageerror` 0.
-- 스크린샷: 기존 목록 + `title-landscape-844x390.png`·`play-tablet-1024x768.png`·`play-1280x800.png`·`bg-stage1.png`·`bg-stage2.png`·`bg-stage3.png`·`demo-<id>.png`×10·`enemy-<type>.png`×4·`boss-<id>.png`×3.
-
----
-
-## 7. 파일
+## 4. 파일
 
 - **수정**: `index.html` · `sw.js` · `README.md` · `REPORT.md`(새로 쓴다) · `PROPOSALS.md`(갱신)
-- **신규**: `tests/verify-v2-1.js` (복사·갱신) · `tests/verify-v2-0.js` 는 삭제
-- **불변**: `TASK.md` · `TASK-v2-0-done.md` · `TASK-v1-0-done.md` · `CLAUDE.md` · `manifest.webmanifest` · `assets/bg-moonlight.png` · `assets/outfits-ref.png` · `assets/weapons-ref.png` · `assets/enemies-ref.png` · 아이콘 3장 · `tools/make_icons.mjs`
+- **신규**: `tests/verify-v2-2.js` (복사·갱신) · `tests/verify-v2-1.js` 는 삭제
+- **불변**: `TASK.md` · `TASK-v2-1-done.md` · `TASK-v2-0-done.md` · `TASK-v1-0-done.md` · `CLAUDE.md` · `manifest.webmanifest` · `assets/bg-moonlight.png` · **`assets/sprite-cheonma.png` · `assets/sprite-wukong.png` · `assets/sprite-arthur.png`** · `assets/outfits-ref.png` · `assets/weapons-ref.png` · `assets/enemies-ref.png` · 아이콘 3장 · `tools/make_icons.mjs`
 
 ---
 
-## 8. 60분 마일스톤 (권장 — 단계마다 `git add -A && git commit`)
+## 5. 60분 마일스톤 (권장 — 단계마다 `git add -A && git commit`)
 
 | 경과 | 할 일 | 커밋 메시지 예 |
 |---|---|---|
-| 0:00~0:06 | `verify-v2-0.js` 복사 → `verify-v2-1.js` 치환 + 수정 전 기준 해시 측정(저장소 밖) | `TASK 003: v2-1 검증 스크립트·기준 해시` |
-| 0:06~0:16 | 보완 1: 스테이지 1·2·3 바닥 타일 제거·배경 정리·스테이지 카드 | `TASK 003: 배경 벽돌 패턴 제거` |
-| 0:16~0:26 | 보완 2: 기술 버튼 번호·기술명 분리 + 보완 3: 타이틀 부제 스크림 | `TASK 003: 기술 버튼 번호 분리·타이틀 부제 가독성` |
-| 0:26~0:42 | 보완 4: 무기 10종·적 4·보스 3 드로잉에 시트 반영 | `TASK 003: HANDOFF-008/009 디자인 반영` |
-| 0:42~0:50 | `v2-1` 버전 범프·README·신규 검사 추가·실행·수정(FAIL 0) | `TASK 003: v2-1 버전·검증 PASS` |
-| 0:50~1:00 | 스크린샷 눈 확인 + `REPORT.md`·`PROPOSALS.md` + 최종 커밋 | `TASK 003: REPORT·PROPOSALS` |
+| 0:00~0:08 | `verify-v2-1.js` 복사 → `verify-v2-2.js` 치환 + **v2-1 기준 픽셀 해시 측정(저장소 밖)** | `TASK 004: v2-2 검증 스크립트·기준 해시` |
+| 0:08~0:22 | `drawHeroSprite`·`SPRITE_OUTFITS` 표·이미지 프리로드·`drawFigure` 가로채기·`drawPlayer` `spritePose` | `TASK 004: 인게임 스프라이트 엔진 drawHeroSprite` |
+| 0:22~0:34 | 타이틀 대표 천마 · 복장 카드 3장 미리보기 · Run 바운스 · Musou 확대/오라 · fallback 확인 | `TASK 004: 타이틀·복장 카드 스프라이트 미리보기·연출` |
+| 0:34~0:44 | `v2-2` 버전 범프 · `sw.js` PRECACHE 3장 · README · `SP0`~`SP4`·`OFF1` 신규 검사 추가·실행·수정(FAIL 0) | `TASK 004: v2-2 버전·PRECACHE·검증 PASS` |
+| 0:44~1:00 | 4뷰포트·3복장 스크린샷 눈 확인 + `REPORT.md`·`PROPOSALS.md` + 최종 커밋 | `TASK 004: REPORT·PROPOSALS` |
 
-- **순서 엄수**: 보완 1 → 2 → 3 → 4 (보스 눈에 제일 거슬리는 순). 45분이 넘으면 연출 다듬기를 멈추고 검증·REPORT부터 끝낸다.
-
----
-
-## 9. Git · 보고
-
-- 자동워커가 `origin/main` 의 이 `TASK.md` 커밋에서 **`claude/task-<커밋 앞 7자리>`** 브랜치를 만들어 시작한다. **`main` push·merge 금지**(`CLAUDE.md` §2). 커밋 메시지 `TASK 003: …`. push 는 자동워커가 이 브랜치만 한다.
-- `REPORT.md` (`CLAUDE.md` §3 형식)에 필수: §1~§9 항목 대응표 / `verify-v2-1.js` 실행 명령과 `PASS n / FAIL m` / 보완 1~4 각각 "무엇을 어떻게 바꿨나(함수명·CSS 선택자·수치)" / 10무기·4적·3보스 전/후 픽셀 해시 표 / `bench`·fps / 스크린샷 경로와 눈 확인 내용 / 변경 파일·커밋 해시 / 이 브랜치(`claude/task-<7자리>`) / 미확인(실기기 60fps·소리·실제 설치).
-- `PROPOSALS.md` 는 3~7개 갱신 — 범위 밖 아이디어는 구현하지 말고 여기에만.
+- **순서 엄수**: 엔진 → 플레이 → 타이틀/카드 → 버전·검증 → REPORT. 45분이 넘으면 연출 다듬기(바운스·오라·기울임)를 멈추고 검증·REPORT부터 끝낸다.
 
 ---
 
-## 10. 하지 말 것
+## 6. Git · 보고
+
+- 자동워커가 `origin/main` 의 이 `TASK.md` 커밋에서 **`claude/task-<커밋 앞 7자리>`** 브랜치를 만들어 시작한다. **`main` push·merge 금지**(`CLAUDE.md` §2). 커밋 메시지 `TASK 004: …`. push 는 자동워커가 이 브랜치만 한다.
+- `REPORT.md` (`CLAUDE.md` §3 형식)에 필수: §1~§3 항목 대응표 / `verify-v2-2.js` 실행 명령과 `PASS n / FAIL m` / 스프라이트 엔진 설명(함수명·좌표 표 그대로 썼는지 · `k` 값 · 앵커 계산 · 가로채기 위치) / 9복장 전/후 픽셀 해시 표 / 타이틀·카드 해시 / `bench`·fps / 스크린샷 경로와 눈 확인 내용 / 변경 파일·커밋 해시 / 이 브랜치(`claude/task-<7자리>`) / 미확인(실기기 60fps·소리·실제 설치·스프라이트 실제 기기 렌더링).
+- `PROPOSALS.md` 는 3~7개 갱신 — 범위 밖 아이디어(나머지 6복장 스프라이트화, 추가 포즈(피격·점프·대시 전용), 스프라이트 아틀라스 최적화 등)는 구현하지 말고 여기에만.
+
+---
+
+## 7. 하지 말 것
 
 - 기능·데이터 변경(무기·기술·스탯·보스·웨이브·저장·조작·전투 로직), 새 기능·스테이지·무기·복장 추가.
+- `assets/sprite-*.png` 3장 수정·재가공·재저장(크기·SHA-256 그대로), `bg-moonlight.png`·ref 3장 수정.
 - ref 이미지(`outfits-ref`·`weapons-ref`·`enemies-ref`)를 앱에서 로드·PRECACHE·`index.html` 참조.
+- 스프라이트 복장에서 stickman·무기를 **함께** 그리기(중복 0), 6복장의 stickman fallback 제거.
 - 외부 CDN·외부 이미지·웹폰트·`http(s)://`·`fetch`/XHR/WebSocket.
 - 유혈·상처·사망·공포 묘사, 6세에게 무서운 문구.
-- `TASK.md`·`TASK-*-done.md`·`CLAUDE.md`·`assets/*.png` 수정, 스크린샷·임시 파일 커밋, `verify-v2-0.js` 를 남긴 채 새 테스트만 붙이기.
-- `main` push·force push·브랜치 삭제.
+- `TASK.md`·`TASK-*-done.md`·`CLAUDE.md`·`assets/*.png` 수정, 스크린샷·임시 파일 커밋, `verify-v2-1.js` 를 남긴 채 새 테스트만 붙이기.
+- `main` push·force push·브랜치 삭제, `SAVE.outfit` 저장값을 타이틀 표시 때문에 바꾸기.
 
 ---
 
-## 11. 마무리 확인 (커밋 전 스스로)
+## 8. 마무리 확인 (커밋 전 스스로)
 
-1. `node tests/verify-v2-1.js ../_qa/shots/sh-stickman-v2-1` → **FAIL 0**.
-2. 4뷰포트 스크린샷 직접 열어 눈 확인: 배경 1·2·3 에 벽돌/사각 패턴 없음 · 기술 버튼 번호·기술명 겹침 0 · 타이틀 부제 또렷 · 무기 10종·적 4·보스 3 이 시트 느낌.
-3. `git status` 깨끗 · 브랜치 `claude/task-<7자리>` · `REPORT.md`·`PROPOSALS.md` 커밋 완료 · `TASK.md`·`TASK-v2-0-done.md`·`assets/*.png` 무변경.
+1. `node tests/verify-v2-2.js ../_qa/shots/sh-stickman-v2-2` → **FAIL 0**.
+2. 4뷰포트(390×844 · 844×390 · 1024×768 · 1280×800) 스크린샷 직접 열어 눈 확인: 천마·손오공·아더왕 복장에서 **스프라이트**가 막대기·무기 없이 또렷 · **초록 테두리 0** · 발이 지면에 붙음 · Run 바운스 · Musou 확대/오라 · 타이틀(기본 저장) 천마 스프라이트 · 복장 카드 3장 스프라이트/6장 stickman · 나머지 화면 v2-1 그대로.
+3. `git status` 깨끗 · 브랜치 `claude/task-<7자리>` · `REPORT.md`·`PROPOSALS.md` 커밋 완료 · `TASK.md`·`TASK-v2-1-done.md`·`assets/*.png` 무변경.
