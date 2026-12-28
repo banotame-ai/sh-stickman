@@ -269,6 +269,7 @@ background:radial-gradient(circle,rgba(255,255,255,.10),rgba(20,24,48,.55) 70%);
 #toast.on{opacity:1}
 #btnMusou.ready{animation:pulse .7s infinite alternate,musouRing .5s infinite alternate}
 @keyframes musouRing{from{box-shadow:0 0 0 3px #FFD75E,0 0 14px 4px #FFD75E}to{box-shadow:0 0 0 4px #FF3B30,0 0 22px 8px #FF3B30}}
+@media (max-width:520px){.sitem{flex-wrap:wrap;row-gap:4px}.sitem .sbody{flex:1 1 0}.sitem .sname{white-space:normal;word-break:keep-all;font-size:15px;line-height:1.15}.sitem .sbtns{flex:1 1 100%;justify-content:flex-end}}
 @media (max-height:480px){.sitem canvas{display:none}.sitem .sname{font-size:15px}#shopGold{font-size:17px}#hudGold{font-size:13px;line-height:18px}}
 #dbg{position:fixed;left:0;bottom:0;right:0;max-height:30vh;overflow:auto;background:rgba(255,255,255,.9);color:#900;font-size:12px;z-index:99;display:none;white-space:pre-wrap}
 </style>
@@ -2292,7 +2293,7 @@ function updateMusou(W,dt){
   a.t+=dt; p.musouT=Math.max(0,m.dur-a.t); W.fxCtx='musou';
   while(a.ti<m.tickList.length&&a.t>=m.tickList[a.ti].time){
     const tk=m.tickList[a.ti++]; p.musouStep=a.ti;
-    const lv=wLv(W), R=tk.step.radius*weaponMusouRmul(lv), fin=tk.final;
+    const lv=wLv(W), R=tk.step.radius*weaponMusouRmul(lv), fin=tk.final; W.musouRLast=R; W.musouRBase=tk.step.radius;
     strike(W,shape('circle',p.x,p.y,{r:R}),{dmg:Math.round(9*w.stats.power*tk.step.dmgMul)*weaponMusouMul(lv),kb:fin?220:15,musou:true,hs:fin?160:0,shake:fin?14:6,shakeT:fin?0.35:0.06,ringFx:fin,spark:w.spark});
     musouFx(W,w,tk,p,R);
     musouStormFx(W,w,tk,p,R,a.ti);
@@ -3203,7 +3204,7 @@ const UI={
     const sg=$('shopGold'); if(sg) sg.textContent='🪙 '+(SAVE.gold|0);},
   updateSkillLocks(W){W=W||G;
     for(let i=0;i<3;i++){const b=$('btnSkill'+(i+1)); if(!b) continue; const locked=W.isGame?isSkillLocked(W,i):false; b.classList.toggle('locked',locked); b.dataset.locked=locked?'1':'0';
-      let lk=b.querySelector('.lk'); if(locked){ if(!lk){lk=document.createElement('i'); lk.className='lk'; b.querySelector('.skh').appendChild(lk);} lk.textContent='🔒Lv.'+(i+1); } else if(lk) lk.remove();}},
+      let lk=b.querySelector('.lk'); if(locked){ if(!lk){lk=document.createElement('i'); lk.className='lk'; b.querySelector('.skh').appendChild(lk);} lk.textContent='🔒 Lv.'+(i+1); } else if(lk) lk.remove();}},
   renderShop(){
     const box=$('shopList'); if(!box) return; this.updateGold();
     if(!this.shopBuilt){ box.innerHTML='';
