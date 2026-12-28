@@ -1,533 +1,412 @@
-# TASK.md — TASK 006. ⚔️ 졸라맨 무쌍 `v3-1` — 전 영웅 9/9 스프라이트 · 적군 4종 · VFX 5종 · 정통 횡스크롤+점프 · 세로 폰 지면선/컷인 토스트
+# TASK.md — TASK 007. ⚔️ 졸라맨 무쌍 `v3-2` — 조이스틱 위=점프(점프 버튼 제거) · 연타 3콤보 `횡→종→찌르기` · 반투명 피격 플래시 · 적군 생동감 모션 · 스테이지 2·3 정식 배경 · 적군 2차 4종
 
-> **한 실장 발주 (2026-12-28 23:44 KST)** · **여섯 번째 발주** — `v3-0` 라이브(`main` `238d388`) 위에, 한 실장이 직접 그린 **신규 아트 8장**(영웅 6 · 적군 1 · VFX 1)을 **전부 한 번에** 넣고, 보스가 같은 날 확정한 **이동 방식 전환(벨트스크롤 → 정통 횡스크롤 + 점프)** 과 v3-0 리뷰 후속 UI 2건까지 함께 끝낸다. 이번 발주가 끝나면 **영웅 복장 9종 9/9 가 전부 일러스트 스프라이트**가 되고, **적군·보스 4종**과 **기술·무쌍 VFX 5종**이 실제 화면에 뜨며, 캐릭터는 **좌/우로 달리고 점프(공중 베기·공중 기술)** 한다.
+> **한 실장 발주 (2026-12-29 01:00 KST)** · **일곱 번째 발주** — `v3-1` 라이브(`main` `e8bc01a`) 위에, 보스가 2026-12-29 00:39 KST 에 직접 짚은 **5가지**(점프 버튼 제거·조이스틱 위 점프 / 연타 3콤보 `횡→종→찌르기` / 적군 하얀 졸라맨 피격 플래시 / 적군·보스 둥실둥실 → 생동감 모션 / 스테이지 2·3 배경 교체)와, 한 실장이 이미 그려 둔 **스테이지 2·3 배경 2장 + 적군 2차 4종 시트 1장**을 **한 번에** 넣는다.
 > **대상 저장소**: `banotame-ai/sh-stickman` (Public · GitHub Pages `https://banotame-ai.github.io/sh-stickman/` · 하위 경로 `/sh-stickman/`)
-> **앱 버전**: `APP_VER = 'v3-1'` ↔ `sw.js` `CACHE_NAME = 'sh-stickman-v3-1'` · **저장 키**: `stickmanMusou_v1` (**`v:3` 그대로 — 스키마 변경 없음**) · **테스트 핸들**: `window.__game` (기존 이름 유지 + `pressJump` 추가)
-> **이전 발주서**는 같은 저장소의 `TASK-v3-0-done.md` 에 **바이트 동일**로 보존돼 있다(참고용, 수정 금지). 이 문서에 없는 규칙·데이터·수치·기존 동작은 **`TASK-v3-0-done.md`·`TASK-v2-2-done.md`·`TASK-v2-1-done.md`·`TASK-v2-0-done.md`·`CLAUDE.md`** 를 그대로 따른다 — 특히 `CLAUDE.md` §2 Git(`main` push 금지)·§6 수호용 안전 톤.
+> **앱 버전**: `APP_VER = 'v3-2'` ↔ `sw.js` `CACHE_NAME = 'sh-stickman-v3-2'` · **저장 키**: `stickmanMusou_v1` (**`v:3` 그대로 — 스키마 변경 없음**) · **테스트 핸들**: `window.__game` (기존 이름 유지 + `HIT_FLASH`·`ENEMY_MOTION`·`COMBO_MOTION`·`enemyMotion`·`swingAngles` 추가)
+> **이전 발주서**는 같은 저장소의 `TASK-v3-1-done.md` 에 **바이트 동일**로 보존돼 있다(참고용, 수정 금지). 이 문서에 없는 규칙·데이터·수치·기존 동작은 **`TASK-v3-1-done.md`·`TASK-v3-0-done.md`·`TASK-v2-2-done.md`·`TASK-v2-1-done.md`·`TASK-v2-0-done.md`·`CLAUDE.md`** 를 그대로 따른다 — 특히 `CLAUDE.md` §2 Git(`main` push 금지)·§6 수호용 안전 톤.
 
 ## 준비된 자산 — 저장소 `assets/` 에 **이미 들어가 있음** (**수정·재저장·삭제 금지**)
 
-이번 발주에서 **새로 추가된 PNG 8장** — 전부 1024×1024 RGBA · 2×2 = 512×512 칸 4개 · 배경 alpha 0 · `alpha==0` 픽셀 RGB (0,0,0,0) 확인 완료.
+이번 발주에서 **새로 추가된 PNG 3장** — 한 실장이 전처리·실측·QA 미리보기까지 끝내고 커밋해 두었다.
 
-| 파일 | 내용 | 바이트 | SHA-256 |
-|---|---|---:|---|
-| `assets/sprite-basic.png` | 기본 무협 도복 (HANDOFF-016 · 이시스) | 539,444 | `ab7e906caa04ec0d07c5195f400656752f3a13f321d48214d1a70a5aa5d22b31` |
-| `assets/sprite-hwasan.png` | 화산파 도복 v2 (한 실장) | 888,327 | `3559f3a28fc558b075926e682a2bbb13dfb2c09f6d60fc517d0f0850331cefb4` |
-| `assets/sprite-shaolin.png` | 소림 승복 (HANDOFF-018 · 이시스) | 777,569 | `90fe84fd4bb8790f3bf12a922cb692d8abfd2cafe7c6f032f90673b0f6a51d92` |
-| `assets/sprite-lancelot.png` | 란슬롯 갑옷 (한 실장) | 878,920 | `459e09ea51eeb17ce9a5499531d5b0851b3511f88db7692582bfb5e71b451eb3` |
-| `assets/sprite-lionheart.png` | 사자왕 갑옷 (한 실장) | 1,051,644 | `6400451de17c39c5014a5e3209bf108bc9e31b91fa7a00338c2d0a756c7510b5` |
-| `assets/sprite-gilgamesh.png` | 길가메시 황금 갑옷 (한 실장) | 986,487 | `be27f604b7fe5a5039890a7e46f015662b353935314b29ee7842798b91a5a78f` |
-| `assets/sprite-enemies-1.png` | 적군 1차 4종 시트 — **칸마다 다른 적 1종** (한 실장) | 719,980 | `7abc121f4f86a01fb7f7cc67c37a36735eaf3512a9a928833a60b3708e55acf7` |
-| `assets/vfx-skills-musou.png` | 기술·무쌍 VFX 5종 시트 — 4칸(우하 칸만 좌·우 2종) (이시스 HANDOFF-019) | 883,970 | `8e79ceb01f7a2050c3bdbb1c842086df6ebec72f1dadf85d9847d25be975a0fa` |
+| 파일 | 내용 | 크기·모드 | 바이트 | SHA-256 |
+|---|---|---|---:|---:|
+| `assets/bg-stage2-autumn.png` | 스테이지 2 정식 배경 — 석양 대나무·단풍 산성 (한 실장) | 1280×720 RGB | 1,569,140 | `8cace30947f77eafe14c9a44f82d86206d7c0dbfb9b5bab36ac76bbeaabf218a` |
+| `assets/bg-stage3-citadel.png` | 스테이지 3 정식 배경 — 뇌우 황금 천궁·흑철 성채 (한 실장) | 1280×720 RGB | 1,347,173 | `68ffaecdde20198118e13d418eb99b978b9c9a5ef9218fc45224b26a7ac826c6` |
+| `assets/sprite-enemies-2.png` | 적군·보스 2차 4종 시트 — **칸마다 다른 적 1종** (한 실장) | 1024×1024 RGBA | 863,743 | `613874151355465183f1646ff5f0d708169192d0d76e0e0313e8b5a1387728db` |
 
-기존 자산(불변): `assets/bg-moonlight.png`(1280×720 RGB) · `assets/sprite-cheonma.png` · `assets/sprite-wukong.png` · `assets/sprite-arthur.png` · ref 3장(`outfits-ref.png`·`weapons-ref.png`·`enemies-ref.png` — **여전히 참조 0 · PRECACHE ❌ · 요청 0**).
+기존 자산(불변): `bg-moonlight.png`(1280×720 RGB) · 영웅 스프라이트 9장 · `sprite-enemies-1.png` · `vfx-skills-musou.png` · ref 3장(`outfits-ref.png`·`weapons-ref.png`·`enemies-ref.png` — **여전히 참조 0 · PRECACHE ❌ · 요청 0**).
 
-- **`sw.js` `PRECACHE` 는 이번에 이미지 12장**이 된다: bg 1 + 영웅 스프라이트 9 + 적 `sprite-enemies-1.png` 1 + `vfx-skills-musou.png` 1 = **12장**(§1).
-- **PNG 이름과 표 키가 다른 곳이 하나 있다** — 파일은 `sprite-hwasan.png` 이지만 `OUTFITS` id 는 **`huashan`**(화산파 도복)이다. `SPRITE_OUTFITS` 키는 **반드시 `huashan`** 로 넣는다(§2).
-- **이번 `v3-1` 범위 밖(다음 `v3-2` 예정, 건드리지 말 것)**: 한 실장이 마저 그린 스테이지 2·3 배경(`han-bg-stage2-autumn.png`·`han-bg-stage3-citadel.png`)과 적군 2차 시트(`han-enemies-batch2-sheet.png`)는 아직 저장소 `assets/` 에 없다 — **이번 발주에서 추가·참조·PRECACHE 금지**(`v3-2` 발주서에서 다룬다).
-- **한 실장 전처리·QA 완료(참고)**: 8장 모두 `bg-moonlight.png` 위 합성 미리보기(8종 4×2 격자 + 자산별 1024 풀사이즈 + VFX 가산 합성)로 **머리·검은 옷 구멍 0 · 초록 테두리 0** 눈 확인 완료. 적군 검은 옷(자객·대장군)은 흰 유령·잔상(`o.white`·`o.color`·`o.clone`)에서는 스프라이트를 건너뛰고 기존 흰 실루엣으로 그린다(§3).
+- **`sw.js` `PRECACHE` 는 이번에 이미지 15장**이 된다: 배경 3(`bg-moonlight`·`bg-stage2-autumn`·`bg-stage3-citadel`) + 영웅 9 + 적 2(`sprite-enemies-1`·`sprite-enemies-2`) + VFX 1(`vfx-skills-musou`) = **15장**(§1).
+- **배경 2장은 `downloads/` 원본과 바이트 동일** — 1280×720 RGB · **돌길 상단 556행 / 중앙 606행 / 하단 688행**이 `bg-moonlight.png` 와 일치(한 실장이 3장 모두 556·606·688 안내선을 그어 육안 확인). 그래서 `BG_MOON = { w:1280, h:720, pathTop:556, pathMid:606, pathBottom:688 }` 지오메트리(`moonBgGeom`)를 **세 스테이지가 그대로 공용**한다(§6).
+
+### 적군 2차 시트 (`sprite-enemies-2.png`) 전처리 상태 (검증에 쓸 사실)
+
+- 한 실장 생성 `#000000` 단색 배경 RGB → **사분면(512×512)별 바깥 테두리 flood-fill**, 임계값 **`max(R,G,B) ≤ 8`** 연결 영역만 투명화(`preprocess_v31.py` 와 동일 로직). **18 로 하면 검은 투구·검은 옷·삿갓 그늘 안쪽까지 새어 들어가 구멍이 난다 → 반드시 8.**
+- **닫힌 순수 배경 주머니**(바깥 테두리에 안 닿는 ≤8 컴포넌트 중 **면적 ≥ 100px 이고 평균 밝기 ≤ 3.0**)만 추가 투명화.
+- **`alpha==0` 픽셀 RGB≠0 = 0개** · `alpha==0` 총 697,263 px · `alpha==0` 는 전부 (0,0,0,0).
+
+| 시트 칸 (로컬) | 배경 제거 px | 회수한 닫힌 주머니 (area@cx,cy) | **테두리 alpha>10 개수** |
+|---|---:|---|---:|
+| 좌상 (0,0) `archer` | 187,370 | 2개 — 7,871@(351,168) 활과 시위 사이 · 6,581@(346,310) 시위·팔·몸통 사이 | **0** |
+| 우상 (512,0) `spear_heavy` | 198,365 | 0개 | **0** |
+| 좌하 (0,512) `boss_sorcerer` | 145,049 | 2개 — 686@(405,300) 지팡이·보랏빛 마법 사이 · 278@(361,373) 소매 자락·지팡이·마법 사이 | **4** — 좌하 모서리 3px `(0,510)`·`(0,511)`·`(1,511)` + 오른쪽 변 `(511,166)` 1px (마법 연기 극미량) |
+| 우하 (512,512) `boss_knight` | 166,479 | 1개 — 149@(198,174) 어깨 견갑과 투구 사이 틈 | **2** — 왼쪽 변 `(0,133)`·`(0,153)` 2px (이웃 칸 마법 연기 극미량) |
+
+- **검은 투구·검은 갑옷·삿갓 그늘 얼굴 구멍 0** — 초록 배경 합성(`work/sh-stickman-v32-qa/diag-green-*.png`)·`bg-moonlight`/`bg-stage2-autumn` 합성(`enemies2-preview.png`)·주머니 확대(`zoom-pocket-*.png`)·발밑 확대(`zoom-bottom-*.png`)를 한 실장이 직접 열어 눈 확인 완료. (`boss_sorcerer` 의 검은 얼굴은 불투명 보존 — 보랏빛 눈만 빛난다.)
+- 사분면 경계에 걸친 픽셀은 위 표의 극미량(총 6px — 먼지·연기 끝)뿐, 몸·무기 잘림 0. → QA `SP0` 는 "테두리 alpha 0" 전면 요구가 아니라 **이 표의 개수를 그대로 검사**한다(§9).
+
+### 실측 기준표 — 512×512 **프레임 로컬 좌표** (v3-1 §2-2 / §3-1 방식)
+
+- **측정법**: `alpha>10` 연결 요소 중 **12px 이하 부스러기 점(불티·연기 알갱이)을 뺀** 주 실루엣의 bbox. 프레임 로컬 (0,0)=사분면 왼쪽 위, (511,511)=오른쪽 아래.
+- **`bottomY`** = **부츠(발바닥) 최하단 행** — 가로 ≥30px 연속 행이 있는 최하단(`solidBottom`). bbox `y1` 은 발끝 꼬리·창 끝 등이 조금 더 내려간 값(아래 표의 †).
+- **`cx`** = bbox 가로 중심 `round((x0+x1)/2)` (v3-1 정본 방식). **몸통(발) 중심 참고** = 두 발 구간의 가로 중점 — 2차 4종은 **활·창·지팡이·불꽃 검**이 오른쪽으로 길어 bbox 중심이 몸통보다 26~51px 앞이다. 화면 검수에서 몸이 그림자 위에 확실히 서지 않으면 **이 참고값 쪽으로 cx 를 ±20px 안에서 조정해도 된다**(최종 값은 `REPORT.md` 에 기록, 테스트는 실제 `SPRITE_ENEMIES` 값·하단 앵커만 검사).
+- **`idleH`** = 머리 꼭대기(bbox `y0`) ~ 부츠 바닥(`bottomY`) — v3-1 표와 같이 **뺄셈** `bottomY − y0`. `k = SPRITE_H / idleH` (`SPRITE_H = 84`) 로 4종 모두 월드 키 84px 기준 정규화(보스는 기존 `o.scale = 1.8` → 151 world px).
+
+| 시트 칸 (로컬) | 그림 | `SPRITE_ENEMIES` 슬롯 키 (게임 안에서) | bbox `x0–x1` (폭) | bbox `y0–y1` (높이) | **`bottomY`** | **`cx`** | 몸통(발) 중심 참고 | **`idleH`** | k = 84/idleH |
+|---|---|---|---|---|---|---|---:|---:|---:|
+| 좌상 (0,0) **`archer`** | **궁수** — 초록 두건·얼굴 가리개·활 | **`archer`** (활병 `ENEMY.archer`) | 54–472 (419) | 56–475† (420) | **470** | **263** | 237 | **414** | 0.2029 |
+| 우상 (512,0) **`spear_heavy`** | **창병** — 뿔 투구·판금 갑옷·긴 창 | **`spear`** (창병 `ENEMY.spear`) | 26–492 (467) | 48–478† (431) | **475** | **259** | 208 | **427** | 0.1967 |
+| 좌하 (0,512) **`boss_sorcerer`** | **흑마 도인** — 삿갓·보랏빛 지팡이·부적 | **`bamboo`** (스테이지 1 보스 「대나무 도깨비 대장」) | 31–509 (479) | 40–472 (433) | **470** | **270** | 220 | **430** | 0.1953 |
+| 우하 (512,512) **`boss_knight`** | **타락 흑기사** — 뿔 투구·붉은 불꽃 검·붉은 망토 | **`dragon`** (스테이지 3 보스 「흑룡 대마왕」) | 17–495 (479) | 41–476 (436) | **472** | **256** | 220 | **431** | 0.1949 |
+
+† `archer` y1 475 = 오른발 발끝 끝단(부츠 470) · `spear_heavy` y1 478 = 오른발 앞코(부츠 475) · `boss_knight` y1 476 = 왼발 앞코(부츠 472). `boss_sorcerer` 는 bbox y1 = 472 = 왼 부츠 끝단(오른 부츠는 460 부근, 지팡이 끝은 455 부근 — 부스러기 ≤12px 제외 후 bbox).
+
+- **보스 이름·id·hp·band·패턴·`GOLD_BOSS`·`STAGES`·`ENEMY` 데이터는 전부 그대로** — 바뀌는 것은 스프라이트 슬롯 연결뿐이다(§7). 보스 그림이 이름과 안 어울려 보이면 데이터를 바꾸지 말고 `PROPOSALS.md` 에만 적는다.
+- **`spriteSlots().enemies` 는 이번에 7개**가 된다: `soldier`·`spear`·`shield`·`iron`·`archer`·`bamboo`·`dragon` (§7·§9 `SP10`·`EN1`).
+- **1차 시트의 `spear`(흑의 자객) 슬롯은 2차 `spear`(창병)로 교체**된다 — 1차 시트 파일·PRECACHE 는 그대로 두고 자객 칸은 이제 미사용(코드가 `soldier`·`shield`·`iron` 3칸만 참조해도 무방).
 
 ---
 
-## 0. 왜 — 보스 지시 두 건 (2026-12-28 23:21 · 23:37 KST) + v3-0 리뷰 후속
+## 0. 왜 — 보스 지시 (2026-12-29 00:39 KST)
 
-> **① 23:21 —** **"화산파 v2 합격! 남은 란슬롯·사자왕·길가메시 3종이랑 적군 4종까지 한 실장이 직접 다 그려서 v3-1에 한 번에 넣어 주세요!"**
-> **② 23:37 —** **"이동 방식을 벨트스크롤(±34px) → 정통 횡스크롤(좌/우 이동 + 점프)로 확정했습니다! `groundY`를 단일 바닥선으로 고정(앞/뒤 세로 이동 제거!) · 조이스틱 좌/우(±X) 달리기 + 조이스틱 위 / 점프 버튼(키보드 `W`/`↑`/`Space`)으로 점프(`vz`, 중력, 착지) + 점프 중 공중 베기/기술 발동 지원!"**
+> **"점프 버튼이 왼쪽에 따로 있는 건 말도 안 되지. 점프 버튼이 아니라 조이스틱에서 위로 하면 점프처럼 되는, 이동하는 게 아니야? 그리고 캐릭터의 칼도 이건 다 버튼 눌렀을 때 동일한, 그냥 위아래로 움직이는 게 아니라 휙, 종, 찌르기 형태로 이건 다가 진행되게 바꿔 주고. 지금 너가 보여 준, 너가 보내 준 이미지에서 적군이 그냥 하얀색 졸라맨처럼 보이는데 이거 바꿀 수 있는 거지? 그리고 갑자기 철갑대장, 이건 디자인도 뭐 괜찮은데 그냥 이 이미지만 그냥 둥실둥실 떠다니는 건지, 아니면 실제로 다리가 움직이는 것처럼 팔이 움직이는 것처럼 하는 건지 모르겠다. 그리고 보스 등장 철갑대장군의 뒷배경이 엄청 구린데 이거는 클로드가 만들더라고 같은데. 이시스 통해서 다시 한번 만들어라."**
 
-그리고 v3-0 독립 검수·실기기 리뷰에서 나온 두 가지:
-1. **세로 폰(`390×844`)에서 지면선(0.845×844 = 713px)이 하단 버튼(#right·조이스틱, 대략 670px~) 뒤로 깔린다** — 캐릭터가 버튼에 가려진다.
-2. **무쌍 컷인(0.65초, 화면 어둡게 + 대각선 컷인) 도중 `Lv.2! 기술 2가 열렸어요!` 같은 소형 배너(`#smallBanner`)가 컷인 위로 겹쳐 뜬다** — 상점에서 레벨업한 직후처럼 배너(1.2초)가 살아 있는 채로 무쌍을 쓰면 겹친다.
+한 실장이 00:39 에 답한 5가지 약속(전부 이번 `v3-2` 에서 끝낸다):
 
-**한 줄 목표**: v3-0 의 77개 검사(지면 `GROUND_Y`·골드/상점/레벨/기술 해금·이펙트 위계·천마 기본·슬롯 구조)를 하나도 잃지 않고, ① **영웅 9복장 9/9 스프라이트** ② **적군 4종 스프라이트** ③ **기술·무쌍 VFX 5종** ④ **정통 횡스크롤(좌/우 달리기 + 점프 `z`·중력·착지 + 공중 베기/공격)** ⑤ **세로 폰 지면선 분리(`0.68`)** ⑥ **컷인 중 토스트 지연** 을 80분 안에 구현·검증(FAIL 0)·보고까지 끝낸다.
+1. **왼쪽 `점프` 버튼 제거 → 조이스틱 위로 올리면 점프!** (§2 — 버튼은 DOM 에서 완전히 빼고, 조이스틱 위 입력은 v3-1 에서 만든 `my ≤ −0.55` 래치를 그대로 쓴다)
+2. **연타 3콤보 차별화 — `1타 횡(가로 휙) → 2타 종(위→아래 내려찍기) → 3타 찌르기(앞으로 돌진)`** (§3 — 궤적·이펙트·영웅 스프라이트 자세를 단계마다 다르게)
+3. **하얀 졸라맨처럼 보인 적군** — 맞는 순간 **완전 불투명 흰 실루엣**으로 덮던 것을 **반투명 흰 플래시(α 0.35~0.45) + 짧은 넉백**으로 바꿔 스프라이트가 한 순간도 졸라맨처럼 안 보이게 (§4)
+4. **철갑 대장군(그리고 모든 적·보스) 둥실둥실 문제** — 정지 그림이 미끄러지지 않도록 **걷기 바운스(2~5px)·좌우 기울임(±4°)·공격 예비 뒤로 젖힘 → 앞으로 런지** (§5 — 이시스 `HANDOFF-023` 철갑 대장군 4포즈가 도착하면 코드 한 줄 교체로 바로 전환되게 슬롯 유지)
+5. **스테이지 2·3 보스 뒷배경** — 클로드가 만든 보라색 임시 성곽(`makeLayers` 절차 레이어)을 **완전히 버리고** 한 실장이 그려 둔 `bg-stage2-autumn.png`·`bg-stage3-citadel.png` 를 **정식 투입** (§6)
 
-### 반드시 지킬 여덟 줄
+여기에 한 실장이 이미 그려 둔 **적군 2차 4종**(궁수·창병·흑마 도인·타락 흑기사)을 §7 에서 넣는다 — 지금까지 먹선 막대기로 남아 있던 **활병(`archer`)과 스테이지 1·3 보스(`bamboo`·`dragon`)** 가 스프라이트로 바뀌고, 창병(`spear`)도 임시 자객에서 진짜 창병 그림으로 교체된다.
 
-1. **영웅 9/9 스프라이트** — `SPRITE_OUTFITS` 에 `basic`·`huashan`·`shaolin`·`lancelot`·`lionheart`·`gilgamesh` 6줄 추가(v2-2/3-0 의 3종 그대로). 복장 패널 9카드·타이틀·무기 데모·무쌍 컷인·플레이 전부에서 **막대기 복장 0개**. 6종의 4포즈(idle·run·attack·musou) 전환이 실제로 달라야 한다.
-2. **적군 4종 스프라이트** — `SPRITE_ENEMIES` 에 `soldier`(산적 도적)·`spear`(흑의 자객)·`shield`(갑옷 보병)·`iron`(흑철 대장군 — 2스테이지 보스) 4줄. **시트 칸마다 다른 적 1종**이므로 각 항목의 `frames` 4포즈 키가 **모두 같은 칸**을 가리킨다(§3). `archer`·`bamboo`·`dragon` 은 기존 폴백 또는 가까운 스프라이트 색조 변조(허용, §3-3).
-3. **기술·무쌍 VFX 5종** — `SPRITE_VFX` 에 `skill1`(먹선 검기)·`skill2`(매화 폭풍)·`skill3`(성광 기둥)·`musou`(천마 흑염)·`musou-finish`(화염 고리) 5줄. 기술 발동/착탄·무쌍 시작/피니시에서 **실제로 캔버스에 합성**되고, v3-0 의 이펙트 위계(연타 < 기술1 < 기술2 < 기술3 ≪ 무쌍) 지표를 **깎지 않는다**(§4). 먹선 검기는 검은 먹이라 가산(lighter)이면 안 보인다 → `blend:'source-over'`(§4-3).
-4. **정통 횡스크롤 — 지면선은 하나** — `GROUND.half = 0`, `clampGroundY(W,y)` 는 항상 `W.ground.y`. **앞/뒤(세로) 이동 제거**: 조이스틱·D-pad·키보드의 y 는 이동에 쓰지 않는다. 플레이어·적·보스·분신·소환·투사체 발사점·기술 착탄·골드·보스 패턴 착탄점 전부 **`y === GROUND_Y`**(이탈 0). 조이스틱 `mx`(±X)로 **좌우 달리기**(속도 240 그대로), `p.dir` 은 **0(오른쪽) 또는 π(왼쪽)** 만.
-5. **점프 — `p.z`·`p.vz`·중력·착지 + 공중 베기/기술** — 지면에서 조이스틱 위(`my ≤ −0.55`, 1회 래치) · `#btnJump`(신설 점프 버튼) · D-pad ↑ · 키보드 **`W`·`↑`·`Space`** 로 점프. `JUMP = { v0: 440, g: 1500 }` → 최고 높이 **64.5 world px** · 체공 **0.587초** · `p.y` 는 점프 중에도 불변 · **공중에서도 연타·기술·대시·무쌍이 지면과 똑같이 발동**(점프는 별도 state 를 만들지 않는다). 그림자는 지면에 남고 몸만 `z` 만큼 올라간다(§5).
-6. **세로 폰 지면선 분리** — `GROUND.screenFracPortrait = 0.68`(정본) · 세로 화면(`ch >= cw×1.25`, 390×844·768×1024)에서만 사용. `groundScreenY(cw,ch)`·`moonBgGeom(cw,ch)`(배경 스케일·오프셋 연동!)·`gameCamY`·`floorTopY` 가 같은 함수를 쓰므로 자동 연동. **공중 부양 0**(4뷰포트, 가로 3뷰포트 값은 v3-0 그대로 `0.845×ch`).
-7. **무쌍 컷인 중 토스트 겹침 0** — 컷인 활성 중에는 `#smallBanner`(그리고 `#toast`)가 절대 컷인 위에 뜨지 않는다. 컷인 중 들어온 소형 배너는 **컷인이 끝난 뒤에** 보여 준다(지연 큐잉, 최신 1건).
-8. **v3-0 회귀 0 + 검증까지가 발주** — 지면 `GROUND_Y`·골드/상점/무기 레벨/기술 해금·이펙트 위계 22무기·천마 기본 복장·저장 `v:3`·보스 3·난이도 3·별/해금·오프라인 PWA·무스크롤·`console.error`/`pageerror` 0·외부 요청 0·`bench(600)` `updateMs ≤ 5`. **데이터(무기 22·복장 9·스테이지 3·적 4·보스 3·난이도) 값 불변.** `tests/verify-v3-1.js` FAIL 0 → 4뷰포트 스크린샷 눈 확인 → `REPORT.md`·`PROPOSALS.md` → 브랜치 커밋(**`main` push 금지**).
+**한 줄 목표**: v3-1 의 89개 검사(영웅 9/9·적 4종·VFX 5종·기술 3·6·9·정통 횡스크롤+점프·세로 폰 지면선 0.68·컷인 토스트 지연·골드/상점/레벨·이펙트 위계)를 하나도 잃지 않고, ① **점프 버튼 제거 + 조이스틱 위 점프** ② **3콤보 `횡→종→찌르기`** ③ **반투명 피격 플래시 + 짧은 넉백** ④ **적군·보스 생동감 모션** ⑤ **스테이지 2·3 배경 이미지 정식 투입** ⑥ **적군 2차 4종(활병·창병·보스 2종)** 을 60분 안에 구현·검증(FAIL 0)·보고까지 끝낸다.
+
+### 반드시 지킬 여섯 줄
+
+1. **점프 버튼은 없다** — `#btnJump` 를 HTML·CSS·JS 에서 **완전히 제거**(숨김 아님, `index.html` 에 `btnJump` 문자열 0). 점프는 **조이스틱 위로(`my ≤ −0.55` → 1회 래치, `−0.33` 안으로 내리면 재무장)** · D-pad ▲ · 키보드 `W`/`↑`/`Space` — v3-1 점프 물리(`JUMP = {v0:440,g:1500}` · peak 64.5 · 체공 0.587초 · 공중 베기·기술)는 그대로. **점프로 적 공격은 여전히 못 피한다.**
+2. **연타 3콤보 = `횡 → 종 → 찌르기`** — 모든 22무기 공통, 콤보 단계(`sw.i` 0·1·2)가 무기 종류와 무관하게 **1타 가로로 납작한 넓은 수평 슬래시 · 2타 위→아래 수직 내려찍기 + 도약/착지 바운스 · 3타 각 고정 찌르기 + 전진 이동 보정(56 world px 급) + 수평 관통 라인**으로 눈에 확실히 다르게. 영웅 스프라이트도 단계별 기울기·squash/stretch·전진 오프셋을 다르게. **적중 판정·대미지·사거리·arc 는 불변**, 연타는 지금처럼 가볍게(히트스톱 0·흔들림 0·입자 4~14).
+3. **적 피격은 반투명 흰 플래시(α 0.35~0.45) + 짧은 넉백** — 완전 불투명 흰 실루엣으로 덮지 않는다. 맞는 순간·공격 예고·쓰러지는 순간에도 **적 스프라이트는 그대로 보이고** 그 위에 흰빛이 0.35~0.45 로 번쩍인다(분신 `clone` 의 단색 실루엣만 예외).
+4. **적군·보스가 살아 움직인다** — 이동 시 **걷기 바운스 2~5px 사인파 · 좌우 기울임 ±4°**, 공격 예고 때 **뒤로 젖힘 → 앞으로 런지**. `SPRITE_ENEMIES` 의 `frames{idle,run,attack,musou}` 4키 구조와 `drawEnemySprite` 의 `o.spritePose` 전환을 유지해 **`HANDOFF-023` 철갑 대장군 4포즈가 오면 슬롯 값만 바꾸면 4포즈로 바로 돈다.**
+5. **스테이지 2·3 배경 = 실제 PNG** — `bg-stage2-autumn.png`(stage 2 `sunset`)·`bg-stage3-citadel.png`(stage 3 `night`). **절차 레이어(`makeLayers`) 임시 성곽 완전 제거**(폴백 제외). 3개 스테이지 모두 **같은 `moonBgGeom` 지오메트리**로 `bgRow 556~688` 돌길 높이 일치 + 세로 폰 `screenFracPortrait 0.68` 유지.
+6. **적군 2차 4종 투입 + v3-1 회귀 0** — `SPRITE_ENEMIES` 에 `archer`(궁수)·`spear`(창병 교체)·`bamboo`(스테이지 1 보스 = 흑마 도인)·`dragon`(스테이지 3 보스 = 타락 흑기사) — **7키**. 데이터(`WEAPONS` 22·`OUTFITS` 9·`STAGES` 3·`ENEMY` 4·`DIFF` 3·보스 3) 값 불변. `tests/verify-v3-2.js` FAIL 0 → 4뷰포트 스크린샷 눈 확인 → `REPORT.md`·`PROPOSALS.md` → 브랜치 커밋(**`main` push 금지**).
 
 ---
 
-## 1. 버전 범프 `v3-0` → `v3-1`
+## 1. 버전 범프 `v3-1` → `v3-2`
 
-- `index.html`: `const APP_VER='v3-1'` (현재 418행) · HTML 배지 **4곳** `#verBadge` · `.vb.vbw` · `.vb.vbs` · `#verBadgePlay` → `v3-1`.
-- `sw.js`: `const CACHE_NAME = 'sh-stickman-v3-1';` · `PRECACHE` 에 신규 8장을 **한 줄씩**(사용 순서대로):
+- `index.html`: `const APP_VER='v3-2'` (현재 423행) · HTML 배지 **4곳** `#verBadge` · `.vb.vbw` · `.vb.vbs` · `#verBadgePlay` → `v3-2`.
+- `sw.js`: `const CACHE_NAME = 'sh-stickman-v3-2';` · `PRECACHE` 에 신규 3장을 **한 줄씩** 추가(사용 순서대로 배경 2 → 적 시트 1):
   ```js
-  './assets/sprite-basic.png', './assets/sprite-hwasan.png', './assets/sprite-shaolin.png',
-  './assets/sprite-lancelot.png', './assets/sprite-lionheart.png', './assets/sprite-gilgamesh.png',
-  './assets/sprite-enemies-1.png', './assets/vfx-skills-musou.png'
+  './assets/bg-stage2-autumn.png', './assets/bg-stage3-citadel.png', './assets/sprite-enemies-2.png'
   ```
-  → 이미지 **12장**(bg 1 + 영웅 9 + 적 1 + VFX 1). 서비스워커 5대 규칙·항목별 프리캐시·unredirect·network-first 3초·오프라인 카드 **불변**.
+  → 이미지 **15장**(배경 3 + 영웅 9 + 적 2 + VFX 1). 서비스워커 5대 규칙·항목별 프리캐시·unredirect·network-first 3초·오프라인 카드 **불변**.
 - `manifest.webmanifest`: 내용 그대로(수정 금지).
-- `README.md`: 버전 `v3-1` · 캐시 `sh-stickman-v3-1` · 검증 `tests/verify-v3-1.js` · **복장 9종 전부 스프라이트** · 적군 4종·VFX 5종 · **횡스크롤+점프 조작(키보드 `A/D`·`W`/`↑`/`Space` 점프·`J` 연타·`K/U/I` 기술·`L` 대시·`O` 무쌍)** · 세로 폰 지면선 `0.68` · "새 아트 투입 방법" 절은 **이제 채워졌다**는 설명으로 갱신(§2~§4 표 요약) · 파일 목록(신규 PNG 8장 + PRECACHE 12장).
-- `tests/verify-v3-0.js` → `git mv tests/verify-v3-0.js tests/verify-v3-1.js` 후 `v3-0`→`v3-1`, `sh-stickman-v3-0`→`sh-stickman-v3-1`, 기본 스크린샷 폴더 `../_qa/shots/sh-stickman-v3-1/`, `VERSION === 'v3-0'` → `'v3-1'` 치환. 원본 `verify-v3-0.js` 는 남기지 않는다.
-- **기준 해시**: v3-0 의 `tests/baseline-v3-0.json` 은 **지우지 말고 그대로 둔다**(v3-0 시점 증거). v3-1 완성 시점의 그림 기준(복장 9종 전부 스프라이트·적/보스 스프라이트·무기 10종 드로잉·타이틀)을 **`tests/baseline-v3-1.json`** 으로 새로 측정해 커밋하고, 테스트는 이 파일을 읽는다. `tests/baseline-v3-0.json` 은 참조하지 않아도 된다(남겨 두기만).
+- `README.md`: 버전 `v3-2` · 캐시 `sh-stickman-v3-2` · 검증 `tests/verify-v3-2.js` · 조작 표에서 **⬆ 점프 버튼 행 삭제**(조이스틱 위 = 점프 · D-pad ▲ · `W/↑/Space`) · **3콤보 횡→종→찌르기** · **반투명 피격 플래시** · **적군·보스 생동감 모션** · **스테이지 2·3 배경 이미지** · **적군 스프라이트 7종**(산적·창병·갑옷 보병·흑철 대장군·궁수·흑마 도인(1스테이지 보스)·타락 흑기사(3스테이지 보스)) · 파일 목록(신규 PNG 3장 + PRECACHE 15장) · "새 아트 투입 방법" 절 갱신(2차 시트·배경 투입 완료, `HANDOFF-023` 4포즈 슬롯 안내).
+- `tests/verify-v3-1.js` → `git mv tests/verify-v3-1.js tests/verify-v3-2.js` 후 `v3-1`→`v3-2`, `sh-stickman-v3-1`→`sh-stickman-v3-2`, 기본 스크린샷 폴더 `../_qa/shots/sh-stickman-v3-2/`, `VERSION === 'v3-1'` → `'v3-2'` 치환. 원본 `verify-v3-1.js` 는 남기지 않는다.
+- **기준 해시**: `tests/baseline-v3-1.json`·`tests/baseline-v3-0.json` 은 **지우지 말고 그대로 둔다**(이전 시점 증거, 참조 안 해도 됨). v3-2 완성 시점의 그림 기준(복장 9·무기 10종 드로잉·적 7·보스 3 스프라이트·타이틀·배경 반영)을 **`tests/baseline-v3-2.json`** 으로 새로 측정해 커밋하고, 테스트는 이 파일을 읽는다.
 
 ---
 
-## 2. 전 영웅 9/9 스프라이트 (`SPRITE_OUTFITS` 9줄)
+## 2. 조작 — 왼쪽 `점프` 버튼 제거 · 조이스틱 위로 = 점프
 
-### 2-1. 매핑 (파일 ↔ `OUTFITS` id ↔ aura)
+### 2-1. 제거 목록 (`index.html` — 현재 `e8bc01a` 기준, 남는 참조 0)
 
-| 파일 | `OUTFITS` id (표 키) | 이름 | `palette.aura` |
-|---|---|---|---|
-| `./assets/sprite-basic.png` | **`basic`** | 기본 무협 도복 | `#8FB4FF` |
-| `./assets/sprite-hwasan.png` | **`huashan`** ★ 파일명과 키가 다름 | 화산파 도복 | `#FF8FB8` |
-| `./assets/sprite-shaolin.png` | **`shaolin`** | 소림 승복 | `#FFE066` |
-| `./assets/sprite-lancelot.png` | **`lancelot`** | 란슬롯 갑옷 | `#8FD0FF` |
-| `./assets/sprite-lionheart.png` | **`lionheart`** | 사자왕 갑옷 | `#FF5A1F` |
-| `./assets/sprite-gilgamesh.png` | **`gilgamesh`** | 길가메시 황금 갑옷 | `#FFD24A` |
-| (기존) `./assets/sprite-cheonma.png` | `cheonma` | 천마 흑포 | `#933CF4` |
-| (기존) `./assets/sprite-wukong.png` | `wukong` | 손오공 의복 | `#F9C011` |
-| (기존) `./assets/sprite-arthur.png` | `arthur` | 아더왕 갑옷 | `#3C96EA` |
-
-- `OUTFITS` 9종 중 위 9개 id 가 **전부** — 남는 stickman 복장 **0개**.
-- **`DEFAULT_OUTFIT`·`TITLE_SPRITE_OUTFIT` 은 v3-0 그대로 `cheonma`** (새 저장·구 저장 마이그레이션 동작 불변).
-- 복장 패널 `#oGrid` 순서는 v3-0 그대로(`cheonma`·`wukong`·`arthur` 먼저 → `basic`·`huashan`·`shaolin`·`lancelot`·`lionheart`·`gilgamesh`) — 이제 9카드 **전부 스프라이트 미리보기**가 된다. `UI.drawOutfitCards` 는 `drawFigure` 가로채기라 자동으로 스프라이트가 그려진다(카드 캔버스 192×192, 9장 모두 비어 있지 않아야 함).
-
-### 2-2. 실측 기준표 — 512×512 **프레임 로컬 좌표** (v2-2 §2-3 방식)
-
-- **측정법**: `alpha>10` 연결 요소 중 **12px 이하 부스러기 점(반짝임·꽃잎·불티)을 뺀** 주 실루엣의 bbox. 프레임 로컬 (0,0)=사분면 왼쪽 위, (511,511)=오른쪽 아래(전체 = 로컬 + sx,sy).
-- **`bottomY`** = **부츠(발바닥) 최하단 행**. 무기 끝·불꽃·소용돌이·꼬리 VFX 가 발보다 아래로 뻗은 프레임은 **부츠 기준으로 눈금 확대 실측**한 값이다(아래 표의 ★). 앵커는 반드시 이 `bottomY`.
-- **`cx`** = bbox 가로 중심 `round((x0+x1)/2)` (v2-2 정본 방식). **`머리 중심 참고`** = 검은 머리 구체의 가로 중심 실측 — 무기·VFX 꼬리가 길어 bbox 중심이 몸통에서 크게 기운 프레임(예: `basic` run 222 vs 머리 302, `hwasan` run 227 vs 351)은 화면 검수에서 몸이 그림자 위에 확실히 서지 않으면 **이 값으로 cx 를 바꿔도 된다**(검수·스크린샷으로 판단, 표는 정본 기준으로 검사).
-- **`idleH`** = Idle 프레임의 **순수 키** = 머리 꼭대기(idle bbox `y0`) ~ 부츠 바닥(`bottomY`). 뿔·왕관·무기·VFX 제외. `k = SPRITE_H / idleH` (`SPRITE_H = 84`) — 6종 모두 `drawHeroSprite` 가 이미 `SPRITE_H/S.idleH` 로 자동 정규화한다.
-
-**① `basic` — `assets/sprite-basic.png` · idleH = 428** (= 485 − 57)
-
-| 포즈 | `sx, sy` | bbox `x0–x1` (폭) | bbox `y0–y1` (높이) | **`bottomY`** | **`cx`** | 머리 중심 참고 |
-|---|---|---|---|---|---|---|
-| idle | 0, 0 | 157–331 (175) | 57–485 (429) | **485** | **244** | 237 |
-| run | 512, 0 | 45–398 (354) | 67–454 (388) | **453** | **222** | 302 |
-| attack | 0, 512 | 44–494 (451) | 59–455 (397) | **455** | **269** | 215 |
-| musou | 512, 512 | 36–470 (435) | 53–460 (408) | **460** | **253** | 240 |
-
-**② `huashan` ← 파일 `sprite-hwasan.png` · idleH = 403** (= 470 − 67)
-
-| 포즈 | `sx, sy` | bbox `x0–x1` (폭) | bbox `y0–y1` (높이) | **`bottomY`** | **`cx`** | 머리 중심 참고 |
-|---|---|---|---|---|---|---|
-| idle | 0, 0 | 121–402 (282) | 67–470 (404) | **470** | **262** | 246 |
-| run | 512, 0 | 18–436 (419) | 84–440 (357) | **440** | **227** | 351 |
-| attack | 0, 512 | 31–498 (468) | 66–443 (378) | **443** | **265** | 212 |
-| musou ★ | 512, 512 | 28–479 (452) | 57–456 (400) | **440** | **254** | 270 |
-
-★ musou: 분홍 소용돌이가 bbox `y1=456` 까지 내려오지만 **부츠는 440**(440 아래는 소용돌이 VFX).
-
-**③ `shaolin` — `assets/sprite-shaolin.png` · idleH = 419** (= 475 − 56)
-
-| 포즈 | `sx, sy` | bbox `x0–x1` (폭) | bbox `y0–y1` (높이) | **`bottomY`** | **`cx`** | 머리 중심 참고 |
-|---|---|---|---|---|---|---|
-| idle | 0, 0 | 140–331 (192) | 56–475 (420) | **475** | **236** | 227 |
-| run | 512, 0 | 18–415 (398) | 84–438 (355) | **438** | **217** | 312 |
-| attack | 0, 512 | 39–489 (451) | 68–445 (378) | **445** | **264** | 193 |
-| musou | 512, 512 | 18–482 (465) | 16–471 (456) | **471** | **250** | 222 |
-
-**④ `lancelot` — `assets/sprite-lancelot.png` · idleH = 426** (= 485 − 59)
-
-| 포즈 | `sx, sy` | bbox `x0–x1` (폭) | bbox `y0–y1` (높이) | **`bottomY`** | **`cx`** | 머리 중심 참고 |
-|---|---|---|---|---|---|---|
-| idle | 0, 0 | 95–391 (297) | 59–485 (427) | **485** | **243** | 236 |
-| run | 512, 0 | 8–402 (395) | 69–455 (387) | **453** | **205** | 304 |
-| attack | 0, 512 | 26–492 (467) | 61–456 (396) | **455** | **259** | 214 |
-| musou ★ | 512, 512 | 27–493 (467) | 42–473 (432) | **456** | **260** | 238 |
-
-★ musou: 푸른 물결이 `y1=473` 까지 → **부츠 456**.
-
-**⑤ `lionheart` — `assets/sprite-lionheart.png` · idleH = 428** (= 487 − 59)
-
-| 포즈 | `sx, sy` | bbox `x0–x1` (폭) | bbox `y0–y1` (높이) | **`bottomY`** | **`cx`** | 머리 중심 참고 |
-|---|---|---|---|---|---|---|
-| idle | 0, 0 | 87–443 (357) | 59–487 (429) | **487** | **265** | 236 |
-| run | 512, 0 | 6–459 (454) | 69–472 (404) | **470** | **233** | 304 |
-| attack ★ | 0, 512 | 25–508 (484) | 37–462 (426) | **461** | **267** | 230 |
-| musou ★ | 512, 512 | 2–501 (500) | 0–511 (512) | **467** | **252** | 230 |
-
-★ attack: 검불꽃이 칸 아래끝(로컬 y 511)까지 닿아 bbox 가 511 → **부츠 461**. musou: 불꽃 고리가 칸 네 귀퉁이(y 0~511)까지 → **부츠 467**(오른발 467·왼발 459). 이 두 프레임은 **불꽃이 사분면 경계에서 잘려 있다**(테두리 alpha>10 픽셀: attack 2 · musou 56 — 정상, QA 기준 §8 `SP0`).
-
-**⑥ `gilgamesh` — `assets/sprite-gilgamesh.png` · idleH = 426** (= 485 − 59)
-
-| 포즈 | `sx, sy` | bbox `x0–x1` (폭) | bbox `y0–y1` (높이) | **`bottomY`** | **`cx`** | 머리 중심 참고 |
-|---|---|---|---|---|---|---|
-| idle | 0, 0 | 71–369 (299) | 59–486 (428) | **485** | **220** | 236 |
-| run | 512, 0 | 21–396 (376) | 69–457 (389) | **457** | **209** | 304 |
-| attack | 0, 512 | 21–499 (479) | 61–456 (396) | **456** | **260** | 215 |
-| musou ★ | 512, 512 | 0–497 (498) | 12–474 (463) | **456** | **249** | 244 |
-
-★ musou: 검은 원반·황금 마법진이 `y1=474` 까지 → **부츠 456**.
-
-### 2-3. `SPRITE_OUTFITS` 정본 스니펫 (그대로 붙여도 됨 — 기존 3종 줄은 손대지 않는다)
-
-```js
-const SPRITE_OUTFITS = {
-  cheonma:{ …기존 그대로… },
-  wukong:{ …기존 그대로… },
-  arthur:{ …기존 그대로… },
-  basic:{ src:'./assets/sprite-basic.png', idleH:428, aura:'#8FB4FF', frames:{
-    idle:{sx:0,sy:0,bottomY:485,cx:244}, run:{sx:512,sy:0,bottomY:453,cx:222},
-    attack:{sx:0,sy:512,bottomY:455,cx:269}, musou:{sx:512,sy:512,bottomY:460,cx:253} } },
-  huashan:{ src:'./assets/sprite-hwasan.png', idleH:403, aura:'#FF8FB8', frames:{
-    idle:{sx:0,sy:0,bottomY:470,cx:262}, run:{sx:512,sy:0,bottomY:440,cx:227},
-    attack:{sx:0,sy:512,bottomY:443,cx:265}, musou:{sx:512,sy:512,bottomY:440,cx:254} } },
-  shaolin:{ src:'./assets/sprite-shaolin.png', idleH:419, aura:'#FFE066', frames:{
-    idle:{sx:0,sy:0,bottomY:475,cx:236}, run:{sx:512,sy:0,bottomY:438,cx:217},
-    attack:{sx:0,sy:512,bottomY:445,cx:264}, musou:{sx:512,sy:512,bottomY:471,cx:250} } },
-  lancelot:{ src:'./assets/sprite-lancelot.png', idleH:426, aura:'#8FD0FF', frames:{
-    idle:{sx:0,sy:0,bottomY:485,cx:243}, run:{sx:512,sy:0,bottomY:453,cx:205},
-    attack:{sx:0,sy:512,bottomY:455,cx:259}, musou:{sx:512,sy:512,bottomY:456,cx:260} } },
-  lionheart:{ src:'./assets/sprite-lionheart.png', idleH:428, aura:'#FF5A1F', frames:{
-    idle:{sx:0,sy:0,bottomY:487,cx:265}, run:{sx:512,sy:0,bottomY:470,cx:233},
-    attack:{sx:0,sy:512,bottomY:461,cx:267}, musou:{sx:512,sy:512,bottomY:467,cx:252} } },
-  gilgamesh:{ src:'./assets/sprite-gilgamesh.png', idleH:426, aura:'#FFD24A', frames:{
-    idle:{sx:0,sy:0,bottomY:485,cx:220}, run:{sx:512,sy:0,bottomY:457,cx:209},
-    attack:{sx:0,sy:512,bottomY:456,cx:260}, musou:{sx:512,sy:512,bottomY:456,cx:249} } }
-};
-```
-
-### 2-4. 전처리 상태 (검증에 쓸 사실)
-
-- **이시스 납품 3종**(`basic`·`shaolin`·`vfx-skills-musou`): 이미 alpha 있음 · 초록 크로마 잔여만 제거(v2-2 `process_sprites.py` 동일 로직: 외곽 2px 링 `g>max(r,b)+10` · 내부 `g>max(r,b)+25` → `g=max(r,b)`) + `alpha==0` RGB (0,0,0,0). 추가로 **VFX 시트만** additive 블렌딩에서 초록 기미가 더해지지 않게 전 픽셀 `g ≤ max(r,b)` 클램프(`g>max(r,b)` 0개). `g>max(r,b)+25` = 3장 모두 **0개** (기본·소림은 `+10` 초과 잔여 1,000 / 1,135개 — v2-2 때와 같은 수준, 알파 블렌딩이라 눈에 보이지 않음).
-- **한 실장 생성 5종**(`hwasan`·`lancelot`·`lionheart`·`gilgamesh`·`enemies-1`): `#000000` 단색 배경 → **사분면(512×512)별 바깥 테두리 flood-fill**.
-  - 임계값 **`max(R,G,B) ≤ 8`** 연결 영역만 투명화. **18 로 하면** 적군 자객·대장군의 검은 옷·어두운 갑옷 안쪽까지 외곽 잉크를 통해 새어 들어가 옷에 구멍이 난다(한 실장 실측 — 임계 8 에서는 구멍 0).
-  - **닫힌 배경 주머니**(검기 궤적·불꽃 고리·소용돌이 안에 갇힌 순수 배경)는 바깥 테두리에 닿지 않아 회수되지 않으므로, **면적 ≥ 100px 이고 평균 밝기 ≤ 3.0**(배경과 똑같은 균일 순흑)인 컴포넌트만 추가 투명화. 회수: `hwasan` idle 1·run 2·attack 1·musou 2 / `lancelot` run 3·attack 1 (총 10개) — `lionheart`·`gilgamesh`·`enemies-1` 은 0개.
-  - **검은 그림자 머리(값 34~40)·어두운 옷 안쪽(평균 4~6, 예: 흑철 대장군 투구 속 1,074px)·검은 외곽선은 100% 불투명 보존** — 머리 구체 안 alpha==0 구멍 **0**.
-  - 사분면 경계에 불가피하게 잘린 VFX 픽셀(`alpha>10` 테두리 개수): `lionheart` attack 2·musou 56 / `gilgamesh` attack 2·musou 5 / `enemies-1` attack 3 / `vfx-skills-musou` cheonma_flame(좌하) 오른쪽 변 5·excalibur(우하) 왼쪽 변 5 / 나머지 전부 **0**. → QA 에서 "테두리 alpha 0"을 전면 요구하지 말고 **이 표를 그대로 검사**한다(§8 `SP0`).
-- **`alpha==0` 픽셀 RGB≠0 = 8장 모두 0개**.
-
----
-
-## 3. 적군 1차 4종 스프라이트 (`SPRITE_ENEMIES` 4줄)
-
-### 3-1. 시트 구조 — **칸마다 다른 적 1종** (포즈 4컷이 아니다!)
-
-`sprite-enemies-1.png` 는 영웅 시트와 달리 **사분면 4칸이 각각 다른 적의 대표 그림 1장**이다. 그래서 각 항목은 **`frames` 의 4포즈 키(idle·run·attack·musou)가 전부 같은 칸**을 가리키게 한다(`drawEnemySprite` 는 `fr[o.spritePose] → moving && fr.run → fr.idle` 순으로 고르므로, 한 키라도 비면 포즈가 안 맞거나 전체 시트가 그려진다 — **4키 모두 채울 것**). 움직임은 기존 `bob`(이동 시 미세 바운스)만으로 충분하다.
-
-| 칸(로컬) | 그림 | `SPRITE_ENEMIES` 키 | 게임 안에서 | 파일·bbox (`alpha>10`, 부스러기 ≤12px 제외) | **`bottomY`** | **`cx`** | 머리 중심 참고 | `idleH` |
-|---|---|---|---|---|---|---|---|---|
-| 좌상 (0,0) | 산적 도적 — 갈색 두건·단검 | **`soldier`** (졸병) | 스테이지 1~3 졸병 | 109–459 (351) × 68–472 (405) | **472** | **284** | 268 | **404** (=472−68) |
-| 우상 (512,0) | 흑의 자객 — 검은 복면·쌍단검 | **`spear`** (창병) | 스테이지 1~3 창병 | 42–454 (413) × 70–470 (401) | **469** | **248** | 250 | **399** (=469−70) |
-| 좌하 (0,512) | 갑옷 보병 — 철모·창·방패 | **`shield`** (방패병) | 스테이지 2~3 방패병 | 47–489 (443) × 63–473 (411) | **472** | **268** | 246 | **409** (=472−63) |
-| 우하 (512,512) | 흑철 대장군 — 뿔 투구·도끼·붉은 망토 | **`iron`** (2스테이지 보스 `철갑 대장군`) | 스테이지 2 보스 | 17–494 (478) × 41–477 (437) | **476** | **256** | 240 | **435** (=476−41) |
-
-- `idleH` = 그 칸의 머리 꼭대기 ~ 부츠 바닥. `drawEnemySprite` 의 `k = SPRITE_H / (S.idleH || sh)` 로 4종 모두 월드 키 84px 기준 정규화된다.
-- **`cx`** = bbox 가로 중심(정본). `bottomY` 는 부츠 실측(`soldier` 칸은 bbox `y1=473` 대신 부츠 472).
-
-### 3-2. `SPRITE_ENEMIES` 정본 스니펫 (그대로 붙여도 됨)
-
-```js
-/* key = ENEMY 타입 id(soldier·spear·shield·archer) / 보스 id(bamboo·iron·dragon).
-   시트 칸마다 다른 적 1종 → 같은 칸을 4포즈 키에 모두 쓴다. */
-const SPRITE_ENEMIES = {
-  soldier:{ src:'./assets/sprite-enemies-1.png', idleH:404, frames:{   // 산적 도적 (졸병)
-    idle:{sx:0,sy:0,bottomY:472,cx:284}, run:{sx:0,sy:0,bottomY:472,cx:284},
-    attack:{sx:0,sy:0,bottomY:472,cx:284}, musou:{sx:0,sy:0,bottomY:472,cx:284} } },
-  spear:{ src:'./assets/sprite-enemies-1.png', idleH:399, frames:{     // 흑의 자객 (창병)
-    idle:{sx:512,sy:0,bottomY:469,cx:248}, run:{sx:512,sy:0,bottomY:469,cx:248},
-    attack:{sx:512,sy:0,bottomY:469,cx:248}, musou:{sx:512,sy:0,bottomY:469,cx:248} } },
-  shield:{ src:'./assets/sprite-enemies-1.png', idleH:409, frames:{    // 갑옷 보병 (방패병)
-    idle:{sx:0,sy:512,bottomY:472,cx:268}, run:{sx:0,sy:512,bottomY:472,cx:268},
-    attack:{sx:0,sy:512,bottomY:472,cx:268}, musou:{sx:0,sy:512,bottomY:472,cx:268} } },
-  iron:{ src:'./assets/sprite-enemies-1.png', idleH:435, frames:{      // 흑철 대장군 (스테이지 2 보스)
-    idle:{sx:512,sy:512,bottomY:476,cx:256}, run:{sx:512,sy:512,bottomY:476,cx:256},
-    attack:{sx:512,sy:512,bottomY:476,cx:256}, musou:{sx:512,sy:512,bottomY:476,cx:256} } }
-};
-```
-
-### 3-3. 그리기 규칙 · 미등록 적 처리
-
-- `drawEnemySprite(ctx,o)` 는 이미 `key = o.boss || o.etype` 로 표를 찾고, 없거나 미로드면 `false` → 기존 stickman 적 그림 fallback. `drawFigure` 안에서 `o.enemy && !o.white && !o.color` 일 때만 불리므로 **흰 유령·잔상(`o.white`·`o.color`·`o.clone`)은 자동으로 스프라이트를 건너뛴다**(그대로 유지).
-- **`archer`(활병)**: 이번 시트에 없다 → **기존 폴백(stickman) 그대로** 허용. (선택) `spear`(흑의 자객) 슬롯을 색조 변조해 쓰고 싶으면 ②번 방식으로.
-- **`bamboo`(대나무 도깨비 대장 · 스테이지 1 보스) · `dragon`(흑룡 대마왕 · 스테이지 3 보스)**: **기존 폴백 그대로** 허용. (선택) 가까운 `iron` 슬롯을 **색조 변조**(예: `drawEnemySprite` 에서 슬롯의 `tint` 가 있으면 캔버스 오프스크린에 그려 `source-atop` 합성, 또는 `ctx.filter='hue-rotate(...)'` — 외부 자산 아님)로 쓸 수 있다. **어느 쪽을 택해도 `soldier`·`spear`·`shield`·`iron` 4종은 반드시 스프라이트**로 보여야 한다.
-- 보스(`iron`)도 같은 `SPRITE_H/idleH` 정규화를 쓰므로 84px 기준으로 서고, 기존 보스 확대(있다면 `o.s`·그림자)는 그대로. **보스 HP 바·tele(예고) 표시·피격 흰색 점멸은 기존 코드 그대로**(흰 점멸은 `o.white` 경로라 스프라이트를 잠깐 숨기고 흰 실루엣을 그린다 — 의도된 동작).
-- `spriteSlots().enemies` 는 `['soldier','spear','shield','iron']` (+ 선택한 변조 키) — v3-0 의 빈 표 검사는 이 값으로 갱신.
-
----
-
-## 4. 기술·무쌍 VFX 5종 (`SPRITE_VFX` 5줄)
-
-### 4-1. `vfx-skills-musou.png` 셀 크롭 실측 (1024×1024 전체 좌표 = `sx, sy, sw, sh`)
-
-| VFX | 시트 위치 | **`sx, sy, sw, sh`** | 내용 |
-|---|---|---|---|
-| **먹선 검기** `ink_slash` | 좌상 (0,0) | **34, 37, 450, 446** | 검은 먹 붓터치 초승달 검기 (검정·먹빛) |
-| **매화 폭풍** `plum_storm` | 우상 (512,0) | **536, 49, 460, 422** | 분홍 매화 꽃잎 소용돌이 폭풍 |
-| **천마 흑염** `cheonma_flame` | 좌하 (0,512) | **24, 520, 488, 463** | 검은 보랏빛 흑염 (오른쪽 변이 칸 경계에서 5px 잘림 — 정상) |
-| **성광 기둥** `excalibur_pillar` | 우하 왼쪽 절반 | **512, 522, 191, 460** | 하늘로 솟는 황금빛 성광 기둥 |
-| **화염 고리** `wukong_ring` | 우하 오른쪽 절반 | **703, 600, 302, 351** | 불타오르는 화염 고리·불꽃 소용돌이 |
-
-- 우하 사분면(512~1023)은 **좌우 두 VFX 가 붙어 있다** — `excalibur_pillar` 는 로컬 x 0~190, `wukong_ring` 은 로컬 x 191~492. 위 크롭 사각형을 그대로 쓴다(경계 x=191 에서 잘림 없음 실측).
-- `drawVfxSprite` 는 `F.sw×0.25` world px 로 그린다 → 화면 크기(scale 1 기준): 먹선 112×111 · 매화 115×105 · 성광 기둥 48×115 · 천마 흑염 122×116 · 화염 고리 75×88 world px. 영웅 키 84px 와 비교해 기술1/2 < 무쌍 크기감이 난다.
-
-### 4-2. `SPRITE_VFX` 정본 스니펫 (그대로 붙여도 됨 — anchor·scale·life 는 눈 보고 조정 가능)
-
-```js
-/* key = 'combo'|'skill1'|'skill2'|'skill3'|'musou'|'musou-finish'
-   frames: [{sx,sy,sw,sh}] — 1장 텍스처. drawVfxSprite 가 blend·anchor·scale·life 를 읽는다. */
-const SPRITE_VFX = {
-  skill1:{ src:'./assets/vfx-skills-musou.png', blend:'source-over', anchor:[0.45,0.52], scale:1.0, life:0.28,
-           frames:[{sx:34, sy:37, sw:450, sh:446}] },     // 먹선 검기 — 검은 먹이라 가산 금지!
-  skill2:{ src:'./assets/vfx-skills-musou.png', blend:'lighter', anchor:[0.5,0.5], scale:1.0, life:0.36,
-           frames:[{sx:536, sy:49, sw:460, sh:422}] },    // 매화 폭풍
-  skill3:{ src:'./assets/vfx-skills-musou.png', blend:'lighter', anchor:[0.5,0.68], scale:1.0, life:0.44,
-           frames:[{sx:512, sy:522, sw:191, sh:460}] },   // 성광 기둥 (발밑 기준 — 아래가 뿌리)
-  musou:{ src:'./assets/vfx-skills-musou.png', blend:'lighter', anchor:[0.5,0.5], scale:1.0, life:0.65,
-          frames:[{sx:24, sy:520, sw:488, sh:463}] },     // 천마 흑염 — 무쌍 시작(컷인과 함께)
-  'musou-finish':{ src:'./assets/vfx-skills-musou.png', blend:'lighter', anchor:[0.5,0.5], scale:1.0, life:0.50,
-          frames:[{sx:703, sy:600, sw:302, sh:351}] }     // 화염 고리 — 무쌍 피니시 폭발 자리
-};
-```
-
-### 4-3. 호출 지점 · 블렌딩 주의 (이미 v3-0 코드가 불러 놓은 자리 그대로)
-
-| 키 | 이미 부르는 곳 (v3-0 `index.html`) | 기대 |
+| 위치 | 지금 | v3-2 |
 |---|---|---|
-| `skill1/2/3` | `startSkill` 안 `vfxSlotFx(W,'skill'+(i+1), p.x+cos(p.dir)*50, p.y-30, p.dir)` (2064행) | 기술 1/2/3 각각 다른 텍스처가 실제로 캔버스에 뜬다 |
-| `musou` | `startMusou` `fx(W,'vsprite',{…key:'musou',w:w.id})` (2286행, `life:SPRITE_VFX.musou.life`) | 무쌍 시작과 함께 천마 흑염이 컷인 뒤에 떠오른다 |
-| `musou-finish` | 무쌍 피니시 `vfxSlotFx(W,'musou-finish', x, gy-40)` (2332행) | 피니시 폭발 자리에 화염 고리 |
-| `combo` | `vfxSlotFx(W,'combo', …)` (2001행) | **비어 있다(표에 없음) → 지금의 절차 연타 VFX 유지** — 연타 < 기술1 위계 유지 |
+| `:root` (17행)·`@media (max-height:480px)` (219행) | `--jmp:64px` · `--jmp:60px` | **삭제** |
+| CSS (187~189행) | `#btnJump{…}` · `#btnJump em` · `#btnJump span` | **삭제** |
+| HTML (348행) | `<button class="rb" id="btnJump" aria-label="점프"><em>⬆</em><span>점프</span></button>` | **삭제** |
+| `layoutPad()` (3463~3464행) | `const jb=$('btnJump'); …` 배치 블록 | **삭제** |
+| `bindInput()` (3490행) | `rb('btnJump',()=>pressJump(G));` | **삭제** |
 
-- **★ `skill1`(먹선 검기)은 `blend:'source-over'`** — 먹은 검정이라 `lighter`(가산)로 그리면 아무것도 안 보인다. 검증에서 "skill1 은 `lighter`" 를 기대하지 말 것. `skill2`·`skill3`·`musou`·`musou-finish` 는 `lighter`(또는 `screen` 허용).
-- `drawVfxSprite` 의 `rot` 은 `vfxSlotFx` 가 넘긴 `p.dir` — 좌우(0/π)로만 회전한다(§5). 화면이 어색하면 기술별 `abs rot 0` 허용(눈 검수).
-- **모든 22무기 공통**: 기술 1 = 먹선 검기, 2 = 매화 폭풍, 3 = 성광 기둥, 무쌍 = 천마 흑염 + 피니시 화염 고리. 무기 색과 안 맞아 보이면 VFX **뒤에 무기 `accent` 색 오라 한 겹(가산)** 을 더해도 좋지만, 텍스처 자체는 바꾸지 않는다.
-- VFX 를 새로 넣어도 **절차 VFX(링·파티클·섬광·기술명 팝·히트스톱·흔들림·줌)는 그대로 유지**한다(텍스처가 위에 얹히는 것). v3-0 `FX1` 수치(파티클 수·히트스톱·흔들림·줌·무쌍 지표)를 깎지 않는다.
-- `drawVfxSprite` 는 `S.blend`·`S.anchor`·`S.scale`·`S.life`·`frames` 를 이미 읽는다 — 코드 수정이 거의 필요 없다. `addSpriteSlot('vfx', …)` 테스트(SP10)도 그대로 통과해야 한다.
-- 공중에서 기술을 써도 VFX 는 지면 기준에 뜬다(허용 — 캐릭터만 위로; §5-5).
+- `index.html` 안에 `btnJump` 문자열이 **0** 이어야 한다(CSS·HTML·JS·주석 전부).
+- `#right`(오른손 6버튼) 그리드·`#stick`/`#dpad`/`#pad` 배치·`layoutPad()` 나머지는 그대로 — 버튼이 하나 줄어 4뷰포트 모두 여유가 생긴다(겹침 0 유지).
+
+### 2-2. 점프 입력 정본 (v3-1 물리·래치 그대로, 호출만 `pressJump(W)` 로)
+
+| 입력 | 동작 |
+|---|---|
+| **가상 조이스틱 위로** — `input.my ≤ −JUMP.upStick (−0.55)` | **점프 1회** — 넘어간 순간 `p.stickUp` 래치 → `pressJump(W)` (계속 밀고 있어도 반복 점프 0) |
+| 히스테리시스 재무장 — `input.my > −JUMP.upStick×0.6 (−0.33)` | `p.stickUp=false` → 다시 위로 밀면 또 점프. **−0.55 와 −0.33 사이 왕복으로는 재점프 0** |
+| D-pad ▲ (`#dU` `pointerdown`) | `pressJump(G)` 1회 (v3-1 그대로) |
+| 키보드 `W` · `↑` · `Space` (`keydown`, `!repeat`) | `pressJump(G)` 1회 (v3-1 그대로 — `JUMP_KEYS` 불변) |
+| `__game.pressJump()` · `__game.setDir(0,−1)` (`input.ext.y=−1`) | `my ≤ −0.55` 경로 → 점프 (v3-1 테스트 핸들 그대로) |
+| **`#btnJump`** | **없음** (DOM 0) |
+
+- `updatePlayer` 의 조이스틱 위 블록을 이렇게(호출 통일):
+  ```js
+  /* v3-2 §2-2: 조이스틱 위로 = 점프 — 넘어간 순간 1회 래치 + −0.33 안으로 내리면 재무장(히스테리시스) */
+  if(my <= -JUMP.upStick){ if(!p.stickUp){ p.stickUp = true; pressJump(W); } }
+  else if(my > -JUMP.upStick * 0.6) p.stickUp = false;
+  ```
+- `JUMP = { v0:440, g:1500, upStick:0.55, buf:0.12 }` **그대로** · 실제 점프 조건(`p.bufJump>0 && p.z===0 && p.vz===0 && p.state==='idle'`) 그대로 — 공중·공격·기술 중 재점프 0, 점프는 state 를 바꾸지 않는다.
+- 터치 흐름: `#pad` `pointerdown`(스틱 중심) → 위로 `pointermove` → `stickSet` 이 `input.stick.y = uy*mag` (위 = 음수) → `recomputeInput` → `input.my ≤ −0.55` → 점프. 손을 떼면 `input.stick.y=0` → 재무장. 조이스틱 노브는 위로 따라 올라간다(기존 그대로).
+- **도움말(`#mdHelp`)·README 문구 갱신**: 두 번째 줄을 **"조이스틱을 위로 밀면 점프! (십자 D-pad ▲ · 키보드 `W`/`↑`/`Space`) 공중에서도 베기·기술을 쓸 수 있어요."** 로 바꾼다 — '⬆ 점프 버튼' 문구 삭제. (`점프` 단어 유지 — `SC5` 의 `#mdHelp` 점프 문구 검사.)
 
 ---
 
-## 5. 이동 방식 전환 — 정통 횡스크롤(좌/우 달리기) + 점프(`z`·중력·착지) + 공중 베기·기술
+## 3. 연타 3콤보 모션 차별화 — `횡 → 종 → 찌르기`
 
-> 보스 확정 (2026-12-28 23:37 KST): **벨트스크롤(±34px) → 정통 횡스크롤(좌/우 이동 + 점프)**. `groundY` 단일 바닥선 고정 · 앞/뒤 세로 이동 제거 · 조이스틱 좌/우(±X) 달리기 + 조이스틱 위 / 점프 버튼(키보드 `W`/`↑`/`Space`) 점프(`vz`, 중력, 착지) · **점프 중 공중 베기/기술 발동 지원**.
+보스 지시: **"캐릭터의 칼도 … 그냥 위아래로 움직이는 게 아니라 휙, 종, 찌르기 형태로 이건 다가 진행되게 바꿔 주고."** 지금은 `startSwing(W,idx)` 가 `swingAngles(h,ang,idx)` 로 무기 각을 위↔아래로만 돌리고 있어 3타가 다 비슷해 보인다. v3-2 는 **콤보 단계 `sw.i`(0·1·2)가 모든 22무기에서 각각 다른 모션**을 갖게 한다.
 
-### 5-1. 지면 = 단일 바닥선 `GROUND_Y` (세로 이동 제거)
-
-```js
-/* v3-1 §5-1: 횡스크롤 — 걷는 밴드(±34) 없음. 모든 개체의 y = W.ground.y 하나. */
-const GROUND = { half: 0, screenFrac: 0.845, screenFracPortrait: 0.68, portraitAspect: 1.25 };
-function clampGroundY(W,y){ return (W && W.ground) ? W.ground.y : y; }   // 기존: 밴드로 clamp → 이제 항상 지면선
-```
-- **`GROUND_Y` = 스테이지 `st.h / 2`** (스테이지 1: 650 · 2·3: 700) 그대로. 데모 월드 `DEMO.ground = { y:380, half:0 }`.
-- **플레이어**: `p.y` 는 상시 `GROUND_Y` — 세로 이동 0. 좌우 이동만 `p.x += mx*240*mul*dt` (`mx>0.05` 오른쪽 · `mx<-0.05` 왼쪽 · `moving = |mx|>0.05`). **`my`(위/아래)는 이동에 쓰지 않는다**(위는 점프 입력 §5-3, 아래는 무시).
-- **모든 y 를 `clampGroundY` 한 곳으로**: 적 스폰(`spawnRingPos` 좌우 스폰 `p.x ± rand(360,520)` · `y=GROUND_Y`) · 보스 스폰 · `summon`/`clones`/`meteor` pts · `charge` 목표점 · 분신·더미 · 적 투사체 발사점 · 기술 착탄점(`skillTarget`) · 골드 드롭 · 넉백 `kvy`(0 또는 clamp) — 전부 `y === GROUND_Y` (`rand(-GROUND.half, GROUND.half)` 는 `±0` 이 되어 자동).
-- **적 AI 그대로 동작**: `dy = 0` 이므로 기존 `atan2(dy,dx)`·거리 계산·적끼리 분리 push(y 성분 0)가 그대로 좌우 추격·좌우 넉백이 된다.
-- **적 공격 판정도 지면 기준 그대로(x·사거리·각도는 dx)** — **점프로 적 공격을 피할 수 없다**(6세 난이도·v3-0 77검사 회귀 안전). `z` 는 피격·적중 판정에 쓰지 않는다.
-- **`getGround()`**: `half: GROUND.half`(=0) → `bandTop === bandBottom === screenY`. 필드 이름은 그대로 둔다. (v3-0 `GR0/GR1/GR2` 의 "y ∈ 밴드" 기대는 `y === ground.y` 로 갱신 — §7.)
-
-### 5-2. 좌/우 방향 (`p.dir` = 0 또는 π)
-
-- `autoAim(W)` 를 좌우 전용으로 교체:
-  ```js
-  function autoAim(W){const p=W.p, e=nearestEnemy(W,260), inp=W.input;
-    if(e) p.dir = e.x>=p.x ? 0 : Math.PI;
-    else if(inp&&Math.abs(inp.mx||0)>0.3) p.dir = inp.mx>0 ? 0 : Math.PI;
-    faceFromDir(p); return e;}
-  ```
-  → `Math.cos(p.dir) = ±1`, `Math.sin(p.dir) = 0` — 기존 360° 각도 기반 연타 섹터·기술 사거리·궤적·VFX 회전이 **그대로 좌우로 동작**한다(코드 수정 최소).
-- `faceFromDir(p)`(fx=±1) 그대로 → 스프라이트·그림 좌우 반전 자동.
-- **조이스틱**: `mx` = 달리기(아날로그 속도 유지, 기존 I1 공식 `240×0.3×mx`). **위로 밀기(`my ≤ −JUMP.upStick`)는 점프 입력**(§5-3). 아래로 미는 것은 무시.
-- **D-pad**: ← → 달리기 · ↑ 점프(누를 때 1회) · ↓ 무시.
-- **키보드**: `A/←` · `D/→` 달리기 · **`W` · `↑` · `Space` = 점프** · `S/↓` 무시. **`Space` 는 원래 무쌍 키였으므로 무쌍 키보드 키를 `O`(`KeyO`)로 옮긴다** — `J` 연타 · `K/U/I`(또는 `1/2/3`) 기술 · `L` 대시 · **`O` 무쌍** · **`W/↑/Space` 점프** · `P/Esc` 일시정지. `Space`·`Arrow*` 의 `preventDefault` 유지.
-- **점프 버튼 `#btnJump` 신설**(플레이 화면 왼쪽, 조이스틱 위): 원형 60~68px · `⬆ 점프` 라벨 · 터치 영역 ≥56px · `pointerdown` → 점프 1회 · `rb('btnJump', ()=>pressJump(G))` 로 기존 버튼과 같은 방식. 위치는 `layoutPad()` 가 정하고 **4뷰포트에서 `#hudL`·`#stick`/`#dpad`·`#right`·화면 밖과 겹침 0 · 무스크롤**(예: `left: calc(14px + var(--sal)); bottom: calc(var(--stk) + 40px + var(--sab))`, D-pad 모드에서는 D-pad 위 빈 곳).
-- **도움말(`#mdHelp`)·README 문구 갱신**: "왼쪽/오른쪽으로 달려요 · **⬆ 점프** 버튼(또는 조이스틱을 위로!)으로 점프! 공중에서도 베기·기술을 쓸 수 있어요 · 적이 하얗게 번쩍이면 점프로 피하는 게 아니라 대시(💨)로 비켜요!" (점프로 적 공격을 피할 수 없다는 안내 톤 유지).
-
-### 5-3. 점프 정본 (`p.z`, `p.vz`, 중력, 착지)
+### 3-1. 단계별 정본 (모든 22무기 공통 — 무기별 차이는 색·무기 그림·이름·기존 `comboFx` 모양으로 남긴다)
 
 ```js
-/* v3-1 §5-3 점프 정본 — peak = v0²/(2g) = 64.5 world px · 체공 = 2·v0/g = 0.587 s */
-const JUMP = { v0: 440, g: 1500, upStick: 0.55, buf: 0.12 };
+/* v3-2 §3-1 연타 3콤보 모션 정본 — 단계(sw.i)가 모션을 정한다. 무기 데이터 h.kind·h.reach·h.arc·h.kb·h.dmgMul·h.name·h.vfx.shape 는 불변.
+   idx 0 횡(휙) : 수평을 가로지르는 짧은 무기 스윕 + 가로로 납작한 넓은 타원 호(세로 비 ya ≈ 0.38)
+   idx 1 종     : 머리 위 → 앞 땅 수직 내려찍기(약 137°) + 도약/착지 바운스(hop) + 착지 먼지
+   idx 2 찌르기 : 무기 각 고정 + 전진 이동 보정(lunge) + 수평 관통 라인 2겹 + 흰 심 1겹 */
+const COMBO_MOTION = {
+  hop: 12,           // 2타 도약/착지 바운스 최고 높이 (world px, 6~16 허용)
+  lunge: 56,         // 3타 전진 이동 보정 (world px, 48~90 허용 — h.lunge 가 있으면 그 값, 하한 48)
+  horiz: { a0: 0.70, a1: -0.60, ya: 0.38, r: 0.82, span: 2.0, wd: 16 },   // 1타: swingAngles = [ang+a0, ang+a1], fxArc r = reach*r, a0 = ang−span, a1 = ang+span, 세로 스쿼시 ya
+  vert:  { a0: -1.45, a1: 0.95, r: 0.80, wd: 18 },                       // 2타: swingAngles = [ang+a0, ang+a1], fxArc r = reach*r, a0 = ang+a0, a1 = ang+a1
+  thrust:{ len1: 1.12, len2: 1.02, len3: 0.95, wd1: 6, wd2: 3, wd3: 2 }  // 3타: fxLine 3겹(길이 reach×len, 앞으로 곧게)
+};
 ```
-- **플레이어 상태 추가**(`makePlayer`): `z:0, vz:0, bufJump:0, stickUp:false`.
-- **점프 발동 조건**: 지면(`p.z === 0`) 이고 `p.state === 'idle'` 일 때만. 공중·공격·기술·대시·무쌍 중 재점프 불가(공격·기술을 점프로 캔슬하지 않는다).
-  - 입력 ① **조이스틱 위**: `inp.my <= -JUMP.upStick` 이 **처음 넘어간 순간 1회**(`p.stickUp` 래치 — 내렸다가 다시 올려야 다음 점프; 계속 누르고 있어도 반복 점프 안 함). ② `#btnJump` `pointerdown` ③ D-pad ↑ `pointerdown` ④ 키 `W`/`ArrowUp`/`Space` `keydown`(!repeat) → `pressJump(W)`.
-  - `function pressJump(W){ W=W||G; W.p.bufJump=JUMP.buf; return true; }` — `__game.pressJump` 로 노출(테스트용). `input.ext.y` (=`__game.setDir(0,-1)`) 도 `my<=-0.55` 경로로 점프를 발동한다.
-  - 발동: `if(p.bufJump>0 && p.z===0 && p.state==='idle'){ p.z=0.01; p.vz=JUMP.v0; p.bufJump=0; }`
-- **물리(updatePlayer 매 틱, `state` 와 무관하게)**: `if(p.z>0||p.vz>0){ p.vz-=JUMP.g*dt; p.z+=p.vz*dt; if(p.z<=0){ p.z=0; p.vz=0; /* 착지: 먼지 소량 + sfx 선택 */ } }`
-- **공중 이동**: 좌우 달리기(mx)는 공중에서도 지면과 같은 속도(240)로 가능(`mul` 기존 규칙 그대로: idle 1 · atk 0.35 · skill 0.25 · dash/musou 0). `p.moving` 도 동일. **점프는 state 를 바꾸지 않는다**(`idle`/`atk`/`skill`/`dash`/`musou` 그대로 유지).
-- **공중 베기/기술**: `pressAtk`·`pressSkill`·`pressDash`·`pressMusou` 는 `p.z>0` 이어도 지면과 **똑같이 발동**한다(점프 중 `step` 만 해도 공중에서 연타·기술 가능 — 상태가 idle 이므로 자연히 된다). 적중 판정은 지면(x) 기준 그대로 — **공중 베기·공중 기술도 지면의 적을 맞힌다**. 물리는 공격·기술 중에도 계속 흘러 자연 착지한다.
 
-### 5-4. 그리기 · 그림자 · 궤적
+| 단계 (`sw.i`) | 무기 궤적 `swingAngles(h, ang, idx)` | 슬래시 이펙트 (모두 `h.vfx.color`/무기 색, `openBudget(W,'combo')` 안) | 영웅 스프라이트(또는 그림) 몸동작 |
+|---|---|---|---|
+| **1타 `idx 0` 횡베기(휙)** | **`[ang + 0.70, ang − 0.60]`** — 앞쪽 수평선을 아래→위로 가로지르는 짧은 스윕(각 폭 1.3 rad 이하) | **가로로 납작하고 넓은 타원 호** — `fxArc(W,w,{x:cx,y:cy,r:reach×0.82, a0:ang−2.0, a1:ang+2.0, wd:16, life:0.26, ya:0.38, tag:'combo1:horiz'})` — 몸 앞뒤로 **가로로 크게 휙** (기존 `fxArc` 에 세로 스쿼시 옵션 `ya` 를 추가: `drawFx` 의 `'arc'`/`'sumi-arc'` 그리기에서 `ctx.translate(f.x,f.y); ctx.scale(1,f.ya||1); drawBrushArc(ctx,0,0,…)` 후 복원 — `f.ya` 없으면 기존과 동일) | `rotate` −0.10→+0.12 rad(몸을 비틀며) · `scaleX 1.05` · 전진 `fwd 2→5px` |
+| **2타 `idx 1` 종베기** | **`[ang − 1.45, ang + 0.95]`** — 머리 위(뒤)에서 앞 땅까지 **수직 137° 내려찍기** | **세로로 긴 수직 호** — `fxArc(W,w,{x:cx,y:cy,r:reach×0.80, a0:ang−1.45, a1:ang+0.95, wd:18, life:0.28, tag:'combo2:vert'})` + **착지 먼지 2~4개**(`burst(W,'dust',…)`, 연타 파티클 예산 4~14 안) + (선택) 지면 균열 1줄 | **도약/착지 바운스** `p.hop` 0→12→0 (진행 0~0.35 상승·0.35~0.55 착지) · 위로 젖혔다가 `rotate −0.14→+0.20 rad` · 착지 순간 squash `scaleY 0.95·scaleX 1.06` |
+| **3타 `idx 2` 찌르기** | **`[ang, ang]`** — 각 고정(곧게 뻗는 찌르기) | **수평 관통 라인 3겹** — `fxLine(W,w,{x:cx,y:cy,ang,len:reach×1.12,wd:6,life:0.22,tag:'combo3:thrust'})` · `fxLine(…, len:reach×1.02, wd:3, life:0.20, tag:'combo3:thrust'})` · 흰 심 `fxLine(…, '#FFFFFF', len:reach×0.95, wd:2, life:0.18, tag:'combo3:core'})` — 앞으로 빠르게 꿰뚫는 창/검격 | **전진 이동 보정**: `lunge` 56 world px(swing 진행 0~50% 구간에 전진, 기존 `h.lunge` 가 있으면 그 값·하한 48, 벽 `clamp(p.x,14,W.w-14)`·적 분리 push 그대로) · 스프라이트 전방 스트레치 `scaleX 1.14·scaleY 0.94` · 앞으로 기울임 `rotate +0.18 rad` · `fwd 6→10px` |
 
-- **`drawFigure(ctx,o)` 에 `o.z`(지면 위 높이, 기본 0) 추가**:
-  ```js
-  ctx.save(); ctx.translate(o.x,o.y);
-  const z=o.z||0, zk=clamp(z/65,0,1);
-  if(!o.noShadow){ /* 그림자 타원: 지면 (0,0) 그대로, 반지름 ×(1−0.30·zk), alpha ×(1−0.45·zk) */
-    ctx.fillStyle='rgba(5,6,16,'+(0.35*(1-0.45*zk))+')'; ctx.beginPath(); ctx.ellipse(0,0,15*s*(1-0.30*zk),5*s*(1-0.30*zk),0,0,TAU); ctx.fill(); …glow 동일 축소… }
-  ctx.scale(f*s,s); if(z) ctx.translate(0,-z);   // 몸·무기·스프라이트는 z 만큼 위로
-  ```
-  → 타 호출(타이틀·컷인·무기 데모)은 `z` 없음 = 0 → v3-0 과 완전히 동일.
-- **`drawPlayer(ctx,W)`**: `drawFigure` 호출에 `z: p.z` 전달(나머지 필드 `spritePose` 등 그대로). 공중 idle 이면 스프라이트는 `idle`, 공중 이동 중이면 `run`(기존 pose 선택 식 그대로).
-- **플레이어 궤적(`p.trail`)**: 푸시·드로우 모두 `p.y - p.z - 44` 기준(y 오프셋에 `-p.z`).
-- **플레이어에게 붙는 fx**: `follow:true` fx(있다면)와 `damagePlayer`·무쌍 오라 등 **몸에 붙는 것만** `-p.z` 오프셋. **기술 폭발·지면 링·섬광·VFX 텍스처·적중 판정은 지면 기준 그대로**(허용 — 6세 게임, 캐릭터만 뜨고 효과는 지면에).
-- **점프 잔상/먼지**(선택): 착지 시 `burst(W,'dust',p.x,p.y,…)` 소량, 점프 순간 먼지 1~2개 — 이펙트 예산 침범 금지.
-
-### 5-5. 검증 핸들 (필수)
-
-- `__game.pressJump(W?)` → `bufJump` 설정(다음 틱 점프). `G.p.z`·`G.p.vz` 는 `__game.G.p` 로 읽는다.
-- `getGround()`: `half: 0` · `bandTop === bandBottom === screenY` 그대로(기존 필드명 유지).
-- 상세 검사 `SC1`~`SC6` 는 §8.
+- **`swingAngles(h, ang, idx)` 는 단계가 모션을 정하도록 교체** — `h.kind`(spin/thrust/palm/kick/slam)에 따른 기존 분기는 쓰지 않는다(3타가 `spin` 인 쌍절곤·묠니르·소림권 등도 3타는 **찌르기 모션 + 전진 보정**; 이름·수치는 데이터 그대로). 모든 22무기 예외 0.
+- **`comboFx` 의 기존 무기별 이펙트·태그(`arc:…`·`thrust:…` 등)는 그대로 그리고**, 그 위에 단계별 공통 모션 이펙트(`combo1:horiz`·`combo2:vert`·`combo3:thrust`·`combo3:core`)를 **더한다**(덮어쓰기 아님 — 무기 색·모양 정체성 유지). `fxLog` 태그가 남도록 `fxArc`/`fxLine` 로 만든다.
+- **영웅 스프라이트 단계별 변형** — `drawPlayer` → `drawFigure` 에 `atkStep: (p.state==='atk'&&p.sw)?p.sw.i:-1`, `atkT: (p.state==='atk'&&p.sw)?p.sw.t/p.sw.dur:0` 를 넘기고, `drawHeroSprite` 의 `pose==='attack'` 분기에서 `o.atkStep` 별로 `rotate / scaleX / scaleY(stretch·squash) / fwd` 를 적용(위 표). `drawFigure` 는 `ctx.scale(f*s,s)` 뒤 `translate(fwd,bob)`·`rotate(tilt)`·`scale(sx,sy)` 순서로 스프라이트에만 적용(그림자·판정 영향 0). **스틱맨 폴백(적·더미 등)은 이 변형을 쓰지 않는다.**
+- **2타 도약 `p.hop`** — `makePlayer` 에 `hop:0` 추가, `updatePlayer` 의 `atk` 분기에서 `sw.i===1` 일 때 `sw.t/sw.dur` 로 0→12→0(`hop = COMBO_MOTION.hop * sin(π*clamp(t/0.55,0,1))` 권장), 그 외 0. `drawPlayer` 는 `drawFigure` 의 `z` 에 **`(p.z||0) + (p.hop||0)`** 을 넘긴다 — 그림자 축소·발밑은 지면 기준(점프 `p.z` 물리와 별개, 피격·적중 판정에 안 씀).
+- **3타 전진 이동** — `updatePlayer` `atk` 분기: `sw.i===2` 이면 기존 `if(h.lunge&&sw.t<sw.dur*0.5)…` 를 **`const LG = sw.i===2 ? Math.max(48, h.lunge||COMBO_MOTION.lunge) : 0; if(LG&&sw.t<sw.dur*0.5){ p.x+=Math.cos(sw.ang)*LG*dt/(sw.dur*0.5); p.y+=Math.sin(sw.ang)*LG*dt/(sw.dur*0.5); }`** 로 일반화. **적중 판정·대미지·사거리(`sh=shape('sector',p.x,p.y,{ang:sw.ang,r:h.reach,arc:h.arc})`)·적중 시점(`sw.dur*0.35`)·`h.kb`·`h.dmgMul` 불변** — 바뀌는 건 보이는 궤적·이펙트·몸동작·전진뿐.
+- **연타 위계 유지**: 연타 히트스톱 0·흔들림 0·파티클 4~14(`FX1` 그대로). 스킬·무쌍·대시 모션·VFX 불변.
+- 검증 편의: `__game.COMBO_MOTION`·`__game.swingAngles` 노출. `actLog(W,'combo',h.name, idx+1)` 로 콤보 단계(`slot` 1·2·3)를 남겨도 좋다.
 
 ---
 
-## 6. v3-0 리뷰 후속 UI 보완 2건
+## 4. 적군·보스 흰색 피격 플래시 개선 — 반투명(α 0.35~0.45) + 짧은 넉백
 
-### 6-1. 세로 폰(`390×844`) 지면선·하단 버튼 겹침 해소 — `screenFracPortrait`
-
-**현상**: `GROUND.screenFrac = 0.845` 하나뿐이라 세로 폰에서 지면선이 `844×0.845 = 713px`. 하단 `#right`(기술 3버튼+공격+무쌍+대시, 높이 ≈174px → 위끝 ≈ `844−174 = 670px`)·조이스틱(위끝 ≈ 694px)·새 `#btnJump` **뒤로 캐릭터가 깔린다**(v3-0 스크린샷 `indep-play-natural-390x844.png`).
-
-**정본 변경** — `GROUND` 와 두 함수 (`index.html` 789~792행, 2860행):
-
-```js
-/* v3-1 §6-1: 세로 화면(ch >= cw×1.25)은 지면선을 0.68 로 올려 하단 버튼(위끝 ≈ 0.79ch) 위에 세운다.
-   가로·태블릿 3뷰포트(844×390·1024×768·1280×800)는 v3-0 값 0.845 그대로. */
-const GROUND = { half: 0, screenFrac: 0.845, screenFracPortrait: 0.68, portraitAspect: 1.25 };
-function isPortraitScreen(cw,ch){ return ch >= cw * GROUND.portraitAspect; }
-function groundScreenY(cw,ch){ return ch * (isPortraitScreen(cw,ch) ? GROUND.screenFracPortrait : GROUND.screenFrac); }
-```
-
-- **`moonBgGeom(cw,ch)` — 배경 스케일·오프셋 연동(필수!)**:
-  ```js
-  function moonBgGeom(cw,ch){
-    const gy = groundScreenY(cw,ch);
-    const sLand = Math.max(cw/BG_MOON.w, ch/BG_MOON.h) * 1.12;                       // v3-0 가로 공식
-    const sPort = Math.max(cw/BG_MOON.w, ch/BG_MOON.h, (ch - gy + 8) / (BG_MOON.h - BG_MOON.pathMid)); // 0.68ch 까지 올리려면 cover 만으론 부족
-    const s = isPortraitScreen(cw,ch) ? Math.max(sLand, sPort) : sLand;
-    const iw = BG_MOON.w*s, ih = BG_MOON.h*s;
-    const oy = clamp(gy - BG_MOON.pathMid*s, ch - ih, 0);   // 원본 606행 = 화면 gy (clamp 안에 들어옴)
-    return { s, iw, ih, oy, groundY: oy + BG_MOON.pathMid*s };
-  }
-  ```
-  - 검산(위 식): **390×844** → `gy=573.9`, `s=2.440`(iw 3123·ih 1757), `oy=−904.6`(범위 −913~0 ✓) → 606행 = 573.9px ✓. **768×1024**(세로 태블릿) → `gy=696.3`, `s=2.945` → 606행 = 696.3px ✓. **844×390·1024×768·1280×800** 은 `sLand`·`oy` v3-0 과 소수점까지 동일.
-  - 왜 2.44배인가: 세로 폰에서 606행을 0.68ch 로 올리면서 배경 아래끝이 화면 아래끝(`ch`)까지 덮으려면 `(720−606)×s ≥ ch−gy` → `s ≥ (844−574)/114 = 2.37` 이상 필요. 가로로는 390/3123 = 12.5% 중앙 크롭(달빛 산·돌길이 크게 다가옴) — **공중 부양 없이** 지면이 배경 돌길과 정확히 일치한다.
-- `gameCamY`·`updateCam`·`startStage`(cam.y 세팅)·`floorTopY`·`getGround`·`worldToScreen` 은 모두 `groundScreenY(cw,ch)` 를 쓰므로 **자동 연동**(바꿀 곳은 `groundScreenY` 한 곳 + `moonBgGeom`).
-- `getGround()` 에 `portrait: isPortraitScreen(cw,ch)` 한 필드 추가(검증 편의). `screenFrac` 필드(적용값) 추가도 허용.
-- **검증 기준** (4뷰포트):
-  - 390×844: `screenY ≈ 844×0.68 = 573.9 ±2%` · `bgRow ∈ [594,618]` · `bgRowTop ≥ 556` · `bgRowBottom ≤ 688` · **`getGround().screenY + 4 < #right.getBoundingClientRect().top`** (버튼 위끝 670) · `#btnJump`·`#stick` 위끝도 `screenY` 아래 · 캐릭터 머리(`screenY − 84×z`, z=0.75 → ≈511) 가 HUD 아래·버튼 위. 발밑 그림자 중심 행 = `screenY ± 4px` (v3-0 `GR1` 픽셀 검사 그대로, 4뷰포트 전부).
-  - 844×390 · 1024×768 · 1280×800: v3-0 수치 그대로 (`screenY = ch×0.845`, bgRow 606, oy −118/−75/−78).
-  - 스테이지 2·3: `floorTop ≤ bandTop` · `bandBottom ≤ ch` (4뷰포트 × 3스테이지).
-  - 스크린샷 `portrait-play-390x844.png` · `ground-390x844.png` — 눈으로 **캐릭터·발밑 그림자가 하단 버튼 위에 완전히 보임** 확인.
-
-### 6-2. 무쌍 컷인 중 `Lv.X! 기술 N이 열렸어요!` 토스트 겹침 방지
-
-**현상**: `UI.banner(txt,dur,small)` (3200행) 은 `#smallBanner`(플레이 화면, `top:42%`)를 1.2초 띄운다 — 레벨업(`levelUpWeapon`)이 부르는 `'Lv.2! 기술 2가 열렸어요!'` 등. 무쌍 컷인(`W.cutin.active`, 0.65초)은 캔버스에 화면을 어둡게 덮고 대각선 컷인을 그리는데, 그 위로 DOM `#smallBanner` 가 그대로 떠 **컷인 문구와 겹친다**.
+**현상**(보스: *"적군이 그냥 하얀색 졸라맨처럼 보이는데"*): 지금 `drawEnt` 는 `white = e.flash>0 || ko || tellBlink` 를 `drawFigure` 에 넘겨, 맞는 순간(0.07초)·쓰러지는 순간(0.12초)·공격 예고 깜빡임 동안 **적 스프라이트를 통째로 숨기고 완전 불투명 흰 졸라맨 실루엣**을 그린다(`drawEnemySprite` 도 `o.white` 면 false). 그래서 피격 순간마다 적이 하얀 졸라맨으로 바뀐다.
 
 **정본 동작**:
-1. **컷인 시작(`startMusou` → `W.cutin.active = true`) 시점에 `#smallBanner` 가 떠 있으면 즉시 숨긴다**(`classList.remove('on')` + 타이머 해제). `#toast` 도 같다.
-2. **컷인 활성 중(`G.cutin.active === true`) 들어온 `UI.banner(txt, dur, small=true)` 는 바로 띄우지 않고 지연 큐잉**(최신 1건만: `UI.pendingBanner = {txt, dur}`). 컷인이 끝난 프레임(`W.cutin.active` 가 false 가 된 뒤 update/render 루프 또는 `startMusou` 종료 처리에서) **큐를 꺼내 그때 `UI.banner(txt, dur, true)`** 로 표시한다.
-3. 컷인 중이 아닐 때의 `UI.banner`·`#smallBanner`·`#toast`·`banner()` 큰 배너 동작은 v3-0 그대로(모달 밖이면 `#toast` 로도 뜨는 로직 불변).
-4. **검증(`UI2`)**: 플레이 중 `levelUpWeapon` 호출 → `#smallBanner.on` 이고 텍스트 `Lv.2! 기술 2가 열렸어요!`; 이어서 무쌍 발동 → 컷인 활성 동안 `#smallBanner` 에 `on` 없음·`getComputedStyle(...).opacity === '0'`; 컷인 종료(0.7초 경과) 후 → `#smallBanner.on` 으로 그 텍스트가 나타남. 컷인 중 새 배너가 또 들어오면 **최신 문구 하나만** 표시. 스크린샷 `musou-cutin-1024.png` 에서 컷인 위에 `Lv.` 텍스트 0.
+
+```js
+/* v3-2 §4 피격 플래시 정본 — 완전 불투명 흰 실루엣 덮어쓰기 금지. 스프라이트는 그대로 그리고 그 위에 흰빛만 α 0.35~0.45 로. */
+const HIT_FLASH = { dur: 0.09, alpha: 0.40 };   // alpha 0.35~0.45 · dur 0.07~0.10 허용
+```
+
+1. **적 스프라이트를 숨기지 않는다** — `drawEnt` 는 피격·쓰러짐·공격 예고 때도 `white` 를 넘기지 않는다. `drawFigure` 의 `o.enemy && !o.white && !o.color` 경로가 그대로 `drawEnemySprite` 로 스프라이트를 그린다. (분신 `o.color:'#2A2340'`·`o.clone` 만 기존 단색 실루엣 유지.)
+2. **반투명 흰 플래시 오버레이** — 적 스프라이트를 정상 색으로 그린 **뒤**, 같은 프레임의 **흰색 틴트 사본**을 `globalAlpha = flashA` 로 위에 겹친다.
+   - 틴트 사본: 오프스크린 캔버스 캐시(키 = `src+sx+sy`, 512×512). 시트의 그 칸을 그린 뒤 `globalCompositeOperation='source-atop'` + `fillStyle='#fff'` + `fillRect` → 스프라이트 불투명 픽셀만 흰색. **프레임당 1번만 만들어 캐시**(매 프레임 생성 금지).
+   - `flashA`: `e.flash>0` → `HIT_FLASH.alpha * clamp(e.flash/HIT_FLASH.dur,0,1)` (선형 감쇠) / `tellBlink`(`e.tele && ((e.tele.t*14)|0)%2===0`) → `HIT_FLASH.alpha` (깜빡임 신호 유지) / `ko` → `HIT_FLASH.alpha` / 그 외 0.
+   - 스틱맨 폴백 적·더미(`drawDummy`)도 같은 원칙: 정상 색 그림 위에 흰 실루엣을 `globalAlpha≈0.40` 으로 덮는다(불투명 흰 덮개 금지 — 더미는 선택).
+3. **짧은 넉백** — 기존 `hitEnemy` 의 `e.kvx/e.kvy` 넉백(연타 `kb` 70 → 감쇠 exp(−9t) 로 약 50 world px, 무거운 공격 200)을 **그대로 유지**하고, 피격 순간 0.1초 안에 공격자 반대 방향으로 **4px 이상 밀림**을 확인한다. (없애거나 키우지 말 것 — `kb===0`·더미·보스 60 은 예외 규칙 그대로.)
+4. `hitEnemy`·`markExplode` 의 `e.flash = 0.07` → **`e.flash = HIT_FLASH.dur`**(0.09). `e.flash>0` 이면 `e.flash -= dt` 감쇠는 기존 그대로.
+5. `drawEnemySprite` 의 `if(o.white||o.color||o.clone) return false;` 가드는 그대로 둔다(유령·잔상·분신용) — **`drawEnt` 가 적을 `white:true` 로 그리는 호출은 0건**이 되게 한다. `drawFigure` 의 `white` 파라미터·기존 스틱맨 흰 실루엣 렌더 자체는 다른 용도로 남겨도 된다.
+6. 검증 편의: `__game.HIT_FLASH` 노출. 성능: 틴트 캐시로 추가 드로잉은 1회 `drawImage` — `bench(600)` `updateMs ≤ 5` 유지.
 
 ---
 
-## 7. 기존 기준 유지 (회귀 0)
+## 5. 적군·보스 생동감 모션 — 걷기 바운스 · 기울임 · 예비→런지 (4포즈 슬롯 유지)
 
-- **데이터 불변**: `WEAPONS` 22종(66기술·22무쌍·22보법·색·스탯) · `OUTFITS` 9종(id·이름·palette·desc) · `STAGES` 3 · `ENEMY` 4 · `DIFF` 3 · 보스 3 · `SAVE_KEY` · `window.__game` 기존 이름. `verify-v3-1.js` 의 S2·S5·O1·G4 정본 표 **그대로 PASS**.
+**현상**(보스: *"그냥 이 이미지만 그냥 둥실둥실 떠다니는 건지, 아니면 실제로 다리가 움직이는 것처럼 팔이 움직이는 것처럼 하는 건지 모르겠다"*): 지금 단일 포즈 적 스프라이트는 `drawEnemySprite` 의 `bob = moving ? -|sin(walk)|*1.5 : 0`(최대 1.5px)뿐 — 거의 정지 그림이 미끄러진다. 이시스 `ai-bridge` `HANDOFF-023` 으로 **철갑 대장군 4포즈(대기·걷기·도끼 내려찍기·포효)** 가 별도 발주돼 진행 중이다(도착하면 한 실장이 슬롯을 교체).
+
+**정본 동작**:
+
+```js
+/* v3-2 §5 적군·보스 생동감 모션 정본 — 단일 포즈 스프라이트도 살아 움직이게.
+   bob·fwd = world px, tilt·windup·lungeDeg = rad. 순수 함수 enemyMotion(e) → {bob, tilt, fwd}. */
+const ENEMY_MOTION = { bobAmp: 3.5, tiltDeg: 4, windupDeg: 8, windupBack: 6, lungeFwd: 10, lungeDeg: 10, lungeT: 0.16 };
+```
+
+| 상태 | 세로 바운스 `bob` | 기울임 `tilt` | 앞뒤 `fwd` (보는 방향 +) |
+|---|---|---|---|
+| **이동 중** (`ai==='chase'`·`'rest'`·보스 `chase`/`dash` 에서 실제 전진할 때) | `−abs(sin(e.walk)) × 3.5` → **0~−3.5px (왕복 2~5px ✓)** | `sin(e.walk×0.55) × 4°` → **±4°** | 0 |
+| **공격 예고** (`e.ai==='tell'`, `e.tele` 있음) — k = `e.tele.t/e.tele.max` | 0 | **뒤로 젖힘** `−8°×k` | **뒤로** `−6px×k` |
+| **공격 실행 직후** (`e.lungeT>0`, `enemyStrike`·`bossExec` 에서 `e.lungeT = 0.16` 설정 → `updateEnts` 에서 감쇠) | 0 | **앞으로** `+10°×(e.lungeT/0.16)` (보스 돌진 dash 는 `+14°`) | **앞으로** `+10px×(e.lungeT/0.16)` |
+| 대기(그 외) | `sin(e.breath/…)` 미세 호흡 ±0.6px (선택) | 0 | 0 |
+
+- **`enemyMotion(e)` 순수 함수**를 만들어 `drawEnt` 가 `drawFigure(…, motion:enemyMotion(e), spritePose:…)` 로 넘긴다. `drawFigure` 는 **그림자(지면) 를 그린 뒤** `ctx.scale(f*s,s)` 다음에 `ctx.translate(m.fwd, m.bob)` → `ctx.rotate(m.tilt)` (또는 skew) → 스프라이트/그림 그리기. 그림자는 지면에 그대로(바운스는 몸만 올라감). 보스 `scale 1.8` 도 월드 기준 px 그대로 적용.
+- **`spritePose` 전달(4포즈 슬롯 대비)** — `drawEnt` → `drawFigure` 에 `spritePose: (e.ai==='tell'&&e.tele)?'attack' : (moving?'run':'idle')` 를 넘긴다. `drawEnemySprite` 는 이미 `o.spritePose && fr[o.spritePose] ? o.spritePose : …` 로 읽는다 — 단일 포즈 시트는 4키가 같은 칸이라 화면 변화 0, **`HANDOFF-023` 4포즈 시트가 오면 `iron` 슬롯의 `frames` 4키만 바꾸면 바로 걷기·공격 포즈가 돈다(코드 추가 0).**
+- `updateEnts` 의 `if(e.flash>0) e.flash-=dt;` 옆에 `if(e.lungeT>0) e.lungeT=Math.max(0,e.lungeT-dt);` 추가. `enemyStrike(W,e)` 끝과 `bossExec` 의 공격 발동(charge·slam·spin·breath·spears·meteor·summon·guard)에서 `e.lungeT = ENEMY_MOTION.lungeT` 설정(보스 dash 는 `dash.t` 동안 tilt +14° 고정). `newEnt` 에 `lungeT:0`.
+- **모델링·동작 데이터 불변**: `ENEMY`·`STAGES` hp·spd·range·패턴·피해량·텔레그래프 시간(`setTele`)·판정 shape **그대로** — 모션은 보이는 변형만(판정·AI 무관).
+- 성능: `enemyMotion(e)` 는 sin 몇 번 — `bench(600)` `updateMs ≤ 5` 유지.
+- 검증 편의: `__game.ENEMY_MOTION`·`__game.enemyMotion` 노출.
+
+---
+
+## 6. 스테이지 2·3 배경 정식 투입 — `bg-stage2-autumn.png` · `bg-stage3-citadel.png`
+
+**현상**(보스: *"보스 등장 철갑대장군의 뒷배경이 엄청 구린데"*): 지금 스테이지 1(`theme:'moon'`)만 `bg-moonlight.png` 이미지이고, **스테이지 2(`sunset`)·3(`night`)은 `makeLayers(theme)` 로 매번 그리는 절차 패럴랙스 4레이어(보라색 임시 성곽)** 다. v3-2 는 이 절차 배경을 **완전히 버리고** 한 실장이 그린 정식 배경 이미지로 바꾼다.
+
+### 6-1. 테마 ↔ 배경 이미지 (3장 모두 1280×720 · 돌길 556/606/688 동일)
+
+| 스테이지 (`theme`) | 배경 파일 | 비고 |
+|---|---|---|
+| 1 달빛 매화 폭포 (`moon`) | `./assets/bg-moonlight.png` (기존 그대로) | v3-1 그대로 |
+| 2 노을 황야 요새 (`sunset`) | **`./assets/bg-stage2-autumn.png`** | **절차 성곽 완전 교체** |
+| 3 흑야 하늘 성채 (`night`) | **`./assets/bg-stage3-citadel.png`** | **절차 성곽 완전 교체** |
+
+### 6-2. 정본 변경 (`index.html` — 현재 `e8bc01a` 기준)
+
+- **`BGIMG` 단일 → 테마별 이미지**:
+  ```js
+  /* v3-2 §6: 스테이지별 배경 PNG 3장 — 셋 다 1280×720 · 돌길 556/606/688 동일 → moonBgGeom 공용 */
+  const BG_SRC = { moon:'./assets/bg-moonlight.png', sunset:'./assets/bg-stage2-autumn.png', night:'./assets/bg-stage3-citadel.png' };
+  const BGIMG = { moon:{img:null,ok:false,failed:false}, sunset:{img:null,ok:false,failed:false}, night:{img:null,ok:false,failed:false} };
+  function loadBgImage(){ for(const th in BG_SRC){ const E=BGIMG[th]; try{ const im=new Image(); E.img=im;
+    im.onload=()=>{ E.ok=true; try{UI.buildStages(); UI.renderStages();}catch(e){} }; im.onerror=()=>{ E.failed=true; };
+    im.src=BG_SRC[th]; }catch(e){ E.failed=true; } } }
+  ```
+  (`BGIMG.ok`·`BGIMG.img` 를 참조하던 곳은 `BGIMG[theme].ok`·`BGIMG[theme].img` 로 바꾼다 — 호환 getter 필요 없음.)
+- **`moonBgGeom(cw,ch)` 그대로 공용**(이름 유지 — `BG_MOON` 1280×720/556/606/688 · `groundScreenY` · `screenFracPortrait 0.68` 불변). 3장 모두 같은 돌길 행이라 좌표계가 그대로다.
+- **`drawBackdrop(ctx,W,cw,ch,cx,z)`** — theme 와 무관하게 배경 이미지 경로로 통일:
+  - `const B=BGIMG[th]; if(B&&B.ok){ const im=B.img, M=moonBgGeom(cw,ch); let ox=-(M.iw-cw)/2-(cx-W.w/2)*0.3*z; ox=clamp(ox,cw-M.iw,0); ctx.drawImage(im,ox,M.oy,M.iw,M.ih); }` — **세 테마 모두 이 이미지 드로잉**. (v3-1 의 moon 블록의 달빛 광선·아래 물안개 띠는 moon 만 그대로 두거나 세 테마 공통의 아주 옅은 분위기 레이어로 대체해도 좋다. **단, 이미지 위에 기존 `makeLayers` 절차 레이어·`ctx.fillStyle='rgba(40,16,40,0.14)'` 베일·아래 22% 바닥 띠 그라디언트를 stage 2·3 에 덮지 않는다** — 이미지가 배경·돌길을 다 포함한다. 덮으면 색이 탁해지고 돌길과 지면선이 안 맞아 보인다.)
+  - **절차 레이어 제거**: `drawBackdrop` 의 `const L=makeLayers(th); …` 블록·`startStage` 의 `if(st.theme!=='moon') makeLayers(st.theme)` 삭제. `makeLayers` 함수·`LAYER_CACHE` 는 이미지 로드 실패 시 폴백으로만 남겨도 되고(에셋 실패 시 방어), **실제 정상 경로에서 stage 2·3 은 절차 레이어를 한 픽셀도 그리지 않는다.**
+  - 기존 `updateAmbient`/`drawAmbient` 의 테마별 입자(단풍·불티·반딧불)는 그대로 둔다(이미지 위에 떠다니는 분위기 — 좋다).
+- **`getGround()`** — 지금 `const moon=G.stageDef.theme==='moon'` 일 때만 `bgRow`·`bgRowTop`·`bgRowBottom` 을 계산하고 아니면 `floorTop` → **모든 테마에서 `bgRow/bgRowTop/bgRowBottom` 계산**(같은 `moonBgGeom(cw,ch)` 사용). `floorTop` 필드는 기존대로 유지(호환). `theme`·`portrait`·`screenFrac` 그대로.
+- **스테이지 선택 카드 `UI.buildStages()`** — 지금 `st.theme==='moon'` 만 `BGIMG.img` 로 360×203 을 그리고 2·3 은 절차 레이어 → **세 카드 모두 `BGIMG[st.theme].img` 로 그린다**(로드 전/실패 시에만 기존 폴백 그림). 카드 위 영웅·보스 `drawFigure` 는 그대로(보스는 §7 로 스프라이트가 된다).
+- **파일 상단 주석의 "2·3 = 절차 패럴랙스 4레이어" 문구 갱신.**
+- **유지(검증 기준)**: 4뷰포트 × 3스테이지 — `screenY = 0.845×ch`(390×844 세로만 `0.68×ch`) · `bgRow ∈ [594,618]` · `bgRowTop ≥ 556` · `bgRowBottom ≤ 688` · `floorTop ≤ bandTop` · `bandBottom ≤ ch` · 발밑 그림자 행 = `screenY ± 4px`. 세 스테이지 모두 **같은 돌길 556~688** 위에 캐릭터가 선다.
+
+---
+
+## 7. 적군 2차 4종 스프라이트 투입 (`SPRITE_ENEMIES` 7키)
+
+### 7-1. 매핑 — 시트 칸 ↔ `SPRITE_ENEMIES` 슬롯 ↔ 게임 안에서
+
+| 시트 칸 (로컬) | 그림 | `SPRITE_ENEMIES` 키 | 게임 안에서 |
+|---|---|---|---|
+| 좌상 (0,0) `archer` | **궁수** — 초록 두건·활 | **`archer`** (신규) | **활병** `ENEMY.archer` — 스틱맨 폴백 교체 (스테이지 2·3 웨이브) |
+| 우상 (512,0) `spear_heavy` | **창병** — 뿔 투구·판금·긴 창 | **`spear`** (교체) | **창병** `ENEMY.spear` — 1차 시트 `spear`(흑의 자객 임시 대체)를 **진짜 창병** 그림으로 교체 (스테이지 1~3) |
+| 좌하 (0,512) `boss_sorcerer` | **흑마 도인** — 삿갓·보랏빛 지팡이 | **`bamboo`** (신규 슬롯) | **스테이지 1 보스** `boss.id='bamboo'` 「대나무 도깨비 대장」 — 스틱맨 폴백 교체 |
+| 우하 (512,512) `boss_knight` | **타락 흑기사** — 뿔 투구·붉은 불꽃 검·붉은 망토 | **`dragon`** (신규 슬롯) | **스테이지 3 보스** `boss.id='dragon'` 「흑룡 대마왕」 — 스틱맨 폴백 교체 |
+
+- `iron`(스테이지 2 보스 「철갑 대장군」·`sprite-enemies-1.png` 흑철 대장군) · `soldier` · `shield` 는 **그대로**. → **스테이지 보스 3/3 전부 스프라이트**(1=흑마 도인·2=흑철 대장군·3=타락 흑기사)로 다양화.
+- **보스 이름·id·hp·band·패턴·`GOLD_BOSS`·`STAGES`·`ENEMY` 데이터 불변** — 바뀌는 것은 슬롯 연결뿐. 스테이지 카드의 보스 그림도 자동으로 스프라이트가 된다(`UI.buildStages` 의 `drawFigure(… boss:st.boss.id …)`).
+- 1차 시트의 흑의 자객 칸은 이제 참조되지 않는다(파일·PRECACHE 불변) — `sprite-enemies-1.png` 는 `soldier`·`shield`·`iron` 이 쓴다.
+- `spriteSlots().enemies` = **`['soldier','spear','shield','iron','archer','bamboo','dragon']` 7개**. `drawEnemySprite` 는 `key = o.boss||o.etype` 로 자동으로 찾는다 — **추가 코드 없이 표만 채우면 된다**(`loadSprites()` 가 자동 로드, 같은 시트 4키는 `SLOT_IMG` 로 1요청).
+
+### 7-2. `SPRITE_ENEMIES` 정본 스니펫 (기존 `soldier`·`shield`·`iron` 줄은 그대로, `spear` 줄 교체 + `archer`·`bamboo`·`dragon` 추가)
+
+```js
+const SPRITE_ENEMIES = {
+  soldier:{ src:'./assets/sprite-enemies-1.png', idleH:404, frames:{ …v3-1 그대로… } },   // 산적 도적 (졸병)
+  spear:{ src:'./assets/sprite-enemies-2.png', idleH:427, frames:{          // 창병 (뿔 투구·판금·창) — 우상 (512,0) ※1차 흑의 자객 슬롯 교체
+    idle:{sx:512,sy:0,bottomY:475,cx:259}, run:{sx:512,sy:0,bottomY:475,cx:259},
+    attack:{sx:512,sy:0,bottomY:475,cx:259}, musou:{sx:512,sy:0,bottomY:475,cx:259} } },
+  shield:{ src:'./assets/sprite-enemies-1.png', idleH:409, frames:{ …v3-1 그대로… } },   // 갑옷 보병 (방패병)
+  iron:{ src:'./assets/sprite-enemies-1.png', idleH:435, frames:{ …v3-1 그대로… } },     // 흑철 대장군 (2스테이지 보스 — HANDOFF-023 4포즈 도착 시 한 실장이 교체)
+  archer:{ src:'./assets/sprite-enemies-2.png', idleH:414, frames:{         // 궁수 (초록 두건·활) — 좌상 (0,0)
+    idle:{sx:0,sy:0,bottomY:470,cx:263}, run:{sx:0,sy:0,bottomY:470,cx:263},
+    attack:{sx:0,sy:0,bottomY:470,cx:263}, musou:{sx:0,sy:0,bottomY:470,cx:263} } },
+  bamboo:{ src:'./assets/sprite-enemies-2.png', idleH:430, frames:{         // 스테이지 1 보스 '대나무 도깨비 대장' — 흑마 도인 · 좌하 (0,512)
+    idle:{sx:0,sy:512,bottomY:470,cx:270}, run:{sx:0,sy:512,bottomY:470,cx:270},
+    attack:{sx:0,sy:512,bottomY:470,cx:270}, musou:{sx:0,sy:512,bottomY:470,cx:270} } },
+  dragon:{ src:'./assets/sprite-enemies-2.png', idleH:431, frames:{         // 스테이지 3 보스 '흑룡 대마왕' — 타락 흑기사 · 우하 (512,512)
+    idle:{sx:512,sy:512,bottomY:472,cx:256}, run:{sx:512,sy:512,bottomY:472,cx:256},
+    attack:{sx:512,sy:512,bottomY:472,cx:256}, musou:{sx:512,sy:512,bottomY:472,cx:256} } }
+};
+```
+
+- `frames` 4키(`idle`·`run`·`attack`·`musou`)는 **모두 같은 칸**(시트 칸당 적 1종) — 비우지 말 것. `drawEnemySprite` 의 `k = SPRITE_H/(S.idleH||sh)` — 보스 `o.scale 1.8` 그대로(84×1.8 = 151 world px).
+- `cx` 는 위 표 값(bbox 중심). 화면 검수에서 몸통이 그림자 위에 어색하면 **몸통(발) 중심 참고값 쪽으로 ±20px 조정 허용**(§준비된 자산 실측표 각주) — 조정 시 `REPORT.md` 에 최종 표를 남긴다.
+- 보스 HP 바·tele 예고·피해량·흰색 점멸(→§4 반투명 플래시) 등 나머지 보스 동작은 v3-1 그대로.
+- §5 의 `enemyMotion`·`spritePose` 는 이 4종(과 기존 3종·clone)에도 자동 적용된다.
+
+---
+
+## 8. 기존 기준 유지 (회귀 0)
+
+- **데이터 불변**: `WEAPONS` 22종(66기술·22무쌍·22보법·색·스탯·콤보 이름/kind/reach/arc/kb/dmgMul) · `OUTFITS` 9종 · `STAGES` 3(보스 id·이름·hp·band·패턴 포함) · `ENEMY` 4 · `DIFF` 3 · `GOLD_*`·`SHOP_PRICE`·`LEVEL_COST` · `SAVE_KEY` · `window.__game` 기존 이름. `verify-v3-2.js` 의 S2·S5·O1·G4 정본 표 **그대로 PASS**.
 - **화면 흐름·조작**: 타이틀→무기→스테이지→플레이→결과, 일시정지, 설정(난이도·조이스틱↔D-pad·소리), 설치 안내, 복장 패널, 무기 카드·상세·데모, 조이스틱/D-pad/키보드, 멀티터치, 쉬움 자동 보조, 별·해금·저장(`v:3`).
-- **v3-0 기능 그대로**: 지면 `GROUND_Y`(이제 밴드 0·단일선) · 골드 드롭/자석/저장(`goldMul`·`GOLD_*`·`SHOP_PRICE`·`LEVEL_COST`) · 상점 3곳 진입 · 무기 구매·레벨·장착 · 기술 해금(Lv.1=기술1 / Lv.2=기술2 / Lv.3=기술3 / 무쌍 레벨 무관) · 이펙트 위계(연타<1<2<3≪무쌍) · 기본 복장 천마 · 슬롯 구조(`addSpriteSlot`·`removeSpriteSlot`·`spriteSlots`).
-- **테스트 중 기대값이 바뀌는 것**(v3-1 테스트에서 갱신, 근거는 이 문서):
-  - `V0`·`S3`·`L5` 등 버전 문자열 → `v3-1` · `CACHE_NAME 'sh-stickman-v3-1'` · PRECACHE 이미지 **12장**.
-  - `SP0`(에셋): 영웅 3장만 보던 것 → **영웅 9장 + 적 1 + VFX 1 = 11장** 바이트·SHA-256(§준비된 자산 표) + 1024×1024 RGBA + `alpha==0` RGB≠0 0 + `g>max(r,b)+25` 0 + 테두리 alpha>10 **개수 표**(§2-4). `index.html` 참조: `./assets/sprite-` 9건 + `sprite-enemies-1.png` 1 + `vfx-skills-musou.png` 1, PRECACHE 12건. ref 3장 참조 0 유지.
-  - `SP1`·`SP2`·`SP4`(복장별 렌더 분기): 3종 스프라이트/6종 stickman → **9종 전부 스프라이트**. 기준 해시는 `tests/baseline-v3-1.json`(새로 측정).
-  - `DF1`: `basic` 선택 시 stickman → 이제 **스프라이트**(9카드 전부 스프라이트 미리보기, 9장 해시 서로 다름 · 비어 있지 않음). 기본 복장 `cheonma`·타이틀 천마 스프라이트·패널 순서(`cheonma`·`wukong`·`arthur` 먼저)는 그대로.
-  - `SP10`(슬롯 구조): `spriteSlots()` → `outfits` 9개 · `enemies` 4개(`soldier`·`spear`·`shield`·`iron` + 선택 키) · `vfx` 5개(`skill1`·`skill2`·`skill3`·`musou`·`musou-finish`). `addSpriteSlot`/`removeSpriteSlot` 동작·추가 네트워크 요청 0 은 그대로(테스트가 임시 키를 넣고 지운 뒤 원래 개수로 돌아오는지 확인).
-  - `GR0`·`GR1`·`GR2`: `half === 0` · `bandTop === screenY === bandBottom` · **플레이어·적·보스·골드 y === GROUND_Y** (밴드 ±34 기대 삭제) · 390×844 만 `screenY = 0.68×ch`, 나머지 3개는 `0.845×ch` 그대로 · `bgRow ∈ [594,618]` 유지. `GR2` 의 "위/아래 이동 clamp" 검사는 **`SC1`(세로 이동 0) + `SC3`(점프)** 로 대체.
-  - `I2`(위로 → y 감소): **위 입력 = 점프**로 바뀐다(`p.z > 0`, `p.y` 불변) — `SC3` 로 대체.
-  - `I4`(키보드): `Space` 무쌍 → **`Space` 점프 · `O` 무쌍** · `W/↑` 점프 · `S/↓` 무시 · `A/D/←/→` 좌우.
-  - `I5`(D-pad): `dR` x 증가 유지 + `dU` 점프.
-  - `L4`·`L7`·`L8b`(버튼 배치): 플레이 버튼 **7개**(`#btnJump` 포함) · 4뷰포트 겹침 0·크기 ≥56·뷰포트 안·무스크롤 그대로.
-  - `I6`(대시 100px) · `I7` · `B1/B2` · `FX1`·`FX2` · `W1~W8` · `SH1~3` · `SK1~2` · `EC1~3` · `OFF1`: v3-0 기대값 그대로.
-- **오프라인 PWA**: 5대 규칙 · `PRECACHE` 12장 · 오프라인 진입·플레이 시 `sprite-*.png`·`sprite-enemies-1.png`·`vfx-skills-musou.png` 전부 캐시 200 · `console.error` 0.
-- **품질**: `console.error` 0 · `pageerror` 0 · 외부 요청 0 · `http(s)://` 0(주석 포함) · 4뷰포트 무스크롤 · `bench(600)` `updateMs ≤ 5` · `imgs` 로드 = bg + 9스프라이트 + 적1 + VFX1 = **11 PNG**(ref 3장 요청 0) · 유혈/사망/공포 문구 0.
+- **v3-1 기능 그대로**: 영웅 9/9 스프라이트·적 1차 4종·VFX 5종(먹선 검기 source-over 등)·정통 횡스크롤 단일 지면(`GROUND.half=0`·`y===GROUND_Y`)·점프 물리(`JUMP`·peak 64.5·체공 0.587초·공중 베기/기술·그림자 지면)·세로 폰 지면선 `0.68`·무쌍 컷인 중 `#smallBanner` 지연·골드/상점/레벨/기술 해금·이펙트 위계·천마 기본·슬롯 구조(`addSpriteSlot`·`removeSpriteSlot`·`spriteSlots`)·bench.
+- **테스트 중 기대값이 바뀌는 것**(v3-2 테스트에서 갱신, 근거는 이 문서):
+  - `V0`·`S3`·`L5` 등 버전 문자열 → `v3-2` · `CACHE_NAME 'sh-stickman-v3-2'` · PRECACHE 이미지 **15장** · `index.html` 에 `btnJump` 0 · `tests/baseline-v3-2.json` 존재(`baseline-v3-1.json`·`v3-0.json` 보존).
+  - `SP0`(에셋): v3-1 11장 + **신규 3장 = 14장** 바이트·SHA-256(§준비된 자산 표) + `bg-stage2/3` 1280×720 RGB + `sprite-enemies-2` 1024×1024 RGBA · `alpha==0` RGB≠0 0 · **테두리 alpha>10 개수 표**(archer 0·spear_heavy 0·boss_sorcerer 4·boss_knight 2) · 닫힌 주머니 2·0·2·1. `index.html` 참조: 배경 3 + 영웅 9 + `sprite-enemies-1.png`·`sprite-enemies-2.png` + VFX 1, PRECACHE 15건. ref 3장 참조 0 유지.
+  - `SP10`(슬롯): `outfits` 9 · **`enemies` 7**(`soldier`·`spear`·`shield`·`iron`·`archer`·`bamboo`·`dragon`) · `vfx` 5. `addSpriteSlot`/`removeSpriteSlot` 동작·추가 요청 0 그대로.
+  - `EN1`(적군): **7키** 전부 `frames` 4키 같은 칸 · `drawEnemySprite` 7종 `true` · `white`/`color`/`clone` `false` · **`archer`·`bamboo`·`dragon` 이 폴백 false → 이제 스프라이트 true** · 발밑 앵커 ±4px.
+  - `GR0`·`GR1`·`UI1`(지면·배경): `getGround()` 가 **3스테이지 전부** `bgRow ∈ [594,618]`·`bgRowTop ≥ 556`·`bgRowBottom ≤ 688` · 390×844 만 `0.68×ch`, 가로 3뷰포트 `0.845×ch` · 발밑 그림자 행 = `screenY ± 4px`(4뷰포트 × 3스테이지) · `UI1` 에서 `#btnJump` 비교 삭제(`#right`·`#stick`/`#dpad` 위끝만).
+  - `SC3`·`SC5`·`I4`·`I5`(입력): **`#btnJump` pointerdown 점프 검사 삭제 → 실제 조이스틱 위로 드래그(pointer 이벤트) 점프 + 히스테리시스 검사로 대체**. 키보드 `W`/`↑`/`Space`·`O` 무쌍·`S`/`↓` 무시·D-pad ↑ 점프·`#mdHelp` 점프 문구는 그대로.
+  - `L4`·`L7`·`L8b`(버튼): 플레이 버튼 **7개 → 6개**(`#btnAtk`·`#btnSkill1~3`·`#btnDash`·`#btnMusou`) + `#btnPause` — `#btnJump` 제거, 4뷰포트 겹침 0·크기 ≥56(가로 ≥52)·뷰포트 안·무스크롤.
+  - `SP5`·`SP6`·`DF1`(복장 렌더 해시): 3콤보 모션 변경으로 **공격 포즈 해시가 달라짐** → `tests/baseline-v3-2.json` 새로 측정(9종 서로 다름·4포즈 서로 다름·비어 있지 않음 등 조건은 그대로).
+  - `FX1`(이펙트 위계): 연타 파티클 4~14·히트스톱 0·흔들림 0 유지(§3 의 새 모션 이펙트 추가 후에도) · 기술·무쌍 수치 v3-0 이상 그대로.
+  - `SC6`(점프 그리기): `p.hop` 은 `atk` 중에만 — idle 점프(SC6) 에서 `drawFigure z = p.z` 그대로이므로 v3-1 수치 그대로 PASS 해야 한다.
+  - `EC1~3`·`W1~W8`·`SH1~3`·`SK1~2`·`UI2`·`VFX1`·`OFF1`: v3-1 기대값 그대로(단 `OFF1` 은 PRECACHE 15장 + offline stage 2·3 배경·`sprite-enemies-2.png` 캐시 200).
+- **오프라인 PWA**: 5대 규칙 · `PRECACHE` 15장 · 오프라인 진입·**스테이지 2·3 플레이** 시 `bg-stage2-autumn.png`·`bg-stage3-citadel.png`·`sprite-enemies-2.png`·`sprite-enemies-1.png`·영웅 9·VFX 전부 캐시 200 · `console.error` 0.
+- **품질**: `console.error` 0 · `pageerror` 0 · 외부 요청 0 · `http(s)://` 0(주석 포함) · 4뷰포트 무스크롤 · `bench(600)` `updateMs ≤ 5` · `imgs` 로드 = 배경 3 + 영웅 9 + 적 2 + VFX 1 = **15 PNG**(ref 3장 요청 0) · 유혈/사망/공포 문구 0.
 
 ---
 
-## 8. `tests/verify-v3-1.js` — 신규·갱신 검사 (권장 id, 같은 내용이면 이름은 달라도 됨)
+## 9. `tests/verify-v3-2.js` — 신규·갱신 검사 (권장 id, 같은 내용이면 이름은 달라도 됨)
 
-- **`V0`** 버전·문서: `APP_VER='v3-1'`·배지 4곳 `v3-1`·`CACHE_NAME='sh-stickman-v3-1'`·PRECACHE 이미지 12장(§준비된 자산 8 + 기존 4)·`manifest` 불변·`index.html`/`sw.js`/`manifest` 에 `http(s)://` 0·`tests/baseline-v3-1.json` 존재·README 새 절·`verify-v3-0.js` 제거·`#mdHelp` 에 '점프' 문구.
-- **`SP0`** 에셋 11장: §준비된 자산 표의 바이트·SHA-256 11개 일치 · 1024×1024 RGBA · `alpha==0` RGB≠0 0 · `g>max(r,b)+25` 0 · **테두리 alpha>10 개수 표와 정확히 일치**(lionheart attack 2·musou 56 / gilgamesh attack 2·musou 5 / enemies-1 attack 3 / vfx attack(cheonma_flame) 5·musou(excalibur) 5 / 나머지 0) · `index.html`·`sw.js` 참조 11건·12건 · ref 3장 참조 0.
-- **`SP5`** 영웅 9/9: `selectOutfit(id)` 9종 각각 → 플레이(또는 데모) 캔버스 픽셀 해시 **9개 모두 서로 다름**·비어 있지 않음 · 스프라이트 캔버스에 크로마 초록(`g>r+25 && g>b+25`) 0 · **머리 구멍 0**(각 복장 idle 프레임 머리 중심 부근 픽셀이 불투명) · `SPRITE_OUTFITS` 키 = `basic,huashan,shaolin,cheonma,wukong,arthur,lancelot,lionheart,gilgamesh` 9개 · `drawHeroSprite` 가 9종 모두 `true` · 복장 카드 9장 미니 캔버스 해시 9개 서로 다름(전부 스프라이트, 비어 있지 않음).
-- **`SP6`** 신규 6종 4포즈: 6복장 각각 `idle`(정지)·`run`(이동)·`attack`(공격)·`musou`(무쌍) 상태 캔버스 해시가 **서로 다름** · 프레임 전환 후 발바닥 대역(지면 y ±3 world px)에 픽셀 있고 그 위가 비지 않음(붕 뜸 0) · 무쌍 확대·오라(aura 색) 존재.
-- **`EN1`** 적군 4종: `SPRITE_ENEMIES` 키 `soldier·spear·shield·iron`, 각 `frames` 4키가 같은 `sx,sy` · `drawEnemySprite(ctx,{etype:'soldier'})` 등 4종 모두 `true` · 스테이지 1 웨이브 스폰 후 `soldier`·`spear`·`shield` 가 실제 캔버스에 그려짐(`drawEnemySprite` true·픽셀 변화) · 스테이지 2 보스(`iron`) 스프라이트 `true` · `o.white`(피격 점멸)·`o.color`·`o.clone` 에서 `drawEnemySprite` **false**(흰 실루엣 유지) · `archer`·`bamboo`·`dragon` 은 `false`(폴백) 또는 변조 키(허용) · 적 스프라이트가 지면 밴드 위(`e.y === GROUND_Y`, 스프라이트 픽셀 하단이 `screenY ± 4`).
-- **`VFX1`** 기술·무쌍 VFX: `SPRITE_VFX` 키 5개 · `pressSkill(0/1/2)` 각각 성공 시 `fxLog` 에 `vsprite:skill1`·`vsprite:skill2`·`vsprite:skill3` 기록 · `startMusou`(게이지 100) → `vsprite:musou` · 피니시 → `vsprite:musou-finish` · 각각 **그리기 전/후 캔버스 픽셀 차이 > 0**(특히 `skill1` 먹선 검기가 source-over 로 보임 — `lighter` 였다면 0 에 가까움을 확인) · `skill1` 의 `blend !== 'lighter'` · 나머지 4개의 `blend ∈ {'lighter','screen'}` · `combo` 는 표에 없음(절차 유지) · 22무기 전수에서 `FX1` 파티클·히트스톱·흔들림·줌 수치 v3-0 이상.
-- **`SC1`** 횡스크롤 단일 지면: 4뷰포트 × 3스테이지 — `getGround().half === 0` · `bandTop === screenY === bandBottom`; 스테이지 시작 후 `G.p.y === GROUND_Y`; 아래·대각 입력(`setDir(0.6,0.8)`·`G.input.ext.y=1`) 1초 스텝 → **p.y 변화 0**·x 만 변화; 웨이브 스폰 20마리 + 3초 추격 후 전 적 `e.y === GROUND_Y`; 보스 스폰 y === GROUND_Y; 골드 `y === GROUND_Y`; `p.dir ∈ {0, π}`.
-- **`SC2`** 좌우 달리기: `setDir(1,0)` 0.3초 → x 증가 ≈ `240×0.3×mx`(기존 I1 공식·허용오차 20%) · `setDir(-1,0)` → x 감소 · 이동 중 `p.moving`·스프라이트 pose run · 정지 후 idle · 벽 clamp(`p.x ∈ [14, W.w−14]`).
-- **`SC3`** 점프 물리: 지면에서 `pressJump()` → `p.vz ≈ 440`·다음 틱 `p.z>0`; 무입력 0.30초 시점 `p.z ≈ 64.5 ±8`(최고점); 총 체공 **0.587초 ±0.06** 뒤 `p.z === 0`·`p.vz === 0`(착지) · **점프 중 `p.y === GROUND_Y` 불변** · 체공 중 `pressJump()` → `vz` 변화 0(재점프 불가) · 착지 후 재점프 가능 · 조이스틱 위로(`G.input.ext.y=-1` 유지) → 첫 프레임 1회만 점프(계속 눌러도 반복 점프 0), 0 으로 내렸다가 다시 위로 → 다시 점프 · D-pad ↑ · 키 `W`·`↑`·`Space` 각각 점프 · `#btnJump` `pointerdown` → 점프 · `state==='atk'`·`'skill'` 중에는 점프 발동 0.
-- **`SC4`** 공중 베기·기술: 점프 직후 `tapAttack()` → `p.state==='atk'` · `z>0` 유지(물리 계속) · 사거리 안 적 hp 감소(공중 베기 적중) · 공중에서 `pressSkill(0)` → `p.state==='skill'`·`z>0` 유지 · 기술 적중 정상 · 착지 후 `state` 정상 복귀·연타/기술 계속 가능.
-- **`SC5`** 입력·버튼·도움말: `KeyA/D`·`ArrowLeft/Right` 좌우 이동 · `KeyW`·`ArrowUp`·`Space` 점프(이제 `Space` 무쌍 아님) · `KeyO` 무쌍 · `KeyS`/`ArrowDown` 아무 변화 0(y 불변) · `#btnJump` 존재·4뷰포트에서 뷰포트 안·터치 ≥56px·`#hudL`·`#stick`/`#dpad`·`#right` 와 교차 0 · `#mdHelp` 에 '점프' 문구 · `L4/L7/L8b` 버튼 검사 7버튼으로 갱신.
-- **`SC6`** 점프 그리기·그림자: 점프 중(z≈64) 캔버스에서 캐릭터(밝은/스프라이트 픽셀)의 최상단 행이 지면선보다 `≈ 64×z` 만큼 위 · **지면선 행에 발밑 그림자(어두운 타원) 픽셀 존재** · 착지 후 캐릭터 픽셀 하단이 지면선 ±4px 로 복귀 · `drawFigure` 의 `o.z` 없는 호출(타이틀·컷인) 해시는 v3-0 과 동일.
-- **`UI1`** 세로 폰 지면선: 4뷰포트 × `getGround()` — 390×844: `portrait===true`·`screenY ≈ 0.68×844 = 573.9 ±2%`·`bgRow ∈ [594,618]`·`bgRowTop≥556`·`bgRowBottom≤688`·`screenY + 4 < #right.top`·`screenY + 4 < #stick.top`·`screenY − 84×z > hudL.bottom`; 844×390·1024×768·1280×800: `portrait===false`·`screenY = ch×0.845` (±2%)·`bgRow` 606 급 · 스테이지 2·3 `floorTop ≤ bandTop`·`bandBottom ≤ ch` · 390×844 픽셀: 발밑 그림자 중심 = `screenY ± 4` · 스크린샷 `portrait-play-390x844.png`·`ground-390x844.png`.
-- **`UI2`** 컷인 중 토스트: `levelUpWeapon` → `#smallBanner.on`·텍스트 `Lv.2! 기술 2가 열렸어요!` → 무쌍 발동 → 컷인 활성 중 `#smallBanner` `on` 없음·opacity 0 → 컷인 종료 후 `#smallBanner.on`·같은 텍스트 · 컷인 중 두 번 들어오면 최신 문구 1건만 · 컷인 밖에서는 v3-0 그대로 즉시 표시 · 스크린샷 `musou-cutin-1024.png` 에 컷인 위 `Lv.` 텍스트 0.
-- **`REG`** v3-0 회귀: §7 목록 그대로(v3-0 77검사 전부 — 갱신 기대값 §7 대로 치환).
+- **`V0`** 버전·문서: `APP_VER='v3-2'`·배지 4곳 `v3-2`·`CACHE_NAME='sh-stickman-v3-2'`·PRECACHE 이미지 **15장**·`manifest` 불변·`index.html`/`sw.js`/`manifest` 에 `http(s)://` 0·`tests/baseline-v3-2.json` 존재(`baseline-v3-1.json`·`v3-0` 보존)·README v3-2 절·`verify-v3-1.js` 제거·**`index.html` 에 `btnJump` 0**·`#mdHelp` 에 '점프' 문구.
+- **`SP0`** 에셋 14장: §준비된 자산 표의 바이트·SHA-256 14개 일치 · 신규 3장 크기·모드(1280×720 RGB ×2, 1024×1024 RGBA) · `sprite-enemies-2`: `alpha==0` RGB≠0 0 · **테두리 alpha>10 개수 표와 정확히 일치**(archer 0·spear_heavy 0·boss_sorcerer 4·boss_knight 2) · 닫힌 주머니 수(2·0·2·1) · `index.html` 참조 15건(배경 3 + 영웅 9 + 적 2 + VFX 1)·`sw.js` PRECACHE 15건 · ref 3장 참조 0.
+- **`SP10`** 슬롯 구조: `spriteSlots()` → `outfits` 9 · `enemies` 7(`soldier`·`spear`·`shield`·`iron`·`archer`·`bamboo`·`dragon`) · `vfx` 5 · `addSpriteSlot`/`removeSpriteSlot` 동작·추가 네트워크 요청 0.
+- **`EN1`** 적군 7종: `SPRITE_ENEMIES` 키 7개 · 각 `frames` 4키가 같은 `sx,sy` · `drawEnemySprite` 7종 모두 `true` · `white`/`color`/`clone` `false`(가드 유지) · 스테이지 2 웨이브에서 `archer` 스폰 → 스프라이트 그려짐(캔버스 픽셀 변화) · 스테이지 1 보스 `bamboo` · 2 `iron` · 3 `dragon` 모두 `drawEnemySprite` `true` · 발밑 앵커: 스프라이트 하단이 `screenY ± 4px`.
+- **`EN2`** 적군 2차 4종 화면 투입: ① 스테이지 1 보스 등장(`spawnBoss`/`G.boss.bossId==='bamboo'`) → 보스 프레임 캔버스에 흑마 도인 스프라이트(해시가 스틱맨 폴백과 다름·비어 있지 않음) ② 스테이지 3 보스 `dragon` → 타락 흑기사 ③ `archer` → 궁수 ④ `spear` → 창병(2차) ⑤ 스테이지 카드 3장 캔버스 해시 서로 다름·보스 스프라이트 포함 ⑥ 4종 머리(검은 투구·삿갓 그늘) 구멍 0 — 합성 캔버스에서 머리 중심 부근 불투명. 스크린샷 `boss-bamboo-sorcerer.png`·`boss-dragon-knight.png`·`enemy-archer.png`·`enemy-spear.png`.
+- **`BG1`** 스테이지 2·3 배경: 4뷰포트 × 3스테이지 — `getGround().bgRow ∈ [594,618]`·`bgRowTop ≥ 556`·`bgRowBottom ≤ 688`·`screenY = 0.845×ch`(390×844 만 `0.68×ch`) ±2% · **스테이지 2 픽셀 표본이 `bg-stage2-autumn.png` 색과 일치**(예: 하늘·노을·돌길 표본 3점 이상, 오차 ≤ 40/255)·**스테이지 3 은 `bg-stage3-citadel.png`** · 절차 레이어 미사용(2·3 플레이 중 `makeLayers` 호출 0 또는 LAYER_CACHE 미사용) · 390×844 에서도 지면선이 돌길·하단 버튼 위 · 스테이지 카드 3장 모두 이미지 배경 · 스크린샷 `stage2-play-1024.png`·`stage3-play-1024.png`·`stage2-390x844.png`·`stage-cards.png`.
+- **`J1`** 점프 버튼 제거·조이스틱 위 점프: `#btnJump` DOM 0 · `btnJump` 문자열 0 · 4뷰포트 플레이 버튼 6개+`#btnPause` 겹침 0·≥56·hit·무스크롤 · **조이스틱 pointer 이벤트**: `#pad` pointerdown(스틱 중심) → `pointermove` 위로 0.8×R → `G.p.z > 0` & `p.y === GROUND_Y` 불변 · 유지 1.5초 → 점프 1회뿐 · 0.2×R 로 내렸다가 다시 0.8×R → 2번째 점프 · **−0.5↔−0.6 왕복(임계 근처)으로 재점프 0**(재무장은 `my > −0.33`) · `setDir(0,−1)` 경로도 점프 · 키보드 `W`/`↑`/`Space`·D-pad ▲ 점프 유지 · `SC3` 물리 수치(peak 64.5±8·체공 0.587±0.06·공중 재점프 0) 그대로. 스크린샷 `joystick-up-jump.png`.
+- **`CB1`** 연타 3콤보 모션: `COMBO_MOTION`·`swingAngles` 존재 · `tapAttack`×3 → `p.sw.i` 0→1→2·`actLog` 콤보 슬롯 1·2·3 · **1타** `swingAngles(h,0,0)` 가 수평 스윕(각 폭 ≤ 1.6 rad, 수평 중심) + `fxLog` 에 `combo1:horiz` 호·세로 스쿼시 `ya∈[0.3,0.45]` + 전진 ≤ 8px · **2타** `swingAngles(h,0,1)` 이 위(−)→아래(+) 수직(폭 ≥ 2.0 rad · 시작 sin<0 · 끝 sin>0) + `p.hop` 최고 ∈ [6,16] world px(종료 후 0) + `combo2:vert` 호 + 착지 먼지 · **3타** `swingAngles(h,0,2)` == [ang,ang] + **무입력 전진 ≥ 40 world px**(벽 clamp·≤ 120) + `fxLog` `combo3:thrust` 라인 ≥ 2 + `combo3:core` + 길이 ≥ reach · 같은 복장·무기로 3타 중간 프레임 캔버스 해시 **서로 다름** · 스프라이트 변형: 3타 중 영웅 픽셀 bbox 폭이 1타보다 넓음(전진 스트레치)·2타 중 영웅 최상단 행이 지면보다 hop 만큼 위 · **22무기 전수**: 3콤보 모두 step0/1/2 동작·각 타격이 더미 적중(hits 증가)·연타 히트스톱 0·흔들림 0. 스크린샷 `combo1-horiz.png`·`combo2-vert.png`·`combo3-thrust.png`.
+- **`FL1`** 반투명 피격 플래시 + 짧은 넉백: `HIT_FLASH.alpha ∈ [0.35,0.45]`·`dur ∈ [0.07,0.10]` · 스프라이트 적(`soldier`) 타격 직후 `e.flash > 0` & `drawEnemySprite(ctx,e)` 가 **`true`**(스프라이트 유지) · 캔버스 픽셀: 적 bbox 안 **순백(≥248,248,248) 픽셀 비율 < 0.25**(완전 불투명 흰 실루엣이면 훨씬 큼) · 같은 적의 비피격 프레임 대비 평균 밝기 **+5 이상**(플래시 보임)·+80 이하(흰 덮개 아님) · 흰 틴트 오버레이 α ≈ 0.35~0.45 · **넉백**: 타격 후 0.1초 안 적 x 가 공격자 반대 방향으로 ≥ 4px 이동(총 ≤ 120px) · 공격 예고 깜빡임(`tell`)·쓰러짐(`ko`) 프레임도 순백 픽셀 비율 < 0.25(흰 졸라맨 0) · 분신 `clone` 은 단색 실루엣 유지 · 스크린샷 `hitflash-semi.png`.
+- **`EM1`** 적군·보스 생동감: `ENEMY_MOTION`·`enemyMotion` 존재 · 이동 중(`ai='chase'`) 적: `walk` 한 주기 샘플 → `bob` 최소 ≤ −2 & ≥ −5(왕복 2~5px) · `tilt` 최대 절대값 ∈ [3.5°,4.5°]·양수·음수 모두 · 공격 예고(`ai='tell'`, `tele.t/max` 0.5~1): `fwd < 0`(뒤로 젖힘 ≤ −3)·`tilt < 0` · 타격 직후 `e.lungeT > 0`: `fwd > 0`(≥ 4)·`tilt > 0`·0.16초 뒤 0 복귀 · 보스(`spawnBoss`)도 chase 이동에서 `bob`·`tilt`, 돌진 dash 에서 앞 기울기 · 캔버스: 이동 중 스프라이트 최상단 행이 `walk` 위상에 따라 ≥ 1.5px 오르내림(정지 그림 아님) · **4포즈 슬롯**: `SPRITE_ENEMIES.iron.frames` 4키 존재 · `drawEnemySprite` 가 `spritePose` 를 읽음(임시 2칸 슬롯으로 `spritePose:'run'` 이 `idle` 과 다른 픽셀 — `addSpriteSlot`/`removeSpriteSlot` 로 시험 후 원복) · `drawEnt` 가 이동 시 `'run'`·예고 시 `'attack'` 을 넘김. 스크린샷 `enemy-walk-a.png`/`enemy-walk-b.png`·`enemy-tell.png`·`enemy-lunge.png`.
+- **`REG`** v3-1 회귀: §8 목록 그대로(v3-1 89검사 전부 — 갱신 기대값 §8 대로 치환).
 
-**스크린샷 추가**: `title-1024.png` · `outfits-panel.png`(9카드 전부 스프라이트) · `hero-<id>-idle/run/attack/musou.png`(신규 6종) · `enemies-soldier.png`·`enemies-spear.png`·`enemies-shield.png`·`boss-iron.png` · `skill1-ink.png`·`skill2-plum.png`·`skill3-pillar.png` · `musou-flame.png`·`musou-finish-ring.png` · `jump-air.png`(점프 중+그림자) · `portrait-play-390x844.png`·`ground-390x844.png` · `ground-1024x768.png`·`ground-844x390.png`·`ground-1280x800.png` — 눈으로 **9복장 스프라이트 · 적 4종 · VFX 5종 · 점프(캐릭터 위·그림자 지면) · 세로 폰 버튼 위 착지 · 컷인 위 토스트 0** 확인.
+**스크린샷 추가**: `title-1024.png` · `portrait-play-390x844.png`·`ground-390x844.png`·`ground-1024x768.png`·`ground-844x390.png`·`ground-1280x800.png` · `stage2-play-1024.png`·`stage3-play-1024.png`·`stage2-390x844.png`·`stage-cards.png` · `combo1-horiz.png`·`combo2-vert.png`·`combo3-thrust.png` · `hitflash-semi.png` · `enemy-walk-a.png`/`enemy-walk-b.png`·`enemy-tell.png`·`enemy-lunge.png` · `enemy-archer.png`·`enemy-spear.png`·`boss-bamboo-sorcerer.png`·`boss-dragon-knight.png` · `joystick-up-jump.png` — 눈으로 **점프 버튼 0 · 3콤보가 서로 다름 · 적이 하얀 졸라맨이 아님 · 적이 걷고 젖혔다 런지함 · 스테이지 2·3 새 배경 위 돌길에 발이 맞음 · 활병·창병·보스 2종 스프라이트** 확인.
 
 ---
 
-## 9. 파일
+## 10. 파일
 
 - **수정**: `index.html` · `sw.js` · `README.md` · `REPORT.md`(새로 쓴다) · `PROPOSALS.md`(갱신)
-- **신규**: `tests/verify-v3-1.js` (v3-0 복사·갱신) · `tests/baseline-v3-1.json` (v3-1 기준 해시) · `TASK-v3-0-done.md` (이미 `TASK.md` 에서 이름만 변경, 바이트 동일)
-- **삭제**: `tests/verify-v3-0.js` (→ v3-1 로 이동)
-- **불변**: `TASK.md`(새 발주서 원문) · `TASK-v3-0-done.md` · `TASK-v2-2-done.md` · `TASK-v2-1-done.md` · `TASK-v2-0-done.md` · `TASK-v1-0-done.md` · `tests/baseline-v3-0.json` · `CLAUDE.md` · `manifest.webmanifest` · **`assets/*.png` 전부**(bg·기존 영웅 3·**신규 8장**·ref 3) · 아이콘 3장 · `tools/make_icons.mjs`
+- **신규**: `tests/verify-v3-2.js` (v3-1 복사·갱신) · `tests/baseline-v3-2.json` (v3-2 기준 해시) · `TASK-v3-1-done.md` (이미 `TASK.md` 에서 이름만 변경, 바이트 동일)
+- **삭제**: `tests/verify-v3-1.js` (→ v3-2 로 이동)
+- **불변**: `TASK.md`(새 발주서 원문) · `TASK-v3-1-done.md` · `TASK-v3-0-done.md` · `TASK-v2-2-done.md` · `TASK-v2-1-done.md` · `TASK-v2-0-done.md` · `TASK-v1-0-done.md` · `tests/baseline-v3-0.json` · `tests/baseline-v3-1.json` · `CLAUDE.md` · `manifest.webmanifest` · **`assets/*.png` 전부**(배경 3·영웅 9·적 2·VFX 1·ref 3 = 18장) · 아이콘 3장 · `tools/make_icons.mjs`
 
 ---
 
-## 10. 80분 마일스톤 (단계마다 `git add -A && git commit` — 타임아웃에도 진행이 남게)
+## 11. 60분 마일스톤 (단계마다 `git add -A && git commit` — 타임아웃에도 진행이 남게)
 
 | 경과 | 할 일 | 커밋 메시지 예 |
 |---|---|---|
-| 0:00~0:05 | `verify-v3-0` → `verify-v3-1` `git mv`·치환 · `v3-1` 버전 범프(APP_VER·배지 4·CACHE_NAME·PRECACHE 12장) · README 골격 | `TASK 006: v3-1 버전·검증 스크립트·PRECACHE 12장` |
-| 0:05~0:14 | **§2 영웅 9/9**: `SPRITE_OUTFITS` 6줄 추가(정본 스니펫) · `huashan` 키 확인 · 복장 카드 9장·타이틀·데모 확인 | `TASK 006: 영웅 9복장 스프라이트 투입` |
-| 0:14~0:34 | **§5 횡스크롤+점프**: `GROUND.half=0`·`clampGroundY` · 좌우 이동·`autoAim` 좌우 · `JUMP`·`p.z/p.vz`·`pressJump` · `#btnJump`·키맵(`Space` 점프·`O` 무쌍)·도움말 · `drawFigure o.z` 그림자·트레일 · `getGround` 정리 | `TASK 006: 정통 횡스크롤·점프·공중 공격` |
-| 0:34~0:42 | **§3 적군 4종**: `SPRITE_ENEMIES` 4줄 · 4포즈 키 같은 칸 · 폴백/변조 확인 · 흰 점멸 경로 확인 | `TASK 006: 적군 1차 4종 스프라이트` |
-| 0:42~0:50 | **§4 VFX 5종**: `SPRITE_VFX` 5줄 · `skill1` source-over · 호출 지점 확인 · 크기·anchor 눈 조정 | `TASK 006: 기술·무쌍 VFX 5종 합성` |
-| 0:50~0:60 | **§6 UI**: `screenFracPortrait 0.68`·`isPortraitScreen`·`groundScreenY`·`moonBgGeom` 연동 · 컷인 중 배너 숨김/지연 큐 · `getGround().portrait` | `TASK 006: 세로 폰 지면선 0.68·컷인 토스트 지연` |
-| 1:00~1:20 | `verify-v3-1` 신규 검사(`SP5`·`SP6`·`EN1`·`VFX1`·`SC1`~`SC6`·`UI1`·`UI2`·`SP0`/`SP10`/`V0`/`DF1`/`GR0`·`I2`/`I4`/`I5`/`L4`/`L7`/`L8b` 갱신·`REG`) 작성·실행·FAIL 0 수정 → 4뷰포트·신규 자산·점프 스크린샷 눈 확인 → `baseline-v3-1.json` 측정·커밋 → `REPORT.md`·`PROPOSALS.md` → 최종 커밋 | `TASK 006: 검증 PASS·REPORT` |
+| 0:00~0:05 | `verify-v3-1` → `verify-v3-2` `git mv`·치환 · `v3-2` 버전 범프(APP_VER·배지 4·CACHE_NAME·PRECACHE 15장) · README 골격 | `TASK 007: v3-2 버전·검증 스크립트·PRECACHE 15장` |
+| 0:05~0:16 | **§2 점프 버튼 제거 + 조이스틱 위 점프** · **§3 3콤보 모션**(`COMBO_MOTION`·`swingAngles`·`comboFx`·`p.hop`·`lunge`·`drawHeroSprite` 단계 변형) | `TASK 007: 점프 버튼 제거·조이스틱 위 점프·3콤보 횡→종→찌르기` |
+| 0:16~0:26 | **§4 반투명 피격 플래시 + 짧은 넉백**(`HIT_FLASH`·틴트 캐시·`drawEnt` white 제거) · **§5 적군 생동감 모션**(`ENEMY_MOTION`·`enemyMotion`·`lungeT`·`spritePose`) | `TASK 007: 반투명 피격 플래시·적군 생동감 모션` |
+| 0:26~0:36 | **§6 스테이지 2·3 배경**(`BG_SRC`·`BGIMG[theme]`·`drawBackdrop` 통일·절차 레이어 제거·`getGround` bgRow 3스테이지·스테이지 카드) · **§7 적군 2차 4종**(`SPRITE_ENEMIES` 7키) | `TASK 007: 스테이지 2·3 배경 투입·적군 2차 4종` |
+| 0:36~0:52 | `verify-v3-2` 신규 검사(`J1`·`CB1`·`FL1`·`EM1`·`BG1`·`EN2`) + 갱신(`V0`·`SP0`·`SP10`·`EN1`·`GR0/GR1/UI1`·`SC3/SC5/I4/I5`·`L4/L7/L8b`·`OFF1`·`REG`) 작성·실행·FAIL 0 수정 | `TASK 007: verify-v3-2 신규·갱신 검사 PASS` |
+| 0:52~1:00 | 4뷰포트·신규 기능 스크린샷 눈 확인 → `baseline-v3-2.json` 측정·커밋 → `REPORT.md`·`PROPOSALS.md` → 최종 커밋 | `TASK 007: 검증 PASS·REPORT` |
 
-- **순서 엄수**: 영웅(§2) → 횡스크롤·점프(§5) → 적군(§3) → VFX(§4) → UI(§6) → 검증. 60분이 넘으면 anchor·크기·연출 미세 조정을 멈추고 검증·REPORT부터 끝낸다(전부 실제로 도는 것이 먼저).
-- `REPORT.md` (`CLAUDE.md` §3 형식) 필수: §1~§7 항목 대응표 / `verify-v3-1.js` 명령과 `PASS n / FAIL m` / **9복장 스프라이트 렌더 표**(캔버스 해시 차이·4포즈) / **적군 4종 렌더 확인** / **VFX 5종 fxLog·픽셀 차이** / **횡스크롤·점프 실측 표**(peak z·체공·착지·p.y 불변·적 y·그림자 행·공중 베기/기술) / **4뷰포트 지면 실측 표**(screenY·bgRow·bgRowTop/Bottom·portrait) / 컷인 토스트 동작 / `bench`·fps / 스크린샷 경로와 눈 확인 내용 / 변경 파일·커밋 해시 / 이 브랜치(`claude/task-<7자리>`) / 미확인(실기기 60fps·소리·실제 설치·실기기 터치감).
-- `PROPOSALS.md` 3~7개 (범위 밖 아이디어: 아처 전용 스프라이트(2차 적군 시트), 대나무 도깨비·흑룡 보스 스프라이트, 스테이지 2·3 배경 정식 투입(v3-2), 기본 복장을 `basic` 으로 되돌릴지 보스 결정, VFX 프레임 애니(2~3컷) 확장, 2단 점프·공중 대시 등 점프 확장).
+- **순서 엄수**: 조작·콤보(§2·§3) → 플래시·모션(§4·§5) → 배경·적군 2차(§6·§7) → 검증. 55분이 넘으면 미세 조정을 멈추고 검증·REPORT부터 끝낸다(전부 실제로 도는 것이 먼저).
+- `REPORT.md` (`CLAUDE.md` §3 형식) 필수: §1~§7 항목 대응표 / `verify-v3-2.js` 명령과 `PASS n / FAIL m` / **점프 입력 실측 표**(조이스틱 위 임계·히스테리시스 −0.33·1회 래치·D-pad·키보드·`#btnJump` 0) / **3콤보 실측 표**(22무기 전수 step0/1/2 `swingAngles`·전진량·hop·태그·해시 차이) / **피격 플래시 실측**(α·순백 픽셀 비율·평균 밝기 증가·넉백 이동) / **적군 모션 실측**(bob 최소·tilt 최대·windup fwd/tilt·lunge fwd/tilt) / **3스테이지 배경 실측 표**(screenY·bgRow·bgRowTop/Bottom·portrait·표본 색) / **적군 2차 4종 렌더 확인** / `bench`·fps / 스크린샷 경로와 눈 확인 내용 / 변경 파일·커밋 해시 / 이 브랜치(`claude/task-<7자리>`) / 미확인(실기기 60fps·소리·실제 설치·실기기 터치감·HANDOFF-023 4포즈 도착 후 모습).
+- `PROPOSALS.md` 3~7개 (범위 밖 아이디어: HANDOFF-023 철갑 대장군 4포즈 교체 후 적별 4포즈 시트 확장, 보스 이름과 새 스프라이트 톤 맞추기(흑마 도인·타락 흑기사), 2타 착지 공중 내려찍기(⬇+연타) 같은 점프 확장, 스테이지별 전용 보스 BGM·효과음, 스프라이트 WebP 경량화, 적 공격 예고 화살표 강화).
 
 ---
 
-## 11. Git · 보고
+## 12. Git · 보고
 
-- 자동워커가 `origin/main` 의 이 `TASK.md` 커밋에서 **`claude/task-<커밋 앞 7자리>`** 브랜치를 만들어 시작한다. **`main` push·merge 금지**(`CLAUDE.md` §2). 커밋 메시지 `TASK 006: …`.
+- 자동워커가 `origin/main` 의 이 `TASK.md` 커밋에서 **`claude/task-<커밋 앞 7자리>`** 브랜치를 만들어 시작한다. **`main` push·merge 금지**(`CLAUDE.md` §2). 커밋 메시지 `TASK 007: …`.
 - push 는 자동워커가 이 브랜치만 한다. `TASK.md`·`TASK-*-done.md`·`CLAUDE.md`·`assets/*.png` 수정 금지, 스크린샷·임시 파일 커밋 금지.
 
 ---
 
-## 12. 하지 말 것
+## 13. 하지 말 것
 
-- `WEAPONS`·`OUTFITS`·`STAGES`·`ENEMY` 데이터 값 변경(이름·한자·short·kind·hits·dmgMul·cd·색 hex·스탯·무쌍명·보법·보스명·팔레트).
-- `assets/*.png` 11장(+ref) 수정·재저장·삭제, ref 3장 로드·참조, **v3-2 예정 자산(스테이지 2·3 배경·적군 2차) 추가·참조**.
-- `SPRITE_OUTFITS` 키를 파일명 그대로 `hwasan` 으로 넣기(→ `OUTFITS` id **`huashan`** 이어야 화산파 복장에 스프라이트가 붙는다).
-- `SPRITE_ENEMIES` 에서 `frames` 일부 키를 비우기(포즈 불일치·전체 시트 오그리기), `SPRITE_VFX.skill1` 을 `lighter` 로 그려 먹선 검기가 안 보이게 하기.
-- `DEFAULT_OUTFIT`·`TITLE_SPRITE_OUTFIT` 변경(천마 유지), 저장 스키마 변경.
-- **세로(y) 이동을 남기기**(`my` 로 p.y·적 y 가 움직임 · 밴드 ±34 부활 · 적/보스 y 랜덤 오프셋) · **점프로 적 공격을 피하게 만들기**(판정은 지면 x 기준 그대로) · 공중 점프 캔슬(공격·기술 중 재점프) · `p.y` 를 점프에 쓰기(`p.y` 는 상시 GROUND_Y, 높이는 `p.z`).
-- 세로 폰에서 `moonBgGeom` 스케일·오프셋을 그대로 두고 `groundScreenY` 만 0.68 로 바꾸기(배경과 지면선이 어긋나 공중 부양이 된다).
-- 가로 3뷰포트(844×390·1024×768·1280×800) 지면 값 바꾸기.
-- 컷인 중 `#smallBanner`/`#toast` 를 그냥 지우기만 하고 지연 큐를 없애기(레벨업 안내가 사라진다).
+- `WEAPONS`·`OUTFITS`·`STAGES`(보스 id·이름·hp·band·패턴)·`ENEMY`·`DIFF`·`GOLD_*` 데이터 값 변경(콤보 이름·kind·reach·arc·kb·dmgMul 포함).
+- `assets/*.png` 18장 수정·재저장·삭제, ref 3장 로드·참조.
+- **`#btnJump` 를 `display:none`·`visibility` 로 숨기기만 하고 DOM 에 남기기** — 완전 제거.
+- 점프 입력을 다른 버튼·더블탭 등으로 옮기기 · 점프로 적 공격을 피하게 만들기 · 공중 재점프 허용 · `p.y` 를 점프에 쓰기.
+- 3콤보에서 **적중 판정·대미지·사거리·arc·적중 시점 변경**, 22무기 중 예외(어떤 무기는 3타 찌르기 아님) 만들기, 연타에 히트스톱·흔들림 추가, 연타 파티클 14 초과.
+- 적 피격·예고·쓰러짐을 **완전 불투명 흰 실루엣**으로 덮기(스프라이트 숨기기) · `drawEnt` 가 적에게 `white:true` 를 넘기기 · 분신(`clone`) 외의 적에게 단색 실루엣 적용.
+- 적 모션을 위해 `ENEMY`·보스 패턴·텔레그래프 시간·판정·hp·spd 변경. `lungeT`·`hop` 같은 시각 필드를 피격·적중 판정에 사용.
+- 배경: 스테이지 2·3 에 절차 레이어(`makeLayers`) 임시 성곽을 남기기 · 새 배경 위에 기존 보라 베일·바닥 띠 그라디언트 덮기 · 세로 폰 `0.68`·가로 `0.845`·`moonBgGeom` 정렬 변경 · 배경 PNG 재저장.
+- 스테이지 보스 이름·id 바꾸기(그림이 어색하면 `PROPOSALS.md` 에만).
 - 외부 CDN·외부 이미지·웹폰트·`http(s)://`·`fetch`/XHR/WebSocket.
 - 유혈·상처·사망·공포 묘사, 6세에게 무서운 문구.
-- 기존 기능 삭제(별·해금·난이도·무기 데모·복장·보스 패턴·쉬움 자동 보조·상점·레벨 해금·골드).
-- `TASK.md`·`TASK-*-done.md`·`CLAUDE.md` 수정, 스크린샷·임시 파일 커밋, `verify-v3-0.js` 를 남긴 채 새 테스트만 붙이기, `baseline-v3-0.json` 삭제.
-- `main` push·force push·브랜치 삭제. VFX 가 안 뜨거나 세로 폰 겹침·세로 이동이 남은 채 "완료" 보고.
+- 기존 기능 삭제(별·해금·난이도·무기 데모·복장·보스 패턴·쉬움 자동 보조·상점·레벨 해금·골드·컷인 토스트 지연).
+- `TASK.md`·`TASK-*-done.md`·`CLAUDE.md` 수정, 스크린샷·임시 파일 커밋, `verify-v3-1.js` 를 남긴 채 새 테스트만 붙이기, `baseline-v3-0.json`·`baseline-v3-1.json` 삭제.
+- `main` push·force push·브랜치 삭제. 미완성(점프 버튼 남음·피격 흰 졸라맨·스테이지 2·3 절차 배경·적 스틱맨 폴백)인 채 "완료" 보고.
 
 ---
 
-## 13. 마무리 확인 (커밋 전 스스로)
+## 14. 마무리 확인 (커밋 전 스스로)
 
-1. `node tests/verify-v3-1.js ../_qa/shots/sh-stickman-v3-1` → **FAIL 0**.
-2. 4뷰포트(390×844 · 844×390 · 1024×768 · 1280×800) + 신규 자산·점프 스크린샷 직접 열어 눈 확인:
-   - **복장 9종 전부 스프라이트**(복장 카드 9장·타이틀 천마·무기 데모·무쌍 컷인), 막대기 복장 0, 머리 구멍 0, 4포즈가 서로 다름.
-   - **적 4종 스프라이트**(산적·자객·갑옷 보병·흑철 대장군 보스)가 단일 지면선 위에 서 있음, 흰 유령/잔상 경로는 흰 실루엣 유지.
-   - **VFX 5종**(먹선 검기·매화 폭풍·성광 기둥·천마 흑염·화염 고리)이 실제로 보임, 연타는 가볍게 유지.
-   - **횡스크롤·점프**: 좌/우 달리기, 점프(캐릭터 위·그림자 지면), 공중 베기·공중 기술, 세로 이동 0.
-   - **390×844** 에서 캐릭터·발밑 그림자가 하단 버튼(7버튼·점프 버튼·조이스틱) 위에 완전히 보이고 배경 돌길이 지면선과 일치.
-   - **무쌍 컷인 중 `Lv.` 토스트 0**, 컷인 뒤 지연 표시.
-   - 나머지 화면 v3-0 그대로 + 무스크롤·겹침 0.
-3. `git status` 깨끗 · 브랜치 `claude/task-<7자리>` · `REPORT.md`·`PROPOSALS.md`·`tests/baseline-v3-1.json` 커밋 완료 · `TASK.md`·`TASK-v3-0-done.md`·`CLAUDE.md`·`assets/*.png` 무변경.
+1. `node tests/verify-v3-2.js ../_qa/shots/sh-stickman-v3-2` → **FAIL 0**.
+2. 4뷰포트(390×844 · 844×390 · 1024×768 · 1280×800) + 신규 기능 스크린샷 직접 열어 눈 확인:
+   - **점프 버튼 0** — 왼쪽 아래에 조이스틱(또는 D-pad)만, 오른쪽 6버튼. 조이스틱 위로 → 점프(그림자 지면·몸 위) · 공중 베기·기술.
+   - **3콤보** — 1타 가로로 납작한 넓은 휙 · 2타 위→아래 수직 내려찍기+도약 · 3타 전진하며 수평 관통 — 세 장면이 눈으로 확실히 다름. 22무기 표본(화산파·천마·소림권·쌍절곤 등)에서도.
+   - **피격 플래시** — 맞은 적이 하얀 졸라맨이 아니라 **스프라이트 위에 흰빛만 살짝** 번쩍이고 살짝 밀려남. 예고 깜빡임·쓰러짐도 마찬가지.
+   - **적군 생동감** — 걷는 적이 통통 튀며 살짝 기울고, 공격 전 뒤로 젖혔다가 앞으로 런지. 보스(흑마 도인·흑철 대장군·타락 흑기사)도.
+   - **스테이지 2·3 배경** — 보라색 임시 성곽 0, 석양 단풍 산성·뇌우 황금 천궁 위 돌길 556~688 에 캐릭터 발이 정확히 서고 세로 폰 0.68 유지. 스테이지 카드 3장도 새 배경.
+   - **적군 2차 4종** — 활병=궁수 · 창병=판금 창병 · 스테이지 1 보스=흑마 도인 · 스테이지 3 보스=타락 흑기사. 머리·투구 구멍 0.
+   - 나머지 화면 v3-1 그대로 + 무스크롤·겹침 0·`console.error`/`pageerror` 0.
+3. `git status` 깨끗 · 브랜치 `claude/task-<7자리>` · `REPORT.md`·`PROPOSALS.md`·`tests/baseline-v3-2.json` 커밋 완료 · `TASK.md`·`TASK-v3-1-done.md`·`CLAUDE.md`·`assets/*.png` 무변경.
