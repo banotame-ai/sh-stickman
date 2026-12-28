@@ -1461,7 +1461,8 @@ function drawHeroSprite(ctx,o){
     if(st===0){ rot=lerp(-0.10,0.12,tt); sx=1.05; fwd=lerp(2,5,tt); }
     else if(st===1){ rot=lerp(-0.14,0.20,tt); if(tt>0.45&&tt<0.68){ sx=1.06; sy=0.95; } fwd=2; }
     else if(st===2){ rot=0.18; sx=1.14; sy=0.94; fwd=lerp(6,10,tt); }
-    if(st>=0){ ctx.translate(fwd,0); ctx.rotate(rot); ctx.scale(sx,sy); fwd=0; } }
+    if(st>=0){ const pv=(rot>=0?1:-1)*22;   // 기울이는 쪽 발끝을 축으로 — 몸이 땅 아래로 파묻히지 않게
+      ctx.translate(fwd+pv,0); ctx.rotate(rot); ctx.translate(-pv,0); ctx.scale(sx,sy); fwd=0; } }
   else if(pose==='musou'){ sc=1.14;                                    // 무쌍 확대 + 몸 뒤 오라
     const gr=ctx.createRadialGradient(0,-26,4,0,-26,56); gr.addColorStop(0,hexA(S.aura,0.40)); gr.addColorStop(1,hexA(S.aura,0));
     ctx.fillStyle=gr; ctx.beginPath(); ctx.arc(0,-26,56,0,TAU); ctx.fill(); }
