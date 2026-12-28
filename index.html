@@ -1206,15 +1206,16 @@ function limbs(ctx,o,w,col,lw,backOnly){
   ctx.beginPath(); ctx.moveTo(J.hipX,J.hipY); if(J.kick){ctx.lineTo((J.hipX+J.lfx)/2,(J.hipY+J.lfy)/2-2);} else ctx.lineTo(J.lkx,J.lky); ctx.lineTo(J.lfx,J.lfy); ctx.stroke(); // 앞다리
 }
 function torsoPath(ctx){ctx.beginPath(); ctx.moveTo(J.nx-6,J.ny+2); ctx.lineTo(J.nx+6.5,J.ny+2); ctx.lineTo(J.hipX+4.5,J.hipY); ctx.lineTo(J.hipX-4.5,J.hipY); ctx.closePath();}
-/* v2-2 인게임 스프라이트 3종 — 1024×1024 시트 · 2×2 = 4포즈(512×512, 오른쪽 보기). 프레임 로컬 좌표 실측값(TASK §2-3 정본) */
+/* v2-2 인게임 스프라이트 3종 — 1024×1024 시트 · 2×2 = 4포즈(512×512, 오른쪽 보기). 프레임 로컬 좌표 실측값(TASK §2-3 정본)
+   idleH = 뿔·왕관·무기 제외 순수 키(머리 위~부츠 바닥): 천마 340 · 손오공 v3 427 · 아더왕 419 → k = 84/idleH 로 3종 모두 월드 순수 키 84px 동일 */
 const SPRITE_OUTFITS = {
-  cheonma:{ src:'./assets/sprite-cheonma.png', idleH:385, aura:'#933CF4', frames:{
+  cheonma:{ src:'./assets/sprite-cheonma.png', idleH:340, aura:'#933CF4', frames:{
     idle:{sx:0,sy:0,bottomY:444,cx:256}, run:{sx:512,sy:0,bottomY:427,cx:252},
     attack:{sx:0,sy:512,bottomY:433,cx:261}, musou:{sx:512,sy:512,bottomY:465,cx:244} } },
-  wukong:{ src:'./assets/sprite-wukong.png', idleH:315, aura:'#F9C011', frames:{
-    idle:{sx:0,sy:0,bottomY:426,cx:243}, run:{sx:512,sy:0,bottomY:411,cx:233},
-    attack:{sx:0,sy:512,bottomY:420,cx:257}, musou:{sx:512,sy:512,bottomY:425,cx:251} } },
-  arthur:{ src:'./assets/sprite-arthur.png', idleH:461, aura:'#3C96EA', frames:{
+  wukong:{ src:'./assets/sprite-wukong.png', idleH:427, aura:'#F9C011', frames:{
+    idle:{sx:0,sy:0,bottomY:485,cx:230}, run:{sx:512,sy:0,bottomY:439,cx:220},
+    attack:{sx:0,sy:512,bottomY:467,cx:257}, musou:{sx:512,sy:512,bottomY:450,cx:249} } },
+  arthur:{ src:'./assets/sprite-arthur.png', idleH:419, aura:'#3C96EA', frames:{
     idle:{sx:0,sy:0,bottomY:485,cx:238}, run:{sx:512,sy:0,bottomY:465,cx:212},
     attack:{sx:0,sy:512,bottomY:457,cx:250}, musou:{sx:512,sy:512,bottomY:476,cx:250} } }
 };

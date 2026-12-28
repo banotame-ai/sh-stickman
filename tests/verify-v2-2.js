@@ -293,7 +293,7 @@ const SPRITES_READY =() => typeof SPRITE_OUTFITS === 'undefined' || Object.value
     const tfiles = !fs.existsSync(path.join(ROOT, 'tests/verify-v1-0.js')) && fs.existsSync(path.join(ROOT, 'tests/verify-v2-2.js'));
     check('S3', '문서 구조(CACHE_NAME v2-2·PRECACHE bg·APP_VER·manifest·register·아이콘 3장·테스트 파일)', s3 && manOk && pngOk.every(Boolean) && tfiles, { s3, manOk, pngOk, tfiles });
     /* v2-2 SP0 — 스프라이트 3장 정적 검사 */
-    const SPR = [['cheonma', 881541, '51f1b43a48e45a7994db111b548400fe4f263032b6a687d77f25d1e8be83f6c8'], ['wukong', 740424, 'd0d646164bda30dfeb415adf1fda16c5e5bfac1a2ca251b039d97252cde98c87'], ['arthur', 989155, '318ae4f9b973e311e37a74ba020dc61e2d6bdaecc15282c17c4f84a5aeb99133']];
+    const SPR = [['cheonma', 881541, '51f1b43a48e45a7994db111b548400fe4f263032b6a687d77f25d1e8be83f6c8'], ['wukong', 847510, '1f22a32a48f66e88fdce3c15e83e470093c9f007348de22a1b0d4a8d6c2618ce'], ['arthur', 989155, '318ae4f9b973e311e37a74ba020dc61e2d6bdaecc15282c17c4f84a5aeb99133']];
     const sp0 = SPR.map(([id, sz, h]) => { const f = `assets/sprite-${id}.png`; const st = spriteStats(path.join(ROOT, f));
       return { id, size: fs.statSync(path.join(ROOT, f)).size === sz, sha: sha(f) === h, wh: st.W === 1024 && st.H === 1024 && st.rgba, border: st.border, a0rgb: st.a0rgb, green: st.green, semi: st.semi }; });
     const precacheStr = swjs.match(/PRECACHE = \[[^\]]*\]/)[0];
@@ -381,7 +381,7 @@ const SPRITES_READY =() => typeof SPRITE_OUTFITS === 'undefined' || Object.value
         const d = x.getImageData(0, 0, 300, 300).data; let top = -1, bottom = -1; const rowN = new Array(300).fill(0);
         for (let y = 0; y < 300; y++) for (let xx = 0; xx < 300; xx++) if (d[(y * 300 + xx) * 4 + 3] > 200) { rowN[y]++; if (top < 0) top = y; bottom = y; }
         const band = rowN.slice(FOOT - 6, FOOT + 7).reduce((a, b) => a + b, 0), above = rowN.slice(FOOT - 24, FOOT - 6).reduce((a, b) => a + b, 0);
-        const auraPx = d[((FOOT - 52) * 300 + 150 - 95) * 4 + 3];
+        const auraPx = d[((FOOT - 52) * 300 + 150 - 106) * 4 + 3]; /* v2.2 순수 키 보정으로 천마 스프라이트가 커져(-95) 지점이 sprite 에 덮임 → 오라 원(반경 56 world px) 안의 빈 지점(-53,-26)으로 이동 */
         return { pose: window.__lastPose, h: H(c), top, bottom, band, above, auraPx, url: c.toDataURL('image/png') }; };
       g.selectOutfit(id); g.selectWeapon('slin'); g.startStage(1); g.setSpawn(false); g.clearEnts(); g.setDir(0, 0); g.step(0.3); G.p.fx = 1; G.p.invT = 0;
       const r = {};
@@ -396,7 +396,7 @@ const SPRITES_READY =() => typeof SPRITE_OUTFITS === 'undefined' || Object.value
       const r = await page.evaluate(POSE_FN, id);
       for (const ps of ['idle', 'run', 'attack', 'musou']) fs.writeFileSync(path.join(OUT, `sprite-${id}-${ps}-zoom.png`), Buffer.from(r[ps].url.split(',')[1], 'base64'));
       const P = ['idle', 'run', 'attack', 'musou'].map(k => r[k]);
-      const expTop = (sc) => 280 - (r.F.musou.bottomY - [12, 66, 14][SPIDS.indexOf(id)]) * r.k * sc * 2;
+      const expTop = (sc) => 280 - (r.F.musou.bottomY - [12, 43, 14][SPIDS.indexOf(id)]) * r.k * sc * 2;
       const anchor = P.every(x => x.band > 0 && x.above > 0 && x.bottom <= 280 + 8);
       sp2[id] = { poses: P.map(x => x.pose).join(), dash: r.dash.pose, cut: r.cut.pose, uniq: new Set(P.map(x => x.h)).size, bounce: r.run.h !== r.run0, anchor, bottoms: P.map(x => x.bottom), musouTop: r.musou.top, expTop114: Math.round(expTop(1.14)), expTop100: Math.round(expTop(1)), aura: [r.idle.auraPx, r.musou.auraPx], states: [r.runState, r.atkState, r.dashState, r.cutState, r.musouState] };
       sp2[id].ok = sp2[id].poses === 'idle,run,attack,musou' && sp2[id].dash === 'run' && sp2[id].cut === 'idle' && sp2[id].uniq === 4 && sp2[id].bounce && anchor && Math.abs(r.musou.top - expTop(1.14)) <= 4 && r.musou.auraPx > 0 && r.idle.auraPx === 0;

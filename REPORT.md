@@ -122,3 +122,10 @@
 ## 9. 남은 결정 사항 (한 실장)
 - 이 브랜치 검수 후 `main` 병합과 GitHub Pages 배포(저는 push하지 않습니다).
 - §4 "발주서와 다른 점" 두 가지(SP3 cheonma 해시 기대값, 초록 판정 범위)를 확인해 주세요.
+
+## 10. 한 실장 검수 보정 (2026-12-28, v2.2 배포)
+- **손오공 v3(`HANDOFF-015`) 교체**: `assets/sprite-wukong.png` → 847,510 B · SHA-256 `1f22a32a48f66e88fdce3c15e83e470093c9f007348de22a1b0d4a8d6c2618ce`. 전처리는 `process_sprites.py`와 동일(despill 14,110 px · alpha0 RGB 초기화 673,696 px · 불투명 `g>max(r,b)+25` 0개 · 투명 RGB≠0 0개 · 사분면 경계 alpha 0).
+- **손오공 v3 4포즈 실측**(프레임 로컬 0–511, alpha>10, bbox / 부츠 bottomY / cx): idle x64–395 y51–485 (332×435) · bottomY 485 · cx 230 / run x20–419 y83–469 (400×387) · 439 · 220 / attack x40–473 y34–467 (434×434) · 467 · 257 / musou x15–483 y43–461 (469×419) · 450 · 249.
+- **3종 순수 키(뿔·왕관·무기 제외) 통일**: `SPRITE_OUTFITS.idleH` 천마 385→**340** · 손오공 315→**427**(v3) · 아더왕 461→**419**. `k = 84/idleH` → 천마 0.2471 · 손오공 0.1967 · 아더왕 0.2005. 천마·아더왕 프레임 앵커는 기존 값 유지, 손오공만 새 실측치로 교체.
+- **`tests/verify-v2-2.js` 갱신**: SP0 손오공 바이트·SHA-256, SP2 `expTop` 무쌍 bbox y0 `[12, 43, 14]`, SP2 오라 프로브 오프셋 -95 → -106(스케일 보정으로 천마 idle 이 덮던 지점을 오라 원 안 빈 곳으로 이동).
+- **독립 검수**: `node tests/verify-v2-2.js` → **PASS 61 / FAIL 0**(기준 `sprite-baseline.json`은 v2-1 코드 `8afce18`, `baseline.json`은 v2-0 코드 `b84c71d`로 재측정). 별도 Python Playwright 검수: 4뷰포트 무스크롤, console.error·pageerror·외부 요청 0, ref 요청 0, 스프라이트 단독 4포즈 초록 0, 발바닥 지면 정렬, 오프라인 로드 정상, 3종 모두 월드 순수 키 ≈84px(렌더 bbox 높이 천마 94.0 · 손오공 85.0 · 아더왕 91.5 world px, 뿔·왕관·지팡이 포함 값).
