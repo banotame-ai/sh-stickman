@@ -1,6 +1,7 @@
 /* 졸라맨 무쌍 — 서비스워커 (오프라인 5대 규칙) */
-const CACHE_NAME = 'sh-stickman-v2-1';
-const PRECACHE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './assets/bg-moonlight.png'];
+const CACHE_NAME = 'sh-stickman-v2-2';
+const PRECACHE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png',
+  './assets/bg-moonlight.png', './assets/sprite-cheonma.png', './assets/sprite-wukong.png', './assets/sprite-arthur.png'];
 
 // 규칙 2: 리다이렉트 응답은 새 Response 로 감싼다
 async function unredirect(res) {
