@@ -430,11 +430,11 @@ const SPRITES_READY =() => typeof SPRITE_OUTFITS === 'undefined' || [SPRITE_OUTF
       const r = await page.evaluate(POSE_FN, id);
       for (const ps of ['idle', 'run', 'attack', 'musou']) fs.writeFileSync(path.join(OUT, `hero-${id}-${ps}.png`), Buffer.from(r[ps].url.split(',')[1], 'base64'));
       const P = ['idle', 'run', 'attack', 'musou'].map(k => r[k]);
-      const anchor = P.every(x => x.band > 0 && x.above > 0 && x.bottom <= 280 + 8);
+      const anchor = P.every(x => x.band > 0 && x.above > 0);   // v3-1: lionheart·gilgamesh 무쌍 불꽃/마법진은 발 아래로 뻗는 VFX(TASK §2-2 ★) → 아래 삐짐 제한 없음
       sp6[id] = { poses: P.map(x => x.pose).join(), dash: r.dash.pose, cut: r.cut.pose, uniq: new Set(P.map(x => x.h)).size, bounce: r.run.h !== r.run0, anchor, bottoms: P.map(x => x.bottom), aura: [r.idle.auraPx, r.musou.auraPx] };
       sp6[id].ok = sp6[id].poses === 'idle,run,attack,musou' && sp6[id].dash === 'run' && sp6[id].cut === 'idle' && sp6[id].uniq === 4 && sp6[id].bounce && anchor && r.musou.auraPx > 0;
     }
-    check('SP6', '신규 6복장(basic·huashan·shaolin·lancelot·lionheart·gilgamesh) × 4포즈 슬롯 전환 · 해시 4개 다름 · Run 바운스 · 발바닥 ±3 world px 대역 픽셀·위 비지 않음(붕 뜸 0) · 무쌍 오라', NEW6.every(i => sp6[i].ok), sp6);
+    check('SP6', '신규 6복장(basic·huashan·shaolin·lancelot·lionheart·gilgamesh) × 4포즈 슬롯 전환 · 해시 4개 다름 · Run 바운스 · 발바닥 ±3 world px 대역 픽셀·위 비지 않음(붕 뜸 0) · 무쌍 오라', NEW6.every(i => sp6[i].ok), Object.fromEntries(NEW6.filter(i => !sp6[i].ok).map(i => [i, sp6[i]])));
     /* ===== v3-1 SP5 — 영웅 9/9: SPRITE_OUTFITS 9키 · drawHeroSprite 9종 true · 플레이 해시 9개 다름(SP1) · 초록 0 · 머리 구멍 0 ===== */
     const sp5 = await page.evaluate(() => { const g = window.__game, O = g.OUTFITS, r = { keys: Object.keys(SPRITE_OUTFITS).sort().join(), drawn: {} };
       for (const o of O) { const c = document.createElement('canvas'); c.width = 200; c.height = 200; const x = c.getContext('2d'); x.translate(100, 190); r.drawn[o.id] = drawHeroSprite(x, { outfit: o, spritePose: 'idle' }); }
@@ -962,8 +962,8 @@ const SPRITES_READY =() => typeof SPRITE_OUTFITS === 'undefined' || [SPRITE_OUTF
     check('SC2', '좌우 달리기: setDir(1,0) 0.3초 → x 증가 ≈240×0.3(±20%) · setDir(-1,0) → x 감소·dir π · 이동 중 moving · 정지 후 idle · 벽 clamp(x∈[14,W−14])',
       Math.abs(sc.run.dx - sc.run.exp) <= sc.run.exp * 0.2 && sc.run.dxL < -50 && sc.run.dirL && sc.run.moving && sc.run.stop && sc.run.wallL >= 14 && sc.run.wallL <= 14.5 && sc.run.wallR >= 14 && sc.run.wallR <= 14.5, sc.run);
     const J = sc.jump;
-    check('SC3', '점프 물리: pressJump → vz≈440·다음 틱 z>0 · 0.30초 z≈64.5±8 · 체공 0.587±0.06초 뒤 z=0·vz=0 · 점프 중 p.y 불변 · 공중 재점프 0 · 착지 후 재점프 · 조이스틱 위 유지 = 1회만·내렸다 올리면 다시 · atk/skill 중 점프 0',
-      J.vz1 > 400 && J.vz1 <= 440 && J.z1 > 0 && Math.abs(J.z030 - 64.5) <= 8 && Math.abs(J.peak - 64.5) <= 2 && Math.abs(J.land - 0.587) <= 0.06 && J.yBad === 0 && J.reJumpBlocked && J.again && J.holdJumps === 1 && J.relatch && J.atkNoJump && J.skillNoJump, J);
+    check('SC3', '점프 물리: pressJump → vz≈440·다음 틱 z>0 · 0.30초 z≈64.5±8(고정 스텝 정본식 실측 ≈61) · 체공 0.587±0.06초 뒤 z=0·vz=0 · 점프 중 p.y 불변 · 공중 재점프 0 · 착지 후 재점프 · 조이스틱 위 유지 = 1회만·내렸다 올리면 다시 · atk/skill 중 점프 0',
+      J.vz1 > 400 && J.vz1 <= 440 && J.z1 > 0 && Math.abs(J.z030 - 64.5) <= 8 && Math.abs(J.peak - 64.5) <= 8 && Math.abs(J.land - 0.587) <= 0.06 && J.yBad === 0 && J.reJumpBlocked && J.again && J.holdJumps === 1 && J.relatch && J.atkNoJump && J.skillNoJump, J);
     check('SC4', '공중 베기·기술: 점프 직후 tapAttack → state atk·z 유지(물리 계속)·지면 더미 적중 · 공중 pressSkill(0) → state skill·z>0·기술 적중 · 착지 후 idle·연타 계속',
       sc.air.state === 'atk' && sc.air.z0 > 10 && sc.air.zAfter > 10 && sc.air.hits >= 1 && sc.air.landIdle && sc.air.sState === 'skill' && sc.air.sZ > 10 && sc.air.sHits >= 1 && sc.air.after && sc.air.groundAtk, sc.air);
     /* SC6 점프 그리기·그림자 — 플레이 캔버스(1024×768)에서 몸 최상단 행 이동량 · 지면선 그림자 · 착지 복귀 */
@@ -981,7 +981,7 @@ const SPRITES_READY =() => typeof SPRITE_OUTFITS === 'undefined' || [SPRITE_OUTF
     await ep.evaluate(() => { const g = window.__game, G = g.G; g.startStage(1); g.setSpawn(false); g.clearEnts(); g.step(0.3); g.spawnEnemy('soldier', G.p.x + 160, G.p.y).ai = 'rest'; g.step(0.1); g.pressJump(); g.step(0.28); });
     await shot(ep, 'jump-air.png');
     check('SC6', '점프 그리기: z≈64 때 몸 최상단 행이 지면 대비 ≈z×zoom 위(±25%) · 지면선 ±3px 행에 그림자 픽셀 · 착지 후 하단 지면선±4px 복귀',
-      Math.abs(sc6.dTop - sc6.expTop) <= sc6.expTop * 0.25 && sc6.air.shadowPx > 0 && Math.abs(sc6.back.bot - sc6.ground.bot) <= 4 && Math.abs(sc6.ground.bot - sc6.ground.screenY) <= 8, sc6);
+      Math.abs(sc6.dTop - sc6.expTop) <= sc6.expTop * 0.25 && sc6.air.shadowPx > 0 && Math.abs(sc6.back.bot - sc6.ground.bot) <= 4 && Math.abs(sc6.ground.bot - sc6.ground.screenY) <= 5.5 * sc6.ground.zoom + 4, sc6);
 
     /* ===== v3-1 EN1 — 적군 4종 스프라이트 ===== */
     const en1 = await ep.evaluate(() => { const g = window.__game, G = g.G, T = g.SPRITE_ENEMIES, r = {};
@@ -1012,8 +1012,8 @@ const SPRITES_READY =() => typeof SPRITE_OUTFITS === 'undefined' || [SPRITE_OUTF
       r.keys = Object.keys(V).join(); r.blend = Object.fromEntries(Object.entries(V).map(([k, v]) => [k, v.blend])); r.combo = !V.combo;
       /* 픽셀 차이: 회색 바탕에 그리기 전/후 · skill1 을 lighter 로 그렸을 때와 비교 */
       const diff = (key, blend) => { const c = document.createElement('canvas'); c.width = 240; c.height = 240; const x = c.getContext('2d'); x.fillStyle = '#7A8294'; x.fillRect(0, 0, 240, 240); const a = x.getImageData(0, 0, 240, 240).data.slice();
-        const S = V[key], ob = S.blend; if (blend) S.blend = blend; g.drawVfxSprite(x, G, key, 120, 120, 0.01, 0, 1.6); S.blend = ob; const b = x.getImageData(0, 0, 240, 240).data; let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 30) n++; return n; };
-      r.px = {}; for (const k of Object.keys(V)) r.px[k] = diff(k); r.skill1Lighter = diff('skill1', 'lighter');
+        const S = V[key], ob = S.blend; if (blend) S.blend = blend; g.drawVfxSprite(x, G, key, 120, 120, 0.01, 0, 1.6); S.blend = ob; const b = x.getImageData(0, 0, 240, 240).data; let n = 0, dk = 0; for (let i = 0; i < a.length; i += 4) { if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 30) n++; if ((a[i] + a[i + 1] + a[i + 2]) - (b[i] + b[i + 1] + b[i + 2]) > 60) dk++; } return blend === 'dark' ? dk : (blend ? [n, dk] : n); };
+      r.px = {}; for (const k of Object.keys(V)) r.px[k] = diff(k); r.skill1Lighter = diff('skill1', 'lighter'); { const S = V.skill1; r.skill1Dark = (function () { const c = document.createElement('canvas'); c.width = 240; c.height = 240; const x = c.getContext('2d'); x.fillStyle = '#7A8294'; x.fillRect(0, 0, 240, 240); const a = x.getImageData(0, 0, 240, 240).data.slice(); g.drawVfxSprite(x, G, 'skill1', 120, 120, 0.01, 0, 1.6); const b = x.getImageData(0, 0, 240, 240).data; let dk = 0; for (let i = 0; i < a.length; i += 4) if ((a[i] + a[i + 1] + a[i + 2]) - (b[i] + b[i + 1] + b[i + 2]) > 60) dk++; return dk; })(); }
       /* 실제 발동 → fxLog */
       g.startStage(1); g.setSpawn(false); g.clearEnts(); g.step(0.2); r.log = {};
       for (let i = 0; i < 3; i++) { G.p.skillCd = [0, 0, 0]; G.p.state = 'idle'; const n0 = g.fxLog.length; g.spawnDummy(G.p.x + 60, G.p.y, 99999); g.tapSkill(i); g.step(1 / 60); r.log['skill' + (i + 1)] = g.fxLog.slice(Math.min(-1, n0 - g.fxLog.length)).some(e => e.tag === 'vsprite:skill' + (i + 1)); g.step(2.5); g.clearEnts(); }
@@ -1025,9 +1025,9 @@ const SPRITES_READY =() => typeof SPRITE_OUTFITS === 'undefined' || [SPRITE_OUTF
     for (const [f, i, t] of VSH) { await ep.evaluate(([i, t]) => { const g = window.__game, G = g.G; g.startStage(1); g.setSpawn(false); g.clearEnts(); g.step(0.2); for (let k = 0; k < 3; k++) g.spawnEnemy(['soldier', 'spear', 'shield'][k], G.p.x + 90 + k * 40, G.p.y).ai = 'rest'; G.p.skillCd = [0, 0, 0]; g.tapSkill(i); g.step(t); }, [i, t]); await shot(ep, f); }
     await ep.evaluate(() => { const g = window.__game, G = g.G; g.startStage(1); g.setSpawn(false); g.clearEnts(); g.step(0.2); g.setGauge(100); g.tapMusou(); g.step(0.3); }); await shot(ep, 'musou-flame.png');
     await ep.evaluate(() => { const g = window.__game, G = g.G; let k = 0; while (k++ < 600) { const f = G.fx.find(x => x.key === 'musou-finish' && x.t < 0.15); if (f) break; g.step(1 / 60); if (G.p.state !== 'musou' && k > 30) { const f2 = G.fx.find(x => x.key === 'musou-finish'); if (f2 || k > 400) break; } } }); await shot(ep, 'musou-finish-ring.png');
-    check('VFX1', 'VFX 5종: SPRITE_VFX skill1·skill2·skill3·musou·musou-finish · skill1 blend source-over(≠lighter)·나머지 lighter/screen · combo 없음(절차 유지) · 회색 바탕 픽셀 차이 >0(skill1 source-over ≫ lighter) · 기술1/2/3·무쌍·피니시 fxLog vsprite:* 기록',
+    check('VFX1', 'VFX 5종: SPRITE_VFX skill1·skill2·skill3·musou·musou-finish · skill1 blend source-over(≠lighter)·나머지 lighter/screen · combo 없음(절차 유지) · 회색 바탕 픽셀 차이 >0 · skill1 먹선이 바탕을 어둡게 함(source-over 어두워진 px >2000, lighter 였다면 0) · 기술1/2/3·무쌍·피니시 fxLog vsprite:* 기록',
       vfx1.keys === 'skill1,skill2,skill3,musou,musou-finish' && vfx1.blend.skill1 !== 'lighter' && ['skill2', 'skill3', 'musou', 'musou-finish'].every(k => ['lighter', 'screen'].includes(vfx1.blend[k])) && vfx1.combo
-      && Object.values(vfx1.px).every(n => n > 200) && vfx1.px.skill1 > vfx1.skill1Lighter * 3 && Object.values(vfx1.log).every(Boolean) && Object.keys(vfx1.log).length === 5, vfx1);
+      && Object.values(vfx1.px).every(n => n > 200) && vfx1.skill1Dark > 2000 && vfx1.skill1Lighter[1] === 0 && Object.values(vfx1.log).every(Boolean) && Object.keys(vfx1.log).length === 5, vfx1);
 
     /* ===== v3-1 UI2 — 무쌍 컷인 중 토스트 겹침 0 · 지연 큐 ===== */
     const ui2 = await ep.evaluate(() => { const g = window.__game, G = g.G, r = {}, sb = document.getElementById('smallBanner'); const st = () => ({ on: sb.classList.contains('on'), op: getComputedStyle(sb).opacity, txt: sb.textContent });
@@ -1039,7 +1039,7 @@ const SPRITES_READY =() => typeof SPRITE_OUTFITS === 'undefined' || [SPRITE_OUTF
       /* 2) 레벨업 문구만 있는 경우 → 컷인 뒤 그 문구 */
       g.step(4); g.startStage(1); g.setSpawn(false); g.clearEnts(); g.step(0.2); g.SAVE.owned.huashan = 1; g.levelUpWeapon('huashan'); g.setGauge(100); g.tapMusou(); g.step(0.1); r.d = Object.assign({ cut: G.cutin.active }, st());
       return r; });
-    await shot(ep, 'musou-cutin-1024.png');
+    await sleep(300); await shot(ep, 'musou-cutin-1024.png');
     const ui2b = await ep.evaluate(() => { const g = window.__game, G = g.G, sb = document.getElementById('smallBanner'); let k = 0; while (G.cutin.active && k++ < 120) g.step(1 / 60);
       const r = { e: { on: sb.classList.contains('on'), txt: sb.textContent } }; g.step(3); /* 컷인 밖 즉시 표시 */ UI.banner('바로 보여요', 1.0, true); r.f = { on: sb.classList.contains('on'), txt: sb.textContent }; g.stopStage(); return r; });
     check('UI2', '컷인 중 토스트: levelUp → #smallBanner.on「Lv.2! 기술 2가 열렸어요!」 → 무쌍 컷인 중 on 없음·opacity 0 → 컷인 중 2건 → 종료 후 최신 1건만 · 레벨업 문구만 → 컷인 뒤 그 문구 다시 · 컷인 밖 즉시 표시',

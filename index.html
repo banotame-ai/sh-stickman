@@ -3138,7 +3138,7 @@ let screen='title';
 function clearWorld(W){
   while(W.ents.length) removeEnt(W,W.ents.length-1);
   W.shots.length=0; W.eshots.length=0; W.fx.length=0; for(const q of W.parts) q.on=false;
-  W.hitstop=0; W.shake.t=0; W.flash.t=0; W.timeScale=1; W.cutin.active=false; W.cutin.t=0; W.boss=null; W.spawnQ=[]; if(W.isGame) UI.pendingBanner=null;
+  W.hitstop=0; W.shake.t=0; W.flash.t=0; W.timeScale=1; W.cutin.active=false; W.cutin.t=0; W.boss=null; W.spawnQ=[]; if(W.isGame){ UI.pendingBanner=null; UI.pendingBig=null; }
   W.cam.zoom=1; W.cam.zoomT=0; W.cam.zoomAmt=0; W.assistSlowT=0; W.dashNameFx.active=false; W.edgeAura=0; W.fxCtx='';
   if(W.goldDrops) W.goldDrops.length=0;
   Object.assign(W.p,makePlayer());
@@ -3286,9 +3286,11 @@ const UI={
   /* v3-1 §6-2: 무쌍 컷인 중 소형 배너는 지연 큐(최신 1건) → 컷인이 끝나면 flushBanner 가 띄운다 */
   pendingBanner:null,
   hideSmallForCutin(){const el=$('smallBanner'); if(el.classList.contains('on')&&el.textContent) this.pendingBanner={txt:el.textContent,dur:1.2};   // 떠 있던 안내는 컷인 뒤에 다시
-    clearTimeout(this.sbTimer); el.classList.remove('on'); clearTimeout(this.tsTimer); $('toast').classList.remove('on');},
-  flushBanner(){const pb=this.pendingBanner; if(!pb) return false; this.pendingBanner=null; this.banner(pb.txt,pb.dur,true); return true;},
-  banner(txt,dur,small){ if(small&&G&&G.cutin&&G.cutin.active){ this.pendingBanner={txt,dur}; return; }
+    clearTimeout(this.sbTimer); el.classList.remove('on'); clearTimeout(this.tsTimer); $('toast').classList.remove('on');
+    clearTimeout(this.bannerTimer); $('banner').classList.remove('on');},   // 큰 배너(웨이브 안내 등)도 컷인을 가리지 않게
+  pendingBig:null,
+  flushBanner(){const pb=this.pendingBanner, pg=this.pendingBig; this.pendingBanner=null; this.pendingBig=null; if(pg) this.banner(pg.txt,pg.dur,false); if(pb) this.banner(pb.txt,pb.dur,true); return !!(pb||pg);},
+  banner(txt,dur,small){ if(G&&G.cutin&&G.cutin.active&&screen==='play'){ if(small) this.pendingBanner={txt,dur}; else this.pendingBig={txt,dur}; return; }
     const el=$(small?'smallBanner':'banner'); el.textContent=txt; el.classList.add('on'); clearTimeout(small?this.sbTimer:this.bannerTimer);
     const t=setTimeout(()=>el.classList.remove('on'),(dur||1)*1000); if(small) this.sbTimer=t; else this.bannerTimer=t;
     if(screen!=='play'||document.querySelector('.modal.on')){const ts=$('toast'); ts.textContent=txt; ts.classList.add('on'); clearTimeout(this.tsTimer); this.tsTimer=setTimeout(()=>ts.classList.remove('on'),(dur||1)*1000+200);}},
