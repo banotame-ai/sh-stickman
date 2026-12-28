@@ -915,6 +915,7 @@ function loadSave(){
     const ofv=(typeof o.outfit==='string'&&OUTFIT_BY_ID[o.outfit])?o.outfit:null;
     if(typeof o.outfitAuto==='boolean'){ d.outfitAuto=o.outfitAuto; d.outfit=ofv||DEFAULT_OUTFIT; }
     else if(v3){ if(!ofv||ofv==='cheonma'||ofv==='basic') d.outfitAuto=true; else { d.outfitAuto=false; d.outfit=ofv; } }
+    else if(o.v==null&&o.weapon==null&&o.outfit==null){ d.outfitAuto=false; }   // 빈 객체 {} = 새 저장과 같게(basic)
     else { if(!ofv||ofv==='basic') d.outfitAuto=true; else { d.outfitAuto=false; d.outfit=ofv; } }
     if(d.outfitAuto) d.outfit=outfitForWeapon(d.weapon);
     if(!OUTFIT_BY_ID[d.outfit]) d.outfit=DEFAULT_OUTFIT;
