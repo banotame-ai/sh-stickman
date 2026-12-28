@@ -1,151 +1,137 @@
-# REPORT — TASK 007 · 졸라맨 무쌍 `v3-2`
+# REPORT — TASK 008 · 졸라맨 무쌍 `v3-3`
 
-브랜치: `claude/task-f9f6d95` (자동워커 생성) · **push 하지 않음**(자동워커 담당) · `main` 무변경
+브랜치 `claude/task-0cc3bd0` (`origin/main` `0cc3bd0` 에서 시작) · **push 하지 않았음**(자동워커 몫)
 
 ## 1. 요약
-- 보스 지시 5가지를 모두 넣었습니다. ① 왼쪽 `점프` 버튼은 HTML·CSS·JS 에서 **완전히 지웠어요**(`index.html` 안 `btnJump` 0개). 이제 **조이스틱을 위로 밀면 점프**합니다(−0.55 넘는 순간 1회, −0.33 안으로 내리면 다시 준비). ② 연타 3콤보는 22무기 모두 **1타 가로 휙 → 2타 위→아래 내려찍기(+도약 12) → 3타 전진 찌르기(+56)** 로 바뀌었어요. ③ 맞은 적은 **스프라이트 위에 반투명 흰빛(α 0.40, 0.09초)** 만 번쩍입니다. 하얀 졸라맨으로 바뀌지 않아요. ④ 적·보스가 **걷기 바운스 3.5px·기울임 ±4°·공격 전 뒤로 젖힘 → 런지**로 움직입니다. ⑤ 스테이지 2·3 배경은 **`bg-stage2-autumn.png`·`bg-stage3-citadel.png` 그림**으로 바꿨어요(절차 성곽은 정상 경로에서 0픽셀).
-- **적군 2차 4종**도 넣었습니다(`SPRITE_ENEMIES` 7키): 궁수(활병)·창병(교체)·흑마 도인(스테이지 1 보스)·타락 흑기사(스테이지 3 보스). 이제 스테이지 보스 3명 모두 스프라이트예요.
-- 검증: `node tests/verify-v3-2.js ../_qa/shots/sh-stickman-v3-2` → **PASS 96 / FAIL 0**(v3-1 89검사 회귀 + 신규 J1·CB1·FL1·EM1·BG1·EN2·SP0b). `console.error`·`pageerror` 0, 외부 요청 0, bench `updateMs 0.025`.
-- 데이터(`WEAPONS` 22·`OUTFITS` 9·`STAGES` 3·`ENEMY` 4·`DIFF` 3·보스 3·골드/상점) 값은 그대로이고, 저장 키 `stickmanMusou_v1` `v:3` 도 그대로입니다.
+
+- v3-2 위에 **상점 두 구역(보유 위·싼 순 아래)+고화질 무기 아이콘 12종**, **기본 복장 `basic`+무기 연동 자동 복장**, **예비→돌진·잔상→히트스톱·반동 타격 모션**, **발밑 이펙트**, **4포즈 적·보스 5종**, **고화질 VFX 4종**, **타이틀 키아트**를 모두 넣었습니다.
+- `tests/verify-v3-3.js`(v3-2 스크립트를 `git mv`) 실행 결과 **PASS 103 / FAIL 0** · `console.error`·`pageerror` 0 · 외부 요청 0 · 4뷰포트 무스크롤.
+- 작업 중 실제 버그 2건을 찾아 고쳤습니다: ① 복장 패널을 **열기만 해도** `selectOutfit(SAVE.outfit)` 이 불려 자동 복장이 꺼지던 문제 → 강조만 동기화 ② `{}` 세이브가 자동 복장(`shaolin`)으로 시작하던 문제 → 새 저장처럼 `basic`.
+- TASK §1~§8 전부 완료, 정본 데이터(무기 22·복장 9·스테이지·적·가격) 변경 0, `assets/*` 무변경.
 
 ## 2. 요청 대응표
 
 | TASK.md 항목 | 결과 | 상태 |
 |---|---|---|
-| 준비된 자산 (PNG 3장) | 수정 0. SHA-256·바이트·크기·모드 일치, 사분면 테두리 0·0·4·2, 닫힌 주머니 2·0·2·1 (SP0b) | 완료 |
-| §0 여섯 줄 | 1~6 모두 반영(아래 각 절) | 완료 |
-| §1 버전 범프 | `APP_VER='v3-2'`·배지 4곳·`CACHE_NAME='sh-stickman-v3-2'`·PRECACHE 이미지 15장. `git mv` 로 `verify-v3-1.js` → `verify-v3-2.js`. `baseline-v3-2.json` 새로 측정(v3-1·v3-0 보존). README v3-2 | 완료 |
-| §2 점프 버튼 제거·조이스틱 위 점프 | `:root --jmp`·`@media --jmp`·`#btnJump` CSS 2줄·HTML·`layoutPad` 블록·`rb('btnJump')` 삭제. `updatePlayer` 래치 → `pressJump(W)`. `#mdHelp` 문구 교체 | 완료 |
-| §3 3콤보 횡→종→찌르기 | `COMBO_MOTION`, 단계 기준 `swingAngles`, `comboMotionFx`(`combo1:horiz` ya 0.38 / `combo2:vert`+착지 먼지 / `combo3:thrust`×2+`combo3:core`), `p.hop`, 3타 `LG` 전진, `drawHeroSprite` 단계별 rotate·scale·fwd. 판정·대미지·사거리·적중 시점은 그대로 | 완료 |
-| §4 반투명 피격 플래시 | `HIT_FLASH={dur:0.09,alpha:0.40}`, 흰 틴트 캐시(`whiteTint`, 칸당 1회 생성). `drawEnt` 의 `white` 전달 0건 → `flashA`. 스틱맨 폴백도 반투명 덮개. `e.flash=HIT_FLASH.dur`. 넉백 코드는 그대로 | 완료 |
-| §5 적군·보스 생동감 | `ENEMY_MOTION`·`enemyMotion(e)`·`lungeT`(`enemyStrike`·`bossExec`), 보스 dash +14°. `drawFigure` 에서 그림자 다음 몸만 `translate(fwd,bob)`·`rotate(tilt)`. `spritePose` run/attack/idle 전달 | 완료 |
-| §6 스테이지 2·3 배경 | `BG_SRC`·`BGIMG[theme]`·`loadBgImage` 3장. `drawBackdrop` 을 이미지 경로로 통일(moon 만 광선·물안개 유지, 2·3 에는 베일·바닥 띠 없음). `startStage` 의 `makeLayers` 삭제(폴백 전용, `LAYER_STATS`). `getGround` 3스테이지 bgRow. 스테이지 카드 3장 PNG. 상단 주석 갱신 | 완료 |
-| §7 적군 2차 4종 | `SPRITE_ENEMIES` 7키, `frames` 4키 같은 칸. cx 조정 내용은 §3-1 표 | 완료 |
-| §8 기존 기준 유지 | v3-1 검사 전부 PASS(기대값은 §8 대로 바꿈: 버튼 6개·PRECACHE 15·enemies 7·SP0 1차 시트 참조 3) | 완료 |
-| §9 `verify-v3-2.js` | V0·SP0·SP0b·SP10·EN1·EN2·BG1·J1·CB1·FL1·EM1 + GR0/GR1/UI1·SC3/SC5/I2/I4·L4/L7/L8b·OFF1/P1 갱신 | 완료 |
-| §10 파일 | 아래 §5 | 완료 |
-| §11 마일스톤 | 커밋 3회(아래 §5) | 완료 |
-| §12 Git·보고 | 브랜치 커밋까지만 했고 push·main 은 건드리지 않았습니다. TASK·done·CLAUDE·assets 무변경(V0 `manSame` true) | 완료 |
-| §13 하지 말 것 | 위반 없음(숨김이 아니라 완전 제거, 데이터 불변, 판정 불변, 배경 PNG 재저장 0) | 완료 |
-| §14 마무리 확인 | FAIL 0, 스크린샷을 직접 열어 확인(§6), `git status` 깨끗 | 완료 |
+| §1 버전 범프 | `APP_VER='v3-3'`·배지 4곳·`CACHE_NAME='sh-stickman-v3-3'`·PRECACHE 이미지 **34장**(신규 19줄)·README v3-3·`git mv verify-v3-2→v3-3`·`baseline-v3-3.json` 신규(v3-2/1/0 보존) | 완료 |
+| §2 상점 두 구역·아이콘 | `getShopSections`·`#shopOwned`/`#shopUnowned`·`.ssecT` 제목·개수·`.sempty`·appendChild 재배치·`getShopCatalog().sec`·`WEAPON_ICON`/`WICON`/`drawWeaponVisual`(상점 112×80·카드 168×120) | 완료 |
+| §3 기본 basic·자동 복장 | `DEFAULT_OUTFIT='basic'`·`WEAPON_OUTFIT`·`outfitForWeapon`·`applyAutoOutfit`·`setOutfitAuto`·`selectWeapon`/`buyWeapon` 자동·`selectOutfit` 수동·`loadSave` 이전표·`#oAuto` 카드·basic 먼저·안내 문구 | 완료 |
+| §4 타격 모션 | `ATK_MOTION`·`atkBodyPose`·`doSwingHit` 명중 수 반환→명중 시 `addHitstop(50)`·`sw.recoil`·`sw.ghosts` 3장(`atk:ghost`)·`drawFx case 'ghost'`(accent 실루엣·lighter)·`playerWeaponAng` 예비 a[0] 정지 | 완료 |
+| §5 발밑 이펙트 | `MOVE_FX`·run 먼지/스파크/고스트·dash 먼지/스파크·점프 이륙/착지 충격파 링(`jump:takeoff`/`jump:land`)·`jump:debris`·바운스 2.6·기울임 ±0.05·walk 16 | 완료 |
+| §6 4포즈 적 5종 | `SPRITE_ENEMIES` 5줄 교체(표 값 그대로, ±조정 없음)·`enemySpritePose`·`musouT`(보스 패턴 0.45초)·shield/bamboo 유지 | 완료 |
+| §7 고화질 VFX 4종 | `SPRITE_VFX` +4키·`VFX_THEME`(slin·greatsword·huashan·wudang)·기술3/무쌍 시작 키 교체 | 완료 |
+| §8 타이틀 키아트 | `#titleKeyart`·`.art` 클래스·로고/절차 배경/타이틀 영웅 미표시(꽃잎만)·가로 하단 1줄/세로 하단 세로 배치·로드 실패 시 기존 폴백 | 완료 |
+| §9 회귀 0 | v3-2 검사 전부 유지(기대값만 §9 대로 갱신) | 완료 |
+| §10 verify-v3-3 | 신규 `SP0c`·`SH4`·`DF2`·`CB2`·`MOVE1`·`EN3`·`VFX2`·`T1` + 갱신 `V0`·`S3`·`SP0`·`SP0b`·`SP3`·`SP10`·`EN1`·`EN2`·`CB1`·`FX1`·`G6`·`EC3`·`DF1`·`O4`·`L5`·`P1`·`P2`·`VFX1` | 완료 |
+| §11 파일 | 아래 5절 | 완료 |
+| §12 마일스톤 커밋 | 5회 커밋(아래) | 완료 |
+| §13 Git | `main` push·merge 0, `TASK*.md`·`CLAUDE.md`·`assets/*` 무변경 | 완료 |
+| §14 금지 사항 | 데이터 변경 0·새 무기/복장 0·`sprite-basic.png` 무변경·외부 URL 0 | 완료 |
+| §15 마무리 확인 | FAIL 0 · 스크린샷 눈 확인(6절) · `git status` 깨끗 | 완료 |
 
-## 3. 실측 표
+## 3. 핵심 실측
 
-### 3-1. 적군 2차 4종 — 최종 `SPRITE_ENEMIES` 값 (cx 조정)
-TASK 표의 cx 는 bbox 중심입니다. 창·활·지팡이·검이 앞으로 길어서 몸이 그림자보다 뒤에 서 보였어요. 그래서 각주 허용 범위(±20) 안에서 몸통(발) 중심 쪽으로 옮겼습니다.
+### 3-1. 상점 두 구역 (새 저장 · `SH4`)
+- `owned`: `slin`(장착 중) → `huashan` · 제목 `👑 내 보유 무기 (2)`
+- `shop`(가격 오름차순, 동가는 원래 순서): cheongseong 80 · sonlimgwon 90 · emei 100 · jeomchang 100 · sonlimgak 110 · wudang 120 · sonlimjang 130 · kunlun 200 · jongnam 200 · nunchaku 220 · kongdong 240 · cheongryongdo 260 · cheonma 300 · yeouibong 320 · knightsword 450 · rapier 480 · arondight 500 · greatsword 600 · ea 650 · battleaxe 700 — §2-2 와 **정확히 같음**(데이터·DOM 둘 다)
+- 송풍검법 구매 → 상단 맨 위 이동 · 매화검법 장착 → 맨 위 · `grantAllWeapons(3)` → 22/0 + `.sempty` · `.sitem` 합계 22 유지
 
-| 키 | 시트 칸 | idleH | bottomY | cx (TASK → 최종) | 몸통 참고 |
-|---|---|---:|---:|---|---:|
-| `spear` (창병) | (512,0) | 427 | 475 | 259 → **239** (−20) | 208 |
-| `archer` (궁수) | (0,0) | 414 | 470 | 263 → **245** (−18) | 237 |
-| `bamboo` (흑마 도인) | (0,512) | 430 | 470 | 270 → **250** (−20) | 220 |
-| `dragon` (타락 흑기사) | (512,512) | 431 | 472 | 256 → **236** (−20) | 220 |
+### 3-2. 고화질 아이콘 12종
+- `WICON` 12/12 로드(256×256) · `drawWeaponVisual` **true 12 / false 10**(slin·emei·kunlun·cheongseong·jeomchang·kongdong·jongnam·sonlimgwon·sonlimgak·sonlimjang = 벡터 폴백) · PNG 12종 캔버스 해시 ≠ 벡터 12/12
+- 결정: 아이콘이 늦게 로드되면 `onload` 마다 다시 그리지 않고 30ms 디바운스로 카드·상점을 한 번 재생성(`UI.shopBuilt=false`).
 
-발밑 앵커(EN1): 7종 모두 스프라이트 최하단 = 발밑 180 (±0).
+### 3-3. 복장 자동 매핑·이전 (`DF2`)
+- 장착/구매 연쇄 실측: `huashan=huashan slin=shaolin knightsword=arthur arondight=lancelot greatsword=lionheart ea=gilgamesh cheonma=cheonma yeouibong=wukong sonlimgwon=shaolin wudang=basic` → 수동 `cheonma`(자동 꺼짐) → 새로고침 후 `cheonma,false` 유지 → `setOutfitAuto(true)` → `basic`(현재 wudang) → 엑스칼리버 장착 → `arthur`, 자동 카드 `켜짐 — 현재: 아더왕 갑옷`
+- `outfitForWeapon` 22종: 매핑 11 · basic 11
+- 이전표: 저장 없음 `basic,false` · v3 cheonma(무기 huashan) `huashan,true` · v3 basic(slin) `shaolin,true` · v3 gilgamesh `gilgamesh,false` · v2 basic(cheonma) `cheonma,true` · v2 arthur `arthur,false` · 깨진 JSON `basic,false` · `{}` `basic,false` · v1(huashan, outfit 없음) `huashan,true`
+- 패널 순서: `__auto(🔁 무기 연동 자동)`, `basic`, huashan, shaolin, cheonma, wukong, arthur, lancelot, lionheart, gilgamesh
+- `sprite-basic.png` SHA-256 정본 그대로(흰 도복·남색 트림)
 
-### 3-2. 점프 입력 실측 (J1·SC3·I4, 4뷰포트 동일)
-| 입력 | 실측 |
-|---|---|
-| `#btnJump` | DOM 0 · `index.html` 문자열 0 |
-| 조이스틱 위 0.8R (pointer 이벤트) | `input.my = −0.767` → 점프(`z` 40 @0.12초, `p.y` 그대로) |
-| 1.5초 계속 밀기 | 점프 **1회** |
-| 0.2R 로 내림 → 다시 0.8R | `my −0.07`(> −0.33 재무장) → **2번째 점프** |
-| −0.5 ↔ −0.6 왕복 6번 | 재점프 **0** |
-| `setDir(0,−1)` | 점프 1회 |
-| 키보드 `W`/`↑`/`Space` · D-pad ▲ | 점프(z 56, 무쌍 아님) |
-| 물리 | peak 60.9(정본식 64.5, 고정 스텝 실측 ±8 안) · 체공 0.567~0.583초 · 공중 재점프 0 · atk/skill 중 점프 0 |
-
-### 3-3. 3콤보 실측 (CB1 — 22무기 전수, 실패 0)
-| 단계 | `swingAngles(h,0,i)` | 이펙트 | 몸동작·이동 |
+### 3-4. 타격 모션 (`CB2`·`CB1`·`FX1`)
+| 단계 | windup(t=25ms) fwd/rot/sx/sy | strike(hitT−5ms) fwd/rot/sx/sy | recoil(hitT+40ms) fwd/rot |
 |---|---|---|---|
-| 1타 횡 | `[0.70, −0.60]` (폭 1.3, 수평 중심) | `combo1:horiz` ya **0.38** | 전진 **0** (22무기) |
-| 2타 종 | `[−1.45, 0.95]` (폭 2.4, 위→아래) | `combo2:vert` + 착지 먼지 | hop 최고 **11.9~12.0** · 끝나면 0 |
-| 3타 찌르기 | `[0, 0]` | `combo3:thrust` 2개 + `combo3:core`, len 132 ≥ reach 118 | 무입력 전진 **49~53**(22무기 모두 40~120 안). 더미 앞에서는 적에 막혀 30 |
+| 1타 횡 | −3.5 / −0.10 / 1.02 / 0.965 | 9.99 / 0.26 / 1.10 / 0.94 | −3.12 / −0.055 |
+| 2타 종 | −4.0 / −0.12 / 1.015 / 0.95 | 7.99 / 0.30 / 1.12 / 0.92 | −3.37 / −0.067 |
+| 3타 찌르기 | −4.5 / −0.08 / 1.01 / 0.975 | 15.98 / 0.22 / 1.16 / 0.92 | (recoil 음수) |
+- 실제 G(매화검법): 첫 프레임 t=0.017 · 예비 중 무기각 = a[0] · 명중 순간 a[1] · **히트스톱 50ms → step(0.07) 뒤 0** · `recoil=true` · 허공 스윙 히트스톱 0·`recoil=false` · 고스트 스윙당 **3장**(`atk:ghost`) · 대기/예비/돌진/반동 캔버스 해시 4개 서로 다름
+- 22무기 전수(CB1): 3단계 모두 더미 적중·actLog 1·2·3·**명중 hs 50 / 허공 0**·흔들림 0·3타 전진 49~52(무입력)
+- FX1: 연타 입자 4~9 · fx 4~5(고스트 제외) · hs 50 · shake 0 — 기술1(hs 45)·기술2(80)·기술3(150)·무쌍(160) 위계 그대로
+- 판정 시점 `sw.dur*0.35`·shape·대미지·사거리·arc·kb·dmgMul 무변경
 
-- 22무기 모두: 3단계 진행·actLog 슬롯 1·2·3, **각 타마다 더미 적중 1회**, 연타 히트스톱 0·흔들림 0. 연타 입자는 FX1 기준 4~9개(≤14).
-- 같은 복장(천마)·무기로 찍은 단계별 중간 프레임 해시 3개가 모두 다릅니다. 3타 bbox 폭 258 > 1타 243(스트레치). 2타 최상단 79 vs 1타 104(hop 12 × 배율 2 ≈ 25px 위).
-- 3타가 `spin` 인 무기(쌍절곤·묠니르·소림권 등)도 3타는 찌르기+전진입니다. 무기별 기존 `comboFx`(색·모양)는 그 위에 그대로 그려요.
+### 3-5. 발밑 이펙트 (`MOVE1`)
+- 달리기 1초: `run:dust` 10 · `run:spark` 7 · `run:ghost` 5 · walk 증가 16.0/s · 런 중 최대 입자 13(≤40)
+- 대시: `dash:dust` 5 · `dash:spark` 5 · `afterimage` 5
+- 점프: `jump:takeoff` 링 1 · 이륙 입자 5 · 착지 `jump:land` 링 1(링 y=650 = 지면 p.y) · 착지 입자 11(먼지 8 + 파편 3)
+- run 바운스: 스프라이트 최상단 행 4.5 world px 오르내림(바운스 2.6 + 기울임)
+- 결정: 충격파 링은 땅에 퍼지게 `flat:0.32` 타원으로 그림(`fx ring` 에 선택 필드 추가, 다른 링은 그대로). 공중(`p.z>0`)에서는 달리기 먼지 생략.
 
-### 3-4. 피격 플래시 실측 (FL1, 산적 스프라이트)
-| 항목 | 값 |
-|---|---|
-| `HIT_FLASH` | α 0.40 · dur 0.09 |
-| 순백(≥248) 픽셀 비율 | 평소 0 · 피격 **0** · 예고 깜빡임 **0** · 쓰러짐 **0** (기준 < 0.25) |
-| 평균 밝기 | 71.1 → 145.2 (**+74.1**, 기준 +5~+80) |
-| 타격 직후 | `e.flash 0.073 > 0` · `drawEnemySprite` **true**(스프라이트 유지) |
-| 넉백 | 0.1초 안 **+35px**(기준 ≥4) · 총 39px(≤120) |
-| 분신 `clone` | 단색 실루엣 유지(`drawEnemySprite` false) |
+### 3-6. 4포즈 적·보스 (`EN3`·`EN1`)
+- `SPRITE_ENEMIES` 최종 값 = TASK §6-1 스니펫 그대로(±조정 없음). 5종 모두 idle(0,0)·run(512,0)·attack(0,512)·musou(512,512), 4포즈 해시 4개 다름, 발밑 앵커 ±4 유지
+- `enemySpritePose` 단위: tell→attack · lungeT→musou · 이동→run · 그 외→idle · 보스 musouT→musou · 일반 적 musouT 무시
+- 실제 플레이 관찰 포즈: soldier/spear/archer `attack,idle,musou,run` · iron `attack,musou,run` · dragon `attack,idle,musou,run` · `bossExec` 직후 `musouT=0.45`·포즈 musou → 0.5초 뒤 0
+- shield·bamboo 단일 칸 유지 · `spriteSlots().enemies` 7
 
-### 3-5. 적군 모션 실측 (EM1)
-| 상태 | 실측 |
-|---|---|
-| 이동(chase) | bob 0 ~ **−3.5** · tilt **±4.0°** |
-| 공격 예고(k=0.75) | fwd **−4.5** · tilt **−6.0°** |
-| 공격 직후(실제 `setTele`→타격) | `lungeT 0.16` → fwd **+10** · tilt **+10°** → 0.2초 뒤 0 |
-| 보스(`spawnBoss`, bamboo) | chase bob −3.37 · tilt 2.62° · dash **+14°** |
-| 캔버스 | 이동 중 최상단 행 156 ↔ 153 (3px 오르내림) |
-| `spritePose` | 이동 `run` · 예고 `attack` · 그 외 `idle` · 임시 2칸 슬롯에서 run≠idle 픽셀 확인(정리 후 제거) · `iron.frames` 4키 |
+### 3-7. 고화질 VFX 4종 (`VFX2`)
+- fxLog: slin `vsprite:vfx-dragon`(기술3·무쌍) · greatsword `vfx-tiger` · huashan `vfx-tang` · wudang `vfx-taiji` · cheonma 는 `vsprite:skill3`·`vsprite:musou` 그대로
+- 4키 모두 로드, taiji 만 `source-over`, 회색 바탕 픽셀 변화 46,922px
 
-### 3-6. 3스테이지 배경 실측 (GR0·BG1·UI1)
-| 뷰포트 | screenY (비율) | 스테이지 1·2·3 bgRow / top / bottom | 그림자 행 |
+### 3-8. 타이틀 키아트 4뷰포트 (`T1`)
+| 뷰포트 | 버튼 배치 | 버튼 윗변 | 기준 |
 |---|---|---|---|
-| 390×844 (세로) | 573.9 (**0.680**) | 606 / 606 / 606 (세 스테이지 동일) | 572 |
-| 844×390 | 329.5 (0.845) | 606 / 606 / 606 | 328 |
-| 1024×768 | 649.0 (0.845) | 606 / 606 / 606 | 646 |
-| 1280×800 | 676.0 (0.845) | 606 / 606 / 606 | 673 |
-
-- BG1: 4뷰포트 × 스테이지 2·3 = 8개 모두, `drawBackdrop` 이 `bg-stage2-autumn.png`·`bg-stage3-citadel.png` 를 그립니다. 화면 표본 5점이 PNG 원본 색과 **5/5 일치**(차이 0~10/255)하고, `makeLayers` 호출은 **0**입니다.
-- 스테이지 카드 3장: 세 장 모두 배경 PNG, 해시 서로 다름, 보스 스프라이트(흑마 도인·흑철 대장군·타락 흑기사).
-
-### 3-7. 적군 2차 4종 렌더 확인 (EN1·EN2)
-- `drawEnemySprite` 7종 모두 true. 스테이지 1 웨이브에서 4종(soldier·spear·shield·archer)이 실제로 렌더됩니다.
-- 스테이지 1 보스 `bamboo`, 스테이지 2 `iron`, 스테이지 3 `dragon` 모두 실제 등장해 스프라이트로 그려지고 지면에 섭니다.
-- 머리(투구·삿갓) 중심 5×5 불투명 25/25(4종).
+| 1024×768 | 하단 1줄 5개(56px 높이) | 696 | > 614(0.80) |
+| 844×390 | 하단 1줄 5개(48px, 13px 글씨) | ≥ 327 | > 312 |
+| 1280×800 | 하단 1줄 5개 | 728 | > 640 |
+| 390×844 | 키아트(상단 390×219) 아래 세로 배치 | 568 | > 523(0.62) · ≥ 219 |
+- 모든 뷰포트: `naturalWidth 1280`·`object-fit:cover`·`.art`·`.tleft` 숨김·타이틀 영웅/절차 배경 그리기 0회·겹침 0·hit·무스크롤·≥44px
 
 ## 4. 검증 표
 
 | 항목 | 결과 |
 |---|---|
-| 실행 명령 | `node tests/verify-v3-2.js ../_qa/shots/sh-stickman-v3-2` (96초) |
-| 결과 | **PASS 96 / FAIL 0** |
-| `console.error`·`pageerror` (L1, 전 과정) | 0건 |
-| 외부 요청 (L2·A1) | 0 · ref 3장 요청 0 · 로드 PNG = 배경 3 + 영웅 9 + 적 2 + VFX 1 |
-| `http(s)://` (index·sw·manifest) | 0 · 0 · 0 |
-| 무스크롤 (L3) | 390×844·844×390·1024×768·1280×800 모든 화면 |
-| 버튼 (L4·L7·L8b·SC5) | 6버튼 + 일시정지, 겹침 0. 390×844 최소 60 · 844×390 최소 54(≥52) · 1024×768 최소 62. 조이스틱·D-pad 두 모드 |
-| 전 무기 (W1~W8·FX1·CB1) | 22무기 선택·콤보·기술·무쌍·이펙트 위계 PASS |
-| 스테이지·보스·별 저장 | 기존 검사 PASS(저장 `v:3` 불변) |
-| 오프라인 (P1~P5·OFF1) | 캐시에 이미지 15장. 오프라인으로 9복장 플레이·스테이지 2·3 플레이 시 배경 2장 1280 로드. 오프라인 카드·network-first 반영 |
-| bench | `updateMs 0.025` · `totalMs 15.2` / 600틱 · 적 36 · fps 60(헤드리스) |
-| 스크린샷 | `../_qa/shots/sh-stickman-v3-2/` 201장(저장소 밖) |
+| 실행 명령 | `node tests/verify-v3-3.js ../_qa/shots/sh-stickman-v3-3` |
+| 결과 | **PASS 103 / FAIL 0** (114초) |
+| console.error · pageerror | 0 (L1, 전 과정) |
+| 외부 요청 · `http(s)://` | 0 · index/sw/manifest 0건 (L2·A1·S1) |
+| 4뷰포트 무스크롤·버튼 크기·겹침 | 390×844·844×390·1024×768·1280×800 PASS (L3·L4·L8·SH1·T1) |
+| 22무기 3콤보·기술·무쌍 | PASS (CB1·W*·FX1) |
+| 스테이지·보스·별 저장 | PASS (G*·EC*) |
+| 오프라인 | SW 캐시 이미지 34 · 오프라인 새로고침 타이틀 · 신규 19장 오프라인 로드 · 키아트 표시 · 9복장 플레이 (P1·P2·OFF1·P3·P4) |
+| 벤치 | `bench(600)` updateMs 0.033ms · 헤드리스 fps 60 (G7) |
+| 기준 해시 | `node tests/verify-v3-3.js <폴더> --baseline-v3` → `tests/baseline-v3-3.json` |
 
 ## 5. 변경 파일 · 커밋
-- 수정: `index.html` · `sw.js` · `README.md` · `REPORT.md` · `PROPOSALS.md`
-- 이동/갱신: `tests/verify-v3-1.js` → `tests/verify-v3-2.js` (`git mv`)
-- 신규: `tests/baseline-v3-2.json`
-- 무변경: `TASK.md`·`TASK-*-done.md`·`CLAUDE.md`·`manifest.webmanifest`·`assets/*.png` 18장·아이콘 3장·`tools/`·`baseline-v3-0/1.json`
-- 커밋
-  - `789ca12` TASK 007: v3-2 버전·점프 버튼 제거·3콤보 횡→종→찌르기·반투명 피격 플래시·적군 모션·스테이지 2·3 배경·적군 2차 4종
-  - `46f8f08` TASK 007: verify-v3-2 신규·갱신 검사(J1·CB1·FL1·EM1·BG1·EN2·SP0b)·baseline-v3-2·README v3-2
-  - (이 REPORT 커밋) TASK 007: 검증 PASS 96/0·REPORT·PROPOSALS
 
-## 6. 스크린샷 (`D:\pickle-junior\_qa\shots\sh-stickman-v3-2\`, 커밋 안 함)
+- 수정: `index.html` · `sw.js` · `README.md` · `REPORT.md` · `PROPOSALS.md`
+- 이동: `tests/verify-v3-2.js` → `tests/verify-v3-3.js`(수정 포함) · 신규: `tests/baseline-v3-3.json`
+- 불변: `TASK.md`·`TASK-*-done.md`·`CLAUDE.md`·`manifest.webmanifest`·`assets/*`(37장)·아이콘 3·`tools/`·`tests/baseline-v3-0/1/2.json`
+
+| 커밋 | 내용 |
+|---|---|
+| `2e838b5` | 상점·아이콘·기본 basic+자동 복장·타격 모션·발밑·4포즈·VFX·타이틀 (앱 본체) |
+| `eb19695` | verify-v3-3 신규·갱신 검사·baseline-v3-3·`{}` 세이브 basic |
+| `56bf92f` | README v3-3·기대값 정리 |
+| `a2aa1d1` | 복장 패널 열기 시 자동 꺼짐 버그 수정·DF2 회귀 |
+| (마지막) | 검사 이름 v3-3 기준 정리·REPORT·PROPOSALS (재실행 PASS 103 / FAIL 0) |
+
+## 6. 스크린샷 (저장소 밖 `../_qa/shots/sh-stickman-v3-3/`, 231장)
+
 직접 열어 본 것:
-- `combo1-horiz.png`·`combo2-vert.png`·`combo3-thrust.png`: 1타는 몸 앞 가로 호, 2타는 머리 위에서 땅까지 큰 세로 호, 3타는 앞으로 전진한 몸과 수평 관통선. 세 장면이 눈에 띄게 다릅니다.
-- `hitflash-semi.png`: 맞은 산적·창병이 **그림 그대로 살짝 하얗게** 보이고 흰 졸라맨이 아닙니다. 안 맞은 방패병은 원래 색이에요.
-- `enemy-tell.png`(스테이지 2 석양 배경): 4종이 `!` 표시와 함께 뒤로 젖혀 있고, 깜빡임 프레임도 스프라이트가 보입니다.
-- `boss-dragon-knight.png`: 뇌우 황금 천궁 배경, 돌길 위에 타락 흑기사(붉은 불꽃 검). `boss-bamboo-sorcerer.png`·`play-boss-tablet.png`: 달빛 배경에 흑마 도인.
-- `stage-cards.png`: 카드 3장 모두 새 배경과 보스 스프라이트.
-- `portrait-play-390x844.png`: 점프 버튼 없음, 왼쪽 아래 조이스틱, 오른쪽 6버튼, 지면선 0.68 이 버튼 위. 이 밖에 `joystick-up-jump.png`·`enemy-walk-a/b.png`·`enemy-lunge.png`·`enemy-archer.png`·`enemy-spear.png`·`stage2-play-1024.png`·`ground-*.png` 도 있습니다.
+- `title-1024.png`·`title-844x390.png`·`title-390x844.png` — 키아트 전체(골든 로고·붉은 달·3인방), 버튼은 가로에선 아래 띠 한 줄, 세로 폰에선 키아트 아래. 얼굴·로고 가림 0, 절차 달/세로 무늬 없음.
+- `shop-two-sections.png` — 위 「👑 내 보유 무기 (2)」 달마검법(장착 중)·매화검법, 아래 「🛒 무기 상점 (20)」 80→90→100… 순.
+- `outfit-panel-auto.png` — 맨 앞 `🔁 무기 연동 자동 · 켜짐 — 현재: 아더왕 갑옷`, 이어 기본 무협 도복부터 9장, 하단 회색 안내 한 줄.
+- `atk-strike-3.png` — 3타 찌르기 순간 몸이 앞으로 기울고 매화 참격, `jump-land-ring.png` — 발밑 흰 타원 충격파.
+- `enemy-4pose-soldier.png`·`boss-4pose-dragon.png` — idle·run·attack·musou 4포즈 모두 다른 그림, 초록 테두리 없음.
+- `vfx-taiji.png` — 태극검법 기술3에 흑백 태극진.
+- 그 밖에 `shop-owned-1024.png`·`weapon-cards-icons.png`·`start-basic-1024.png`·`auto-outfit-arthur.png`·`atk-windup/strike/recoil-1~3.png`·`run-dust.png`·`dash-trail.png`·`vfx-dragon/tiger/tang.png`·`boss-4pose-iron.png`·`enemy-4pose-archer/spear.png` 생성(일부만 눈 확인).
 
 ## 7. 미확인·한계
-- 실기기 60fps·터치감·소리·실제 설치는 **미확인**입니다(헤드리스 Chromium 만 사용).
-- `HANDOFF-023` 철갑 대장군 4포즈는 아직 없습니다. 슬롯 전환은 임시 2칸 슬롯으로만 확인했어요(EM1). 실제 4포즈 모습은 미확인입니다.
-- SC6(점프 그리기)는 초기 실행 1회에서 배경 차이(꽃잎 입자로 추정) 때문에 FAIL 이 한 번 났습니다. 같은 코드로 다시 돌린 3회는 모두 PASS 했어요(dTop 69 = 기대 69). 입자 때문에 가끔 흔들리는 검사일 수 있습니다.
-- 3타 전진은 적에 막히면 짧아집니다(더미 앞에서 30). 기존 적 분리 규칙 그대로이고, TASK 의 "무입력 전진"은 적이 없을 때 49~53 으로 측정했습니다.
-- 반투명 플래시 때 어두운 적은 평균 밝기가 +74 로 기준(+80) 위쪽에 가깝습니다. 더 은은하게 하려면 α 0.35 로 낮추면 됩니다(허용 범위 안).
+
+- **실기기 60fps·터치감·소리·실제 PWA 설치**: 헤드리스 Chromium 에서만 확인(벤치·fps 수치는 헤드리스 값).
+- 세로 폰 타이틀은 TASK 정본대로 키아트(219px) 아래가 단색 배경이라 가운데가 비어 보입니다 — PROPOSALS 에 제안.
+- 테스트 기준 조정(근거 TASK §9): ① SP2/SP6 발바닥 대역을 run 바운스 2.6(캔버스 5.2px)·공격 기울임만큼 넓힘(발밑 −12px, 아래 삐짐 ≤10px=5 world px) ② EN2 머리 구멍 검사는 새 4포즈 시트에서 머리 무게중심이 뿔 사이로 잡혀 ±3px 안 5×5 최대 불투명으로 판정 ③ SP0c 의 이미지 참조 수는 `index.html` 주석 예시(`vfx-skill1.png`, v3-1 부터 있던 주석)를 제외하고 셈.
+- 진짜 4프레임 걷기/휘두르기(이시스 #33)·흑마 도인 4포즈(#32)는 미도착 — 참조하지 않았습니다.
 
 ## 8. 남은 결정 사항 (한 실장)
-- 이 브랜치를 검수한 뒤 `main` 병합·Pages 배포(저는 push·merge 하지 않았습니다).
-- 보스 이름과 새 그림의 어울림(「대나무 도깨비 대장」=흑마 도인, 「흑룡 대마왕」=타락 흑기사)을 결정해 주세요 → PROPOSALS #2.
-- 2차 4종 cx 조정값(§3-1)을 유지할지 결정해 주세요.
+
+- 브랜치 `claude/task-0cc3bd0` 검수 → `main` 머지·Pages 배포(저는 push·merge 하지 않음).
+- 실기기(아이폰·안드로이드 태블릿)에서 타격 히트스톱 체감·발밑 이펙트 강도 확인.
