@@ -3828,12 +3828,16 @@ function getShopCatalog(){
   return S.owned.map(w=>[w,'owned']).concat(S.shop.map(w=>[w,'shop'])).map(([w,sec])=>{const lv=SAVE.owned[w.id]||0, price=weaponPrice(w.id), lc=lv&&lv<MAX_WLV?LEVEL_COST[lv+1]:null;
     return {id:w.id,name:w.name,price,owned:lv>0,lv,maxLv:MAX_WLV,levelCost:lc,canBuy:!lv&&SAVE.gold>=price,canLevel:!!lc&&SAVE.gold>=lc,equipped:SAVE.weapon===w.id,sec};});
 }
-/* v3-3 §2-3 고화질 무기 아이콘 PNG 12종 — WEAPONS 22종 중 아이콘이 있는 12종. 나머지 10종은 기존 벡터 drawWeaponIcon 폴백 */
+/* v3-3 §2-3 + v3-4 §4-4 고화질 무기 아이콘 PNG 24종 — WEAPONS 34종 중 아이콘이 있는 24종. 나머지 10종은 기존 벡터 drawWeaponIcon 폴백 */
 const WEAPON_ICON = {
   huashan:'./assets/wpn-huashan.png', cheonma:'./assets/wpn-cheonma.png', cheongryongdo:'./assets/wpn-cheongryongdo.png',
   yeouibong:'./assets/wpn-yeouibong.png', nunchaku:'./assets/wpn-nunchaku.png', wudang:'./assets/wpn-wudang.png',
   knightsword:'./assets/wpn-knightsword.png', arondight:'./assets/wpn-arondight.png', greatsword:'./assets/wpn-greatsword.png',
-  rapier:'./assets/wpn-rapier.png', ea:'./assets/wpn-ea.png', battleaxe:'./assets/wpn-battleaxe.png'
+  rapier:'./assets/wpn-rapier.png', ea:'./assets/wpn-ea.png', battleaxe:'./assets/wpn-battleaxe.png',
+  tagubong:'./assets/wpn-tagubong.png', ohodanmundo:'./assets/wpn-ohodanmundo.png', bingsimssanghwan:'./assets/wpn-bingsimssanghwan.png',
+  baekubuchae:'./assets/wpn-baekubuchae.png', bangcheonhwageuk:'./assets/wpn-bangcheonhwageuk.png', geomungo:'./assets/wpn-geomungo.png',
+  swaegeom:'./assets/wpn-swaegeom.png', pangwanpil:'./assets/wpn-pangwanpil.png', cheolchu:'./assets/wpn-cheolchu.png',
+  singyeonggung:'./assets/wpn-singyeonggung.png', wollyun:'./assets/wpn-wollyun.png', bido:'./assets/wpn-bido.png'
 };
 const WICON = {};   // id → { img, ok, failed }
 let wiconT=0;
@@ -4289,7 +4293,7 @@ window.__game={
   /* v3-0 §3-9 */
   getGround, worldToScreen, getShopCatalog, openShop, closeShop, buyWeapon, levelUpWeapon, equipWeapon,
   addGold:n=>addGold(G,n), grantAllWeapons, getSkillLock(i){i=clamp(i|0,0,2); return {locked:isSkillLocked(G,i),needLv:skillLockLevel(i)};},
-  spriteSlots, addSpriteSlot, removeSpriteSlot, drawVfxSprite, drawEnemySprite, SPRITE_ENEMIES, SPRITE_VFX, SPRITE_OUTFITS,
+  spriteSlots, addSpriteSlot, removeSpriteSlot, drawVfxSprite, drawEnemySprite, SPRITE_ENEMIES, SPRITE_VFX, SPRITE_OUTFITS, SPRITE_SWING, swingFrameFor,   // v3-4 §3-1
   collectAllGold:()=>collectAllGold(G), FX_BUDGET, GROUND, BG_MOON, JUMP, pressJump:W=>pressJump(W||G), isPortraitScreen, groundScreenY, SHOP_PRICE, LEVEL_COST, GOLD_PER_ENEMY, GOLD_BOSS,
   /* v3-2 */
   HIT_FLASH, ENEMY_MOTION, COMBO_MOTION, enemyMotion, swingAngles, BG_SRC, BGIMG, LAYER_STATS, drawFigure,
