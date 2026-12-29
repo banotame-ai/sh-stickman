@@ -2744,7 +2744,9 @@ function updateSkill(W,dt){
         addFlash(W,hexA(ac,0.25),0.1); skDecor(W,w,sk,p.x+ca*sk.len*0.7,ey+sa*sk.len*0.7,k===n-1,'line');}}
       break; }
     case 'proj': if(cross(sk.at)){
-        W.shots.push({x:p.x+ca*20,y:p.y+sa*20,ang,spd:sk.speed,dist:0,max:sk.dist,wd:sk.width,look:sk.look,len:sk.len||40,set:W.ser++,w:id,t:0,dead:false,trailT:0,dmg:skillDmg(w,sk,W),hs:sk.hitstop,shake:sk.shake,ctx:W.fxCtx,slot:sk.slot,shape:S});
+        /* v3-4: 투사체 수 = hits − (radius 충격 1) — 기존 무기는 항상 1발(변경 0), 현월탄(hits 2·radius 없음)은 초승달 음파 2발(뒤따라 36px) */
+        const nShot=Math.max(1,sk.hits-(sk.radius?1:0));
+        for(let q=0;q<nShot;q++) W.shots.push({x:p.x+ca*(20-q*36),y:p.y+sa*(20-q*36),ang,spd:sk.speed,dist:0,max:sk.dist,wd:sk.width,look:sk.look,len:sk.len||40,set:W.ser++,w:id,t:0,dead:false,trailT:0,dmg:skillDmg(w,sk,W),hs:sk.hitstop,shake:sk.shake,ctx:W.fxCtx,slot:sk.slot,shape:S});
         logFx(id,'proj',ac,'skill'+(a.slot+1)+':'+S+':proj-'+sk.look);
         if(sk.radius){skillHit(W,shape('circle',p.x,p.y,{r:sk.radius}),true); fxRing(W,w,{x:p.x,y:p.y,r:16,r2:sk.radius,wd:9,life:0.4,c:ac,c2:c2,tag:S+':quake'}); skDecor(W,w,sk,p.x,p.y-10,false,'quake');}
         addShake(W,sk.shake*0.6,0.15);}

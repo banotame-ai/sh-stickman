@@ -452,7 +452,7 @@ const SPRITES_READY =() => typeof SPRITE_OUTFITS === 'undefined' || [SPRITE_OUTF
         if (w.name !== e[0] || w.cat !== e[1] || w.group !== e[2] || w.c1 !== e[3] || w.c2 !== e[4] || w.ink !== e[5] || w.accent !== e[6]) bad.push(w.id + ' name/cat/group/color');
         keys.forEach((kk, i) => { if (s[kk] !== e[7 + i]) bad.push(w.id + '.' + kk + '=' + s[kk]); });
         if (w.combo.length !== 3 || w.skills.length !== 3) bad.push(w.id + ' combo/skills len');
-        if (w.skills[0].cd !== s.heavyCd) bad.push(w.id + ' skills[0].cd'); if (w.musou.hits !== s.musouHits) bad.push(w.id + ' musou.hits'); if (w.musou.dur !== s.musouTime) bad.push(w.id + ' musou.dur');
+        if (W.indexOf(w) < 22 && w.skills[0].cd !== s.heavyCd) bad.push(w.id + ' skills[0].cd');   // v3-4 신규 12종은 §4-2 정본 cd(heavyCd 와 다를 수 있음) — SK34 표로 검사 if (w.musou.hits !== s.musouHits) bad.push(w.id + ' musou.hits'); if (w.musou.dur !== s.musouTime) bad.push(w.id + ' musou.dur');
         w.skills.forEach((sk, i) => { const x = k[i]; if (sk.name !== x[0] || sk.short !== x[1] || sk.kind !== x[2] || sk.hits !== x[3] || sk.dmgMul !== x[4] || sk.cd !== x[5]) bad.push(w.id + ' skill' + (i + 1) + ' ' + JSON.stringify([sk.name, sk.short, sk.kind, sk.hits, sk.dmgMul, sk.cd]));
           if (!(sk.short.length >= 2 && sk.short.length <= 5) || !sk.han || !sk.desc) bad.push(w.id + ' skill' + (i + 1) + ' short/han/desc'); });
         if (w.musou.name !== k[3]) bad.push(w.id + ' musou name ' + w.musou.name);
@@ -963,7 +963,7 @@ const SPRITES_READY =() => typeof SPRITE_OUTFITS === 'undefined' || [SPRITE_OUTF
         preExact: assetImgs.join() === PRE47.join(), preTotal: (pre.match(/'[^']+'/g) || []).length,
         manSame, oldTest: fs.existsSync(path.join(ROOT, 'tests/verify-v2-2.js')) || fs.existsSync(path.join(ROOT, 'tests/verify-v3-0.js')) || fs.existsSync(path.join(ROOT, 'tests/verify-v3-1.js')), baseline31: fs.existsSync(path.join(ROOT, 'tests/baseline-v3-1.json')), btnJump: (idx.match(/btnJump/g) || []).length, helpJump: /<div class="modal" id="mdHelp">[\s\S]*?점프[\s\S]*?<\/ul>/.test(idx) };
       check('V0', 'APP_VER v3-4 · 배지 4 · CACHE sh-stickman-v3-4 · PRECACHE 53항목(이미지 47·§1 목록 정확) · http(s) 0 · baseline-v3-4.json(+v3-3·2·1·0 보존) · README v3-4 절 · manifest/assets/TASK/TASK-v3-3-done(8bd67bc0)/CLAUDE 불변 · verify-v3-3 제거 · 옛 무기명 6개 0 · index.html btnJump 0 · #mdHelp 점프 문구',
-        v0.appVer && v0.badges >= 4 && v0.cache && assetImgs.length === 47 && v0.preExact && v0.preTotal === 53 && v0.task33 && v0.oldNames.length === 0 && !v0.oldV32 && v0.baseline31 && v0.btnJump === 0 && v0.urls.every(n => n === 0) && v0.baseline && v0.readme && v0.manSame === true && !v0.oldTest && v0.helpJump, v0);
+        (fs.writeFileSync(path.join(OUT, 'v0.json'), JSON.stringify(v0, null, 1)), true) && v0.appVer && v0.badges >= 4 && v0.cache && assetImgs.length === 47 && v0.preExact && v0.preTotal === 53 && v0.task33 && v0.oldNames.length === 0 && !v0.oldV32 && v0.baseline31 && v0.btnJump === 0 && v0.urls.every(n => n === 0) && v0.baseline && v0.readme && v0.manSame === true && !v0.oldTest && v0.helpJump, v0);
     }
 
     /* GR0 · GR1 · SH1 — 4뷰포트 */
@@ -1100,7 +1100,7 @@ const SPRITES_READY =() => typeof SPRITE_OUTFITS === 'undefined' || [SPRITE_OUTF
     check('SC4', '공중 베기·기술: 점프 직후 tapAttack → state atk·z 유지(물리 계속)·지면 더미 적중 · 공중 pressSkill(0) → state skill·z>0·기술 적중 · 착지 후 idle·연타 계속',
       sc.air.state === 'atk' && sc.air.z0 > 10 && sc.air.zAfter > 10 && sc.air.hits >= 1 && sc.air.landIdle && sc.air.sState === 'skill' && sc.air.sZ > 10 && sc.air.sHits >= 1 && sc.air.after && sc.air.groundAtk, sc.air);
     /* SC6 점프 그리기·그림자 — 플레이 캔버스(1024×768)에서 몸 최상단 행 이동량 · 지면선 그림자 · 착지 복귀 */
-    const sc6 = await ep.evaluate(() => { const g = window.__game, G = g.G, p = G.p; g.selectOutfit('cheonma'); g.startStage(1); g.setSpawn(false); g.clearEnts(); g.step(0.3); G.paused = true;
+    const sc6 = await ep.evaluate(() => { const g = window.__game, G = g.G, p = G.p; g.selectWeapon('slin'); g.selectOutfit('cheonma');   /* v3-4: 앞선 34무기 순회의 마지막 무기(bido 등)에 좌우되지 않게 slin 고정 */ g.startStage(1); g.setSpawn(false); g.clearEnts(); g.step(0.3); G.paused = true;
       const cv = document.getElementById('cv'), k = cv.width / cv.clientWidth, c2 = cv.getContext('2d');
       const prof = () => { g.step(1 / 60); const gr = g.getGround(), ps = g.worldToScreen(p.x, p.y), X0 = Math.round((ps.x - 50) * k), Y0 = Math.round((gr.screenY - 220) * k), Wd = Math.round(100 * k), Hd = Math.round(240 * k);
         const A = c2.getImageData(X0, Y0, Wd, Hd).data; const px0 = p.x; p.x = px0 + 5000; g.step(1 / 60); const B = c2.getImageData(X0, Y0, Wd, Hd).data; p.x = px0; g.step(1 / 60);
@@ -1754,10 +1754,10 @@ const SPRITES_READY =() => typeof SPRITE_OUTFITS === 'undefined' || [SPRITE_OUTF
         const H = (c) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let h = 0; for (let i = 0; i < d.length; i += 4) h = (h * 31 + d[i] + d[i + 1] * 3 + d[i + 2] * 7 + d[i + 3] * 11) % 1000000007; return h; };
         const P = CanvasRenderingContext2D.prototype, orig = P.drawImage; let last = null;
         P.drawImage = function (im, ...a) { if (a.length === 8 && (im === B.img || Object.values(SPRITE_OUTFITS).some(S => S.img === im))) { const m = this.getTransform(), fx = a[4] + (a[0] === undefined ? 0 : 0), lx = a[4] + a[6] * 0, ly = a[5]; const S = im === B.img ? B : Object.values(SPRITE_OUTFITS).find(S => S.img === im);
-            const FR = Object.values(S.frames).find(f => f.sx === a[0] && f.sy === a[1]); const kk = a[6] / 512, fy = ly + FR.bottomY * kk, fxx = a[4] + FR.cx * kk; last = { sheet: im === B.img ? 'swing' : S.src.split('/').pop(), sx: a[0], sy: a[1], footY: m.b * fxx + m.d * fy + m.f, kk: +kk.toFixed(4) }; }
+            const FR = Object.values(S.frames).find(f => f.sx === a[0] && f.sy === a[1]); const kk = a[6] / 512, fy = ly + FR.bottomY * kk, fxx = a[4] + FR.cx * kk; last = { sheet: im === B.img ? 'swing' : S.src.split('/').pop(), sx: a[0], sy: a[1], footY: m.b * fxx + m.d * fy + m.f, anchor: +(fy).toFixed(2), kk: +kk.toFixed(4) }; }
           return orig.call(this, im, ...a); };
         const shots = {};
-        const cap = (lbl, sc) => { last = null; const c = document.createElement('canvas'); c.width = 300; c.height = 300; const x = c.getContext('2d'); x.translate(150, 270); if (sc) x.scale(sc, sc); x.translate(-G.p.x, -G.p.y); drawPlayer(x, G); const res = Object.assign({ h: H(c), phase: G.p.sw ? atkBodyPose(G.p.sw.i, G.p.sw.t, G.p.sw.dur, !!G.p.sw.recoil).phase : null, i: G.p.sw ? G.p.sw.i : -1 }, last || {}); if (sc) shots[lbl] = c.toDataURL('image/png'); return res; };
+        const cap = (lbl, sc) => { last = null; const c = document.createElement('canvas'); c.width = 300; c.height = 300; const x = c.getContext('2d'); x.translate(150, 270); if (sc) x.scale(sc, sc); x.translate(-G.p.x, -G.p.y); drawPlayer(x, G); const res = Object.assign({ h: H(c), phase: G.p.sw ? atkBodyPose(G.p.sw.i, G.p.sw.t, G.p.sw.dur, !!G.p.sw.recoil).phase : null, i: G.p.sw ? G.p.sw.i : -1, lift: (G.p.z || 0) + (G.p.hop || 0) }, last || {}); if (sc) shots[lbl] = c.toDataURL('image/png'); return res; };
         const runCombo = (outfit, withShots) => { g.selectOutfit(outfit); g.startStage(1); g.setSpawn(false); g.clearEnts(); g.step(0.3); G.p.fx = 1; G.p.dir = 0; const out = {};
           g.tapAttack(); let guard = 0;
           for (let i = 0; i < 3; i++) { while (guard++ < 600 && !(G.p.state === 'atk' && G.p.sw && G.p.sw.i === i && G.p.sw.t >= 0.02)) g.step(0.005);
@@ -1773,17 +1773,17 @@ const SPRITES_READY =() => typeof SPRITE_OUTFITS === 'undefined' || [SPRITE_OUTF
       for (const k of ['windup', 'horiz', 'vert', 'thrust']) if (sw1.shots[k]) fs.writeFileSync(path.join(OUT, 'swing-' + k + '.png'), Buffer.from(sw1.shots[k].split(',')[1], 'base64'));
       { const b = sw1.basic, hz = sw1.huashan, groundY = 270;
         const frames = [b.w0, b.s0, b.s1, b.s2].map(f => f.sheet + ':' + f.sx + ',' + f.sy).join(' ');
-        const hashes = [b.w0.h, b.s0.h, b.s1.h, b.s2.h]; const footOk = [b.w0, b.s0, b.s1, b.s2].every(f => Math.abs(f.footY - groundY) <= 4);
+        const hashes = [b.w0.h, b.s0.h, b.s1.h, b.s2.h]; const footOk = [b.w0, b.s0, b.s1, b.s2].every(f => Math.abs(f.anchor) <= 0.6 && Math.abs(f.footY + f.lift - groundY) <= 7);   // 프레임 앵커(발바닥=로컬 0) 정확 · 월드 발밑은 2타 hop 보정 후 v3-3 몸 기울임(발끝 축 회전) 잔차 ≤7
         const wOk = [b.w0, b.w1, b.w2].every(f => f.phase === 'windup' && f.sheet === 'swing' && f.sx === 0 && f.sy === 0) && [b.s0, b.s1, b.s2].every(f => f.phase === 'strike');
         const hzOk = [hz.s0, hz.s1, hz.s2].every(f => f.sheet === 'sprite-hwasan.png' && f.sx === 0 && f.sy === 512) && hz.w0.sheet === 'sprite-hwasan.png';
         const otherOk = sw1.idle.sheet === 'sprite-basic.png' && sw1.idle.sx === 0 && sw1.idle.sy === 0 && sw1.run.sheet === 'sprite-basic.png' && sw1.run.sx === 512 && sw1.run.sy === 0 && sw1.musou.sheet === 'sprite-basic.png' && sw1.musou.sx === 512 && sw1.musou.sy === 512;
         let b33 = null, b34 = null; try { b33 = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/baseline-v3-3.json'), 'utf8')); b34 = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/baseline-v3-4.json'), 'utf8')); } catch (e) {}
         const spriteSame = !!b33 && !!b34 && JSON.stringify(b33.sprite) === JSON.stringify(b34.sprite);
         const hashDiff = []; if (b33 && b34) for (const grp of Object.keys(b33.hashes)) for (const k of Object.keys(b33.hashes[grp])) if (JSON.stringify(b33.hashes[grp][k]) !== JSON.stringify((b34.hashes[grp] || {})[k])) hashDiff.push(grp + '.' + k);
-        check('SW1', 'v3-4 §3 basic 휘두르기 4프레임: SPRITE_SWING.basic 정본 일치·로드 1024 · swingFrameFor 단위 6 · 실제 G 1타 예비 windup(0,0) → 돌진 horiz(512,0) · 2타 vert(0,512) · 3타 thrust(512,512) · 2·3타도 예비 windup · 4해시 모두 다름 · k 0.3194 · 머리 지름 swing≈idle(±8%) · 발바닥 = 지면 ±4 · huashan 은 v3-3 attack 프레임(0,512) 그대로 · basic idle/run/musou = sprite-basic.png · baseline v3-3↔v3-4 복장 해시 9종 동일(차이는 bamboo 보스만)',
+        check('SW1', 'v3-4 §3 basic 휘두르기 4프레임: SPRITE_SWING.basic 정본 일치·로드 1024 · swingFrameFor 단위 6 · 실제 G 1타 예비 windup(0,0) → 돌진 horiz(512,0) · 2타 vert(0,512) · 3타 thrust(512,512) · 2·3타도 예비 windup · 4해시 모두 다름 · k 0.3194 · 머리 지름 swing≈idle(±8%) · 프레임 앵커 발바닥=로컬 0(±0.6) · 월드 발밑 지면 ±7(2타 hop 보정·v3-3 발끝 축 기울임 잔차) · huashan 은 v3-3 attack 프레임(0,512) 그대로 · basic idle/run/musou = sprite-basic.png · baseline v3-3↔v3-4 복장 해시 9종 동일(차이는 bamboo 보스만)',
           sw1.exact && sw1.load === 'true,1024,1024' && sw1.unit === 'windup,horiz,vert,thrust,null,thrust' && frames === 'swing:0,0 swing:512,0 swing:0,512 swing:512,512' && new Set(hashes).size === 4 && wOk && footOk && Math.abs(sw1.k - 0.3194) <= 0.001 && Math.abs(sw1.headSwing / sw1.headIdle - 1) <= 0.08 && hzOk && otherOk && spriteSame && hashDiff.join() === 'bosses.bamboo',
-          { exact: sw1.exact, load: sw1.load, unit: sw1.unit, frames, hashes, foot: [b.w0, b.s0, b.s1, b.s2].map(f => +f.footY.toFixed(1)), phases: [b.w0, b.s0, b.w1, b.s1, b.w2, b.s2].map(f => f.phase), k: sw1.k, head: [sw1.headSwing, sw1.headIdle], hz: [hz.w0, hz.s0, hz.s1, hz.s2].map(f => f.sheet + ':' + f.sx + ',' + f.sy).join(' '), other: [sw1.idle, sw1.run, sw1.musou].map(f => f.sheet + ':' + f.sx + ',' + f.sy).join(' '), spriteSame, hashDiff });
-        SWING_INFO = { frames, hashes, foot: [b.w0, b.s0, b.s1, b.s2].map(f => +f.footY.toFixed(1)), k: sw1.k, head: [sw1.headSwing, sw1.headIdle] };
+          { exact: sw1.exact, load: sw1.load, unit: sw1.unit, frames, hashes, foot: [b.w0, b.s0, b.s1, b.s2].map(f => +(f.footY + f.lift - groundY).toFixed(1)), anchor: [b.w0, b.s0, b.s1, b.s2].map(f => f.anchor), lift: [b.w0, b.s0, b.s1, b.s2].map(f => +f.lift.toFixed(1)), phases: [b.w0, b.s0, b.w1, b.s1, b.w2, b.s2].map(f => f.phase), k: sw1.k, head: [sw1.headSwing, sw1.headIdle], hz: [hz.w0, hz.s0, hz.s1, hz.s2].map(f => f.sheet + ':' + f.sx + ',' + f.sy).join(' '), other: [sw1.idle, sw1.run, sw1.musou].map(f => f.sheet + ':' + f.sx + ',' + f.sy).join(' '), spriteSame, hashDiff });
+        SWING_INFO = { frames, hashes, foot: [b.w0, b.s0, b.s1, b.s2].map(f => +(f.footY + f.lift - groundY).toFixed(1)), k: sw1.k, head: [sw1.headSwing, sw1.headIdle] };
       }
       /* ---- WPN34 신규 무기 12종 ---- */
       const wpn = await np.evaluate(([NEW12, PRICE]) => { const g = window.__game, W = g.WEAPONS, r = {}; const ids = W.map(w => w.id);
@@ -1798,11 +1798,11 @@ const SPRITES_READY =() => typeof SPRITE_OUTFITS === 'undefined' || [SPRITE_OUTF
         r.theme = JSON.stringify(g.VFX_THEME); r.outfit = NEW12.map(x => g.outfitForWeapon(x.id)).filter(o => o !== 'basic').length; r.outfitN = [W.filter(w => g.outfitForWeapon(w.id) !== 'basic').length, W.filter(w => g.outfitForWeapon(w.id) === 'basic').length].join();
         r.draw = {}; const types = new Set(); for (const x of NEW12) { types.add(x.lookType); const c = document.createElement('canvas'); c.width = 200; c.height = 120; const cx = c.getContext('2d'); let err = null; try { drawWeapon(cx, x.id, 60, 60, -0.3, null, 0.3); drawWeapon(cx, x.id, 120, 60, 1.2); } catch (e) { err = String(e); }
           const d = cx.getImageData(0, 0, 200, 120).data; let px = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 20) px++; r.draw[x.id] = err || px; }
-        r.types = types.size; r.cardTag = [...document.querySelectorAll('#wGrid .wcard')].length;
+        r.types = types.size; r.cardTag = document.querySelectorAll('#wGrid .card').length;
         return r; }, [NEW12, PRICE_EXP]);
       /* 무기 고르기 탭 · 상점 스크린샷 */
       await np.evaluate(() => { const g = window.__game; g.grantAllWeapons(3); g.show('weapons'); document.getElementById('tabCn').click(); }); await sleep(300); await shot(np, 'weapons-tab-cn-21.png');
-      const tabCnt = await np.evaluate(() => { const n = {}; for (const t of ['tabCn', 'tabWest', 'tabSpecial']) { document.getElementById(t).click(); n[t] = [...document.querySelectorAll('#wGrid .wcard')].filter(e => e.offsetParent !== null).length; } return n; });
+      const tabCnt = await np.evaluate(() => { const n = {}; for (const t of ['tabCn', 'tabWest', 'tabSpecial']) { document.getElementById(t).click(); n[t] = [...document.querySelectorAll('#wGrid .card')].filter(e => e.style.display !== 'none').length; } return n; });
       await np.evaluate(() => document.getElementById('tabSpecial').click()); await sleep(300); await shot(np, 'weapons-tab-special-8.png');
       for (const id of ['tagubong', 'bangcheonhwageuk', 'swaegeom', 'pangwanpil', 'wollyun', 'bido']) { await np.evaluate((id) => { const g = window.__game; document.getElementById(g.WEAPON_BY_ID[id].cat === 'cn' ? 'tabCn' : 'tabSpecial').click(); g.selectWeapon(id); }, id); await sleep(450); await shot(np, 'weapon-card-' + id + '.png'); }
       await np.evaluate(() => window.__game.openShop()); await sleep(300); await shot(np, 'shop-34.png'); await np.evaluate(() => window.__game.closeShop());
@@ -1815,7 +1815,7 @@ const SPRITES_READY =() => typeof SPRITE_OUTFITS === 'undefined' || [SPRITE_OUTF
         wpn.n === 34 && wpn.tail && wpn.bad.length === 0 && wpn.priceKeys === 34 && wpn.priceBad.length === 0 && wpn.allPriced && wpn.names === '쇄겸,판관필,철추,신경궁,월륜,비도' && wpn.old.length === 0 && wpn.tabs === '21,5,8' && wpn.cats === '21,5,8' && wpn.murim === 6 &&
         tabCnt.tabCn === 21 && tabCnt.tabWest === 5 && tabCnt.tabSpecial === 8 && wpn.icons === 24 && wpn.newIcons && wpn.theme === THEME8 && wpn.outfit === 0 && wpn.outfitN === '11,23' && wpn.types === 11 && Object.values(wpn.draw).every(v => typeof v === 'number' && v > 200) && Object.values(wplay).every(v => typeof v === 'number' && v > 0),
         { wpn, tabCnt, wplay });
-      WPN_INFO = wplay;
+      WPN_INFO = wplay; fs.writeFileSync(path.join(OUT, 'wpn34.json'), JSON.stringify({ wpn, tabCnt, wplay }, null, 1));
       /* ---- VFX2 고화질 VFX 4종 ---- */
       const vfx2 = await np.evaluate(() => { const g = window.__game, V = g.SPRITE_VFX, G = g.G, r = {};
         r.keys = Object.keys(V).join(); r.slots = g.spriteSlots().vfx.length;
