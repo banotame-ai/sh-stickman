@@ -77,6 +77,25 @@ text-shadow:0 0 2px #F6EEDC,0 0 6px #F6EEDC,0 0 14px rgba(246,238,220,.85),4px 4
   #scTitle.art #btnStart{min-height:64px;font-size:24px}
   #scTitle.art .tbtns .btn{min-height:56px;font-size:17px}
 }
+/* v3-4 §5 세로 폰 타이틀 보강 — 키아트 블러 배경 · 아래 가장자리 페이드 · 붉은 달빛 후광 카피 · 하단 스크림 (세로에서만) */
+#titleFill{display:none}
+#scTitle.art .tcopy{display:none}
+.tcopy{display:none}
+@media (orientation:portrait){
+  #scTitle.art #titleFill{display:block;position:absolute;inset:0;z-index:0;pointer-events:none;
+    background:url('./assets/title-keyart.jpg') center 36%/cover no-repeat;filter:blur(26px) brightness(.42) saturate(1.15);transform:scale(1.22)}
+  #scTitle.art #titleKeyart{z-index:1;-webkit-mask-image:linear-gradient(#000 78%,transparent 100%);mask-image:linear-gradient(#000 78%,transparent 100%)}
+  #scTitle.art #tcv{z-index:2}
+  #scTitle.art .tcopy{display:flex;position:absolute;z-index:2;left:0;right:0;top:calc(56.25vw + var(--sat) + 34px);
+    flex-direction:column;align-items:center;gap:6px;padding:0 16px;pointer-events:none;text-align:center}
+  #scTitle.art .tcopy::before{content:'';position:absolute;left:50%;top:50%;width:min(74vw,340px);aspect-ratio:1;transform:translate(-50%,-50%);
+    border-radius:50%;z-index:-1;background:radial-gradient(circle,rgba(200,50,31,.42),rgba(200,50,31,0) 68%)}
+  #scTitle.art .tcopy b{font-size:24px;font-weight:900;letter-spacing:2px;color:#FFE9A8;text-shadow:0 2px 0 #07080a,0 0 14px rgba(255,180,90,.55)}
+  #scTitle.art .tcopy span{font-size:15px;font-weight:800;letter-spacing:3px;color:#BFE0FF;text-shadow:0 1px 0 #07080a,0 2px 6px rgba(0,0,0,.8)}
+  #scTitle.art::after{content:'';position:absolute;left:0;right:0;bottom:0;height:34%;z-index:1;pointer-events:none;
+    background:linear-gradient(rgba(7,10,34,0),rgba(7,10,34,.9) 70%)}
+  #scTitle.art .tbtns,#scTitle.art .vb{z-index:3}
+}
 /* ===== weapons ===== */
 #scWeapons{flex-direction:column;padding:calc(6px + var(--sat)) calc(8px + var(--sar)) calc(6px + var(--sab)) calc(8px + var(--sal));gap:6px}
 .whead{display:flex;align-items:center;gap:8px;flex:0 0 auto}
@@ -313,18 +332,20 @@ background:radial-gradient(circle,rgba(255,255,255,.10),rgba(20,24,48,.55) 70%);
 <canvas id="cv"></canvas>
 
 <section id="scTitle" class="screen on">
+  <div id="titleFill" aria-hidden="true"></div>
   <img id="titleKeyart" src="./assets/title-keyart.jpg" alt="" aria-hidden="true" draggable="false">
   <canvas id="tcv"></canvas>
   <div class="tleft">
-    <div class="logo">졸라맨 무쌍<span class="seal">墨</span><small>먹선 무협 · 22무기 66기술</small></div>
+    <div class="logo">졸라맨 무쌍<span class="seal">墨</span><small>먹선 무협 · 34무기 102기술</small></div>
   </div>
+  <div class="tcopy" aria-hidden="true"><b>먹선이 춤추는 무림</b><span>34무기 · 102기술</span></div>
   <div class="tbtns">
     <button class="btn main" id="btnStart">▶ 출격</button>
     <button class="btn sm shopb" id="btnShopTitle">🛒 무기 상점</button>
     <div class="row"><button class="btn sm" id="btnHelp">📖 놀이 방법</button><button class="btn sm" id="btnSettings">⚙ 설정</button></div>
     <button class="btn sm" id="btnInstall">📲 앱 설치</button>
   </div>
-  <div class="vb" id="verBadge">v3-3</div>
+  <div class="vb" id="verBadge">v3-4</div>
 </section>
 
 <section id="scWeapons" class="screen inkbg">
@@ -332,9 +353,9 @@ background:radial-gradient(circle,rgba(255,255,255,.10),rgba(20,24,48,.55) 70%);
   <div class="wbody">
     <div class="wleft">
       <div class="tabs">
-        <button class="tab on" id="tabCn" data-cat="cn">중국 무협<small>15</small></button>
+        <button class="tab on" id="tabCn" data-cat="cn">중국 무협<small>21</small></button>
         <button class="tab" id="tabWest" data-cat="west">서양 전설 무구<small>5</small></button>
-        <button class="tab" id="tabSpecial" data-cat="special">특수 무기<small>2</small></button>
+        <button class="tab" id="tabSpecial" data-cat="special">특수 무기<small>8</small></button>
       </div>
       <div id="wGrid"></div>
     </div>
@@ -359,7 +380,7 @@ background:radial-gradient(circle,rgba(255,255,255,.10),rgba(20,24,48,.55) 70%);
     <div id="oGrid"></div>
     <div class="ohint">무기를 바꾸면 그 무기에 맞는 복장으로 자동으로 갈아입어요. 직접 고르면 그 복장으로 유지돼요.</div>
   </div>
-  <div class="vb vbw">v3-3</div>
+  <div class="vb vbw">v3-4</div>
 </section>
 
 <section id="scStages" class="screen inkbg">
@@ -367,11 +388,11 @@ background:radial-gradient(circle,rgba(255,255,255,.10),rgba(20,24,48,.55) 70%);
   <div id="stCards"></div>
   <div class="seg" id="diffSeg"><button data-d="easy">수호 쉬움</button><button data-d="normal">일반</button><button data-d="hard">도전</button></div>
   <div id="stMsg">앞 스테이지를 먼저 깨요!</div>
-  <div class="vb vbs">v3-3</div>
+  <div class="vb vbs">v3-4</div>
 </section>
 
 <section id="scPlay" class="screen">
-  <div class="hud" id="hudL"><div id="hpHearts"></div><div id="hudStage">스테이지 1</div><div id="hudGold">🪙 0</div><div class="vb" id="verBadgePlay">v3-3</div></div>
+  <div class="hud" id="hudL"><div id="hpHearts"></div><div id="hudStage">스테이지 1</div><div id="hudGold">🪙 0</div><div class="vb" id="verBadgePlay">v3-4</div></div>
   <div class="hud" id="hudC"><div id="hudWave">1-1 / 4</div><div id="bossBar"><div id="bossName">보스</div><div id="bossHp"><i></i><u style="left:66%"></u><u style="left:33%"></u></div></div></div>
   <div class="hud" id="hudR"><div id="hudCombo">0 연타!</div><button id="btnPause" aria-label="일시정지">⏸</button></div>
   <div id="banner"></div><div id="smallBanner"></div>
@@ -454,9 +475,9 @@ background:radial-gradient(circle,rgba(255,255,255,.10),rgba(20,24,48,.55) 70%);
 <script>
 'use strict';
 /* =========================================================
-   ① 상수 · 데이터 (WEAPONS 22 · 66기술 · OUTFITS 9 · STAGES · DIFF · ENEMY)
+   ① 상수 · 데이터 (WEAPONS 34 · 102기술 · OUTFITS 9 · STAGES · DIFF · ENEMY)
    ========================================================= */
-const APP_VER='v3-3';
+const APP_VER='v3-4';
 const SAVE_KEY='stickmanMusou_v1';
 const TAU=Math.PI*2, D2R=Math.PI/180;
 const INKC='#14161f', INK2='#0E1220', HILITE='#3C4666';
@@ -732,7 +753,152 @@ const WEAPONS_RAW=[
  musou:M('묠니르 천둥폭풍','Mjolnir Storm','thunder',[[0,0.86,'axeSpin',1]],'mjolnir-thunderstorm'),
  dash:D('버서커 스텝','Berserker Step','bolt','황금 번개 발자국과 대지 균열을 남기며 돌진해요.'),
  sfx:{swing:[200,0.8,0.4,0.5,0.7],hit:[80,0.35,'chop'],skill:[[55,0.9,'thunder'],[180,0.6,'chop'],[45,1.2,'thunder']],musou:[110,147,165,220,294],parry:null},
- pose:{idle:'도끼 어깨에'},aimArc:140}
+ pose:{idle:'도끼 어깨에'},aimArc:140},
+/* v3-4 §4-2 신규 무기 12종 — 문파·세가 6(cn/murim) + 특수 6(special). 확정명: 쇄겸·판관필·철추·신경궁·월륜·비도 */
+{id:'tagubong',cat:'cn',group:'murim',name:'타구봉법',weaponName:'타구봉',sect:'개방',c1:'#A8E04A',c2:'#6B4A1E',ink:'#E2FF9C',accent:'#B6F04A',
+ desc:'대나무 마디가 우글우글한 개방의 보물 봉! 휙휙 돌리면 황금 용이 촤악 솟아올라요.',
+ stats:{reach:130,comboTime:0.85,power:1.05,heavyCd:4.5,musouHits:24,musouTime:2.6,musouR:175},
+ look:{type:'tagubong',len:84},spark:'leaf',idle:{ang:-1.9,pose:'staff'},
+ combo:[C('앞찌르기','thrust','thrust','staffline',{arc:40}),C('크게 휘두르기','arc','sweep','arc',{arc:140}),C('땅 쿵 내려찍기','slam','slam','groundring',{arc:70,ring:80})],
+ skills:[K('타구 한방','打狗一棒','타구한방','extend',1,2.1,4.5,{len:230,width:30},'bamboo-staff-extend','초록 대나무 봉이 쭉 늘어나 멀리 있는 적을 콕 찔러요.'),
+  K('개방 연환봉','丐幫連環棒','연환봉','arc',5,0.9,6.0,{reach:140,arc:120},'beggar-ring-5','봉이 다섯 번 빙글빙글 돌며 초록 고리를 그려요.'),
+  K('항룡 십팔봉','降龍十八棒','항룡봉','spin',10,0.8,10.0,{radius:175},'dragon-coil-10','봉을 휘두를 때마다 황금 용이 용솟음쳐요!')],
+ musou:M('개방 용왕난무','丐幫龍王亂舞','dragon',[[0,0.86,'rush',1]],'beggar-dragon-storm'),
+ dash:D('도화보','桃花步','leaf','대나무 잎사귀 발자국과 초록 바람을 남기며 사뿐히 움직여요.'),
+ sfx:{swing:[520,1.0,0.3,0.45,0.6],hit:[480,0.3,'wood'],skill:[[300,0.7,'wood'],[520,0.5,'wind'],[240,0.9,'growl']],musou:[262,330,392,523,659],parry:null},
+ pose:{idle:'봉 비스듬히'},aimArc:120},
+{id:'ohodanmundo',cat:'cn',group:'murim',name:'오호도',weaponName:'오호단문도',sect:'하북팽가',c1:'#FF8A2A',c2:'#3A1A0A',ink:'#FFC04D',accent:'#FFA033',
+ desc:'호랑이 줄무늬가 번쩍이는 넓은 도! 내려칠 때마다 불꽃 호랑이가 포효해요.',
+ stats:{reach:118,comboTime:1.05,power:1.25,heavyCd:5.5,musouHits:16,musouTime:2.6,musouR:175},
+ look:{type:'saber',len:72,w:15},spark:'ember',idle:{ang:-1.9,pose:'pole'},
+ combo:[C('호랑이 사선 베기','arc','slash-down','steel',{arc:120}),C('역 사선 베기','arc','slash-up','steel',{arc:120}),C('호랑이 내려치기','slam','slam','crack',{arc:80,ground:true})],
+ skills:[K('맹호일도','猛虎一刀','맹호일도','arcRing',2,2.1,5.5,{reach:155,arc:150,radius:115},'tiger-claw-arc','불꽃 호랑이 발톱 같은 주황 참격이 휙 휙!'),
+  K('호랑이 돌진','虎跑斬','호랑돌격','dashLine',4,1.0,6.5,{dist:150,len:170,width:34,invT:0.2},'tiger-dash-4','불꽃 호랑이처럼 앞으로 달려가며 네 번 베어요.'),
+  K('오호난무','五虎亂舞','오호난무','spin',9,0.8,10.0,{radius:175},'five-tiger-storm','다섯 마리 불꽃 호랑이가 빙글빙글 돌며 달려들어요!')],
+ musou:M('하북 맹호폭풍','河北猛虎暴風','ringsFire',[[0,0.86,'rush',1]],'hebei-tiger-storm'),
+ dash:D('호보','虎步','flame','불꽃 호랑이 발자국을 남기며 성큼 뛰어요.'),
+ sfx:{swing:[180,0.9,0.4,0.5,0.7],hit:[90,0.35,'chop'],skill:[[70,1.0,'roar'],[110,0.6,'thud'],[65,1.1,'roar']],musou:[110,147,196,262,330],parry:null},
+ pose:{idle:'도의 날을 앞세우기'},aimArc:120},
+{id:'bingsimssanghwan',cat:'cn',group:'murim',name:'빙심환무',weaponName:'빙심 쌍환',sect:'설산 빙궁',c1:'#8FE3FF',c2:'#2F6BFF',ink:'#D6F6FF',accent:'#A9ECFF',
+ desc:'서리 결정이 달린 하늘얼음 쌍환! 두 고리를 휙휙 돌리면 얼음가루가 눈처럼 흩날려요.',
+ stats:{reach:95,comboTime:0.70,power:1.00,heavyCd:4.5,musouHits:26,musouTime:2.4,musouR:170},
+ look:{type:'ringblade',len:30,blades:5,pair:true},spark:'ring',idle:{ang:0.4,pose:'nun'},
+ combo:[C('고리 횡베기','arc','swing','ringsmall',{arc:120}),C('회전 2연','spin','spin','ringsmall',{arc:360,multi:2}),C('얼음 고리 찍기','slam','slam','ring',{arc:80,ring:70})],
+ skills:[K('빙심 일환','冰心一環','빙심일환','proj',1,2.0,4.5,{dist:250,width:46,speed:640,look:'frostring'},'frost-ring-proj','하늘얼음 고리가 얼음가루를 끌며 멀리 날아가요.'),
+  K('쌍환 회오리','雙環回輪','쌍환회전','spin',4,1.0,6.0,{radius:135},'frost-swirl-4','두 고리가 얼음 회오리를 만들며 네 번 돌아요.'),
+  K('빙심 폭풍','冰心暴風','빙심폭풍','spin',10,0.75,10.0,{radius:175},'frost-petal-10','얼음꽃 열 송이가 터지며 눈보라가 몰아쳐요!')],
+ musou:M('빙심 천지빙결','冰心天地氷結','windRings',[[0,0.86,'rings8',1]],'frost-heart-storm'),
+ dash:D('빙설보','氷雪步','moon','얼음꽃 발자국과 반짝 눈가루를 남기며 미끄러져요.'),
+ sfx:{swing:[2200,2.6,0.14,0.3,1.4],hit:[2600,0.25,'glass'],skill:[[1568,0.4,'chime'],[2093,0.35,'glass'],[1175,0.8,'glass']],musou:[523,659,784,1047,1319],parry:null},
+ pose:{idle:'두 고리 어깨 옆에'},aimArc:120},
+{id:'baekubuchae',cat:'cn',group:'murim',name:'백우선술',weaponName:'백우부채',sect:'도사(道士)',c1:'#F4F7FF',c2:'#3B5BDB',ink:'#FFFFFF',accent:'#BFD4FF',
+ desc:'새하얀 학 깃으로 만든 부채! 부채를 펼치면 태극 바람과 칼바람이 휘몰아쳐요.',
+ stats:{reach:105,comboTime:0.95,power:1.05,heavyCd:5.0,musouHits:20,musouTime:2.6,musouR:175},
+ look:{type:'fan',len:46},spark:'star',idle:{ang:-0.6,pose:'guard'},
+ combo:[C('부채 바람 베기','arc','sweep','cloud',{arc:120}),C('역 바람 베기','arc','sweep2','cloud',{arc:120}),C('부채 찌르기','thrust','thrust','line',{arc:40})],
+ skills:[K('갈풍','葛風','갈풍','proj',2,1.6,4.5,{dist:230,width:70,speed:560,radius:110,look:'windblade'},'white-wind-orb','하얀 바람 칼날 두 개가 부채를 펼치며 날아가요.'),
+  K('팔괘진','八卦陣','팔괘진','nova',3,1.1,6.5,{reach:150,radius:140},'bagua-3','땅에 팔괘 태극 무늬 세 개가 차례로 퍼져요.'),
+  K('백우 태풍','白羽颱風','백우태풍','spin',10,0.75,10.0,{radius:175},'white-feather-storm','하얀 깃털 태풍이 휘몰아치며 열 번 베어요!')],
+ musou:M('학익선풍진','鶴翼扇風陣','taiji',[[0,0.4,'circleL',1],[0.42,0.45,'circleR',1]],'crane-feather-array'),
+ dash:D('풍려보','風履步','cloud2','구름 발자국과 하얀 깃털을 남기며 바람처럼 움직여요.'),
+ sfx:{swing:[1100,2.0,0.22,0.35,1.2],hit:[880,0.3,'wind'],skill:[[660,0.7,'wind'],[880,0.5,'chime'],[520,0.9,'wind']],musou:[392,494,587,784,988],parry:null},
+ pose:{idle:'부채 펼쳐 들기'},aimArc:110},
+{id:'geomungo',cat:'cn',group:'murim',name:'거문현음',weaponName:'거문고',sect:'음률(音律)',c1:'#E8B066',c2:'#7A2E1A',ink:'#FFE9B8',accent:'#FFC76B',
+ desc:'여섯 줄에서 먹빛 음파가 울려 퍼지는 신비한 거문고! 연주하면 별가루가 흩날려요.',
+ stats:{reach:110,comboTime:1.00,power:1.10,heavyCd:5.5,musouHits:20,musouTime:3.0,musouR:190},
+ look:{type:'zither',len:58},spark:'star',idle:{ang:-0.5,pose:'guard'},
+ combo:[C('줄 튕기기','arc','sweep','soundwave',{arc:120}),C('역 튕기기','arc','sweep2','soundwave',{arc:120}),C('큰 음파 베기','arc','slam','soundring',{arc:90,ring:70})],
+ skills:[K('초현일성','初絃一聲','초현일성','line',2,1.6,4.5,{len:240,width:46},'sound-wave-2','거문고 줄이 울리며 음파 두 줄기가 쭉 뻗어요.'),
+  K('현월탄','絃月彈','현월탄','proj',2,1.5,5.5,{dist:240,width:56,speed:600,look:'soundmoon'},'crescent-sound-2','초승달 모양 음파 두 개가 날아가요.'),
+  K('봉황 육현무','鳳凰六絃舞','육현무','spin',10,0.8,10.0,{radius:185},'phoenix-string-10','여섯 줄에서 봉황 음파가 쏟아지며 빙글빙글 돌아요!')],
+ musou:M('천지현음곡','天地絃音曲','moon8',[[0,0.65,'eight',3],[0.68,0.18,'moon3',1]],'heavenly-zither'),
+ dash:D('음률보','音律步','star','먹빛 음표 발자국과 별가루를 남기며 흐르듯 움직여요.'),
+ sfx:{swing:[520,2,0.18,0.4,1.5],hit:[392,0.4,'bell'],skill:[[262,0.9,'bell'],[392,0.6,'chime'],[196,1.0,'bell']],musou:[196,262,330,392,523],parry:null},
+ pose:{idle:'거문고 안고 서기'},aimArc:110},
+{id:'swaegeom',cat:'special',group:'special',name:'쇄겸술',weaponName:'쇄겸',sect:'암기(暗器)',c1:'#B8C8E8',c2:'#6A4B2A',ink:'#E8F2FF',accent:'#C8DCFF',
+ desc:'사슬 끝에 달린 날카로운 낫! 사슬을 휙 던지면 멀리 있는 적까지 낚아채요.',
+ stats:{reach:135,comboTime:0.80,power:1.05,heavyCd:4.5,musouHits:24,musouTime:2.6,musouR:175},
+ look:{type:'sickle',len:56},spark:'spark',idle:{ang:-0.8,pose:'guard'},
+ combo:[C('사슬 낫 베기','arc','slash-down','chain',{arc:110}),C('사슬 휘감기','arc','sweep','chainring',{arc:130}),C('쇄겸 던지기','thrust','lunge','chainline',{arc:40,lunge:56})],
+ skills:[K('쇄겸 투척','鎖鎌投擲','쇄겸투척','extend',1,2.1,4.5,{len:230,width:30},'chain-sickle-throw','사슬 낫이 쭉 뻗어나가 멀리 있는 적을 낚아채요.'),
+  K('사슬 회오리','鎖風車','쇄겸회전','spin',4,1.0,6.0,{radius:140},'chain-whirl-4','사슬 낫이 빙글빙글 네 바퀴 돌며 휘몰아쳐요.'),
+  K('쇄겸 난무','鎖鎌亂舞','쇄겸난무','spin',10,0.75,10.0,{radius:175},'chain-storm-10','사슬이 사방으로 쏘아져 나가며 열 번 낚아채요!')],
+ musou:M('쇄겸 폭풍','鎖鎌暴風','leafStorm',[[0,0.86,'rush',1]],'chain-sickle-storm'),
+ dash:D('쇄보','鎖步','crack','사슬 마디 발자국과 금속 불꽃을 남기며 미끄러져요.'),
+ sfx:{swing:[1600,2.4,0.1,0.3,1.2],hit:[1200,0.18,'metal'],skill:[[2200,0.3,'metal'],[1400,0.4,'crackle'],[2600,0.7,'metal']],musou:[587,659,784,988,1175],parry:null},
+ pose:{idle:'낫 사슬 늘어뜨리기'},aimArc:110},
+{id:'bangcheonhwageuk',cat:'cn',group:'murim',name:'방천극',weaponName:'방천화극',sect:'무신(武神)',c1:'#A24BFF',c2:'#1A1030',ink:'#E6B8FF',accent:'#C98BFF',
+ desc:'초승달 날이 양옆으로 달린 하늘의 창! 휘두르면 보랏빛 번개가 번쩍번쩍!',
+ stats:{reach:150,comboTime:1.10,power:1.30,heavyCd:6.5,musouHits:18,musouTime:2.8,musouR:185},
+ look:{type:'halberd',len:92},spark:'spark',idle:{ang:-1.9,pose:'pole'},
+ combo:[C('큰 앞찌르기','thrust','thrust','line',{arc:36,lunge:60}),C('초승달 횡베기','arc','sweep','crescent',{arc:140}),C('번개 내려찍기','slam','slam','thunder',{arc:80,ground:true})],
+ skills:[K('화극 일섬','畫戟一閃','화극일섬','dashLine',4,1.05,5.5,{dist:160,len:190,width:34,invT:0.2},'violet-halberd-4','보랏빛 창 끝으로 번개를 끌며 네 번 찔러요.'),
+  K('방천 난무','方天亂舞','방천난무','arc',5,0.95,6.5,{reach:160,arc:140},'halberd-crescent-5','초승달 창날 다섯 개가 번개와 함께 이어져요.'),
+  K('여포 천뢰격','呂布天雷擊','천뢰격','sky',5,1.45,10.5,{points:5,radius:125,reach:170},'thunder-halberd-5','하늘에서 보랏빛 번개 창 다섯 자루가 쾅쾅 떨어져요.')],
+ musou:M('무쌍 뇌전화극','無雙雷電畫戟','thunder',[[0,0.86,'axeSpin',1]],'wushuang-thunder'),
+ dash:D('쇄룡보','鎖龍步','bolt','보랏빛 번개 발자국을 남기며 쇄도해요.'),
+ sfx:{swing:[420,1.1,0.3,0.45,0.8],hit:[150,0.3,'metal'],skill:[[180,0.7,'zap'],[90,0.9,'thunder'],[220,0.6,'metal']],musou:[110,147,165,220,294],parry:null},
+ pose:{idle:'창 세워 들기'},aimArc:130},
+{id:'pangwanpil',cat:'special',group:'special',name:'판관필법',weaponName:'판관필',sect:'필(筆)',c1:'#3A2A22',c2:'#C9A24A',ink:'#FFE2A0',accent:'#FFD25E',
+ desc:'한 획에 큰 먹점이 펑 터지는 신비한 큰 붓! 먹선이 크게 휘둘러져요.',
+ stats:{reach:118,comboTime:1.05,power:1.25,heavyCd:5.5,musouHits:16,musouTime:2.8,musouR:185},
+ look:{type:'brush',len:70},spark:'glyph',idle:{ang:-0.9,pose:'guard'},
+ combo:[C('먹줄 사선 그리기','arc','slash-down','sumi',{arc:120}),C('역 먹줄','arc','slash-up','sumi',{arc:120}),C('큰 먹점 찍기','slam','slam','inkdot',{arc:80,ring:90})],
+ skills:[K('판관의 한 획','判官一劃','한획','slashX',1,2.2,5.5,{len:160,width:200},'giant-ink-stroke','붓이 크게 휙! 커다란 먹줄 한 획이 앞을 가릅니다.'),
+  K('먹점 폭발','墨點爆發','먹점폭발','nova',3,1.1,6.5,{reach:150,radius:140},'ink-blot-3','땅에 떨어진 큰 먹점 세 개가 펑펑 터져요.'),
+  K('파묵난무','破墨亂舞','파묵난무','spin',10,0.8,10.0,{radius:185},'ink-storm-10','먹물 방울이 사방으로 튀며 열 번 크게 그어요!')],
+ musou:M('천지 파묵','天地破墨','brushMoon',[[0,0.86,'moons6',1]],'heaven-earth-ink'),
+ dash:D('묵적보','墨跡步','glyph','먹 발자국과 금빛 별가루를 남기며 미끄러져요.'),
+ sfx:{swing:[220,0.9,0.35,0.5,1.6],hit:[120,0.4,'thud'],skill:[[90,1.0,'thud'],[140,0.8,'water'],[60,1.2,'thud']],musou:[131,165,196,262,330],parry:null},
+ pose:{idle:'붓 크게 쥐기'},aimArc:110},
+{id:'cheolchu',cat:'special',group:'special',name:'철추술',weaponName:'철추',sect:'역사(力士)',c1:'#FFC83D',c2:'#2F5BFF',ink:'#FFE9A3',accent:'#FFD452',
+ desc:'황금빛 머리와 파란 보석이 박힌 커다란 철추! 내려치면 땅이 쿵하고 울려요.',
+ stats:{reach:128,comboTime:1.25,power:1.35,heavyCd:6.5,musouHits:14,musouTime:2.8,musouR:185},
+ look:{type:'hammer',len:70},spark:'spark',idle:{ang:-2.3,pose:'shoulder'},
+ combo:[C('큰 가로 휘두르기','arc','sweep','hammer',{arc:140}),C('역회전','arc','sweep2','hammer',{arc:140}),C('쿵 내려찍기','slam','slam','quakering',{arc:80,ring:90})],
+ skills:[K('천근 철추','千斤鐵鎚','천근철추','dash',2,2.0,4.5,{dist:120,radius:130,dashDur:0.3},'hammer-jump-smash','철추를 높이 들고 뛰어올라 쿵! 땅을 내려찍어요.'),
+  K('대지 강타','大地強打','대지강타','ring',2,1.7,6.5,{radius:160,cracks:3},'hammer-crack-3','철추로 내려찍어 땅이 세 갈래로 갈라져요.'),
+  K('회오리 철추','回轉鐵鎚','철추회전','spin',4,1.1,5.5,{radius:150},'hammer-whirl-4','황금 철추가 네 번 빙글빙글 돌아요.')],
+ musou:M('천근 폭풍','千斤暴風','cracks8',[[0,0.86,'chain',1]],'hammer-quake-storm'),
+ dash:D('천근보','千斤步','bolt','쿵쿵 발자국과 별가루를 남기며 묵직하게 움직여요.'),
+ sfx:{swing:[200,0.8,0.4,0.5,0.7],hit:[80,0.35,'chop'],skill:[[60,0.9,'thud'],[140,0.6,'chop'],[45,1.2,'thunder']],musou:[98,131,165,208,262],parry:null},
+ pose:{idle:'철추 어깨에'},aimArc:140},
+{id:'singyeonggung',cat:'special',group:'special',name:'신경궁술',weaponName:'신경궁',sect:'궁(弓)',c1:'#FFD24A',c2:'#4FA8FF',ink:'#FFF2B8',accent:'#8FD3FF',
+ desc:'황금빛 날개 장식이 달린 신비한 활! 화살을 쏠 때마다 별빛이 반짝반짝!',
+ stats:{reach:170,comboTime:0.85,power:1.05,heavyCd:4.5,musouHits:20,musouTime:2.6,musouR:180},
+ look:{type:'bow',len:52},spark:'star',idle:{ang:0.0,pose:'point'},
+ combo:[C('빠른 화살','thrust','thrust','arrow',{arc:30}),C('두 발 화살','thrust','thrust','arrow2',{arc:30,multi:2}),C('세 발 화살','thrust','lunge','arrow3',{arc:34,multi:3})],
+ skills:[K('신경 연사','神弓連射','신경연사','multiProj',3,1.3,4.5,{n:3,dist:260,speed:760},'star-arrow-3','반짝이는 화살 세 발이 부채꼴로 날아가요.'),
+  K('유성 화살','流星箭','유성화살','sky',3,1.5,5.5,{points:3,radius:70,reach:190},'falling-star-arrow-3','하늘에서 유성 화살 세 발이 별빛 꼬리를 끌며 떨어져요.'),
+  K('만천화살비','萬千箭雨','화살비','multiProj',8,0.9,10.0,{n:8,dist:240,speed:800,radius:160,sky:true},'arrow-rain-8','하늘에서 황금 화살 여덟 발이 빗발치듯 쏟아져요!')],
+ musou:M('천궁 별빛폭풍','天弓星光暴風','starfall',[[0,0.86,'rain',1]],'heaven-bow-storm'),
+ dash:D('경풍보','勁風步','star','별빛 화살 발자국을 남기며 날쌔게 물러나요.'),
+ sfx:{swing:[1000,2.0,0.1,0.3,1.4],hit:[800,0.2,'ping'],skill:[[1200,0.3,'ping'],[1600,0.25,'ping'],[1000,0.6,'star']],musou:[523,659,784,1047,1319],parry:null},
+ pose:{idle:'활 앞으로 들기'},aimArc:90},
+{id:'wollyun',cat:'special',group:'special',name:'월륜술',weaponName:'월륜',sect:'월영(月影)',c1:'#FFE066',c2:'#3B6FE0',ink:'#BFE4FF',accent:'#8FD0FF',
+ desc:'보름달처럼 둥근 톱니 바퀴! 휙 던지면 부메랑처럼 돌아오며 별빛을 그려요.',
+ stats:{reach:100,comboTime:0.65,power:0.95,heavyCd:4.0,musouHits:30,musouTime:2.4,musouR:175},
+ look:{type:'ringblade',len:34,blades:8},spark:'star',idle:{ang:0.5,pose:'nun'},
+ combo:[C('월륜 횡베기','arc','swing','ringsmall',{arc:120}),C('회전 2연','spin','spin','ringsmall',{arc:360,multi:2}),C('큰 달 원 휘두르기','spin','spin','ringbig',{arc:360,reach2:1.15})],
+ skills:[K('월륜 투척','月輪投擲','월륜투척','proj',1,2.0,4.5,{dist:270,width:50,speed:700,look:'moonring'},'moon-ring-throw','달처럼 동그란 월륜이 휙 날아가 부메랑처럼 돌아와요.'),
+  K('쌍륜 회전','雙輪回轉','쌍륜회전','spin',4,1.5,6.0,{radius:140},'double-ring-4','월륜 두 개가 앞뒤로 빙글빙글 네 번 돌아요.'),
+  K('만월 회전','滿月回舞','만월회전','spin',10,0.75,10.0,{radius:180},'fullmoon-rings-10','보름달 고리 열 개가 겹겹이 퍼지며 휘몰아쳐요!')],
+ musou:M('만월륜무','滿月輪舞','flash4',[[0,0.55,'lines4',2],[0.58,0.28,'rings',1]],'full-moon-ring-dance'),
+ dash:D('월영보','月影步','moon','초승달 잔상과 별가루만 남기고 사라져요.'),
+ sfx:{swing:[1800,2.6,0.08,0.28,1.4],hit:[2400,0.14,'metal'],skill:[[2200,0.3,'metal'],[2800,0.25,'ping'],[1800,0.6,'star']],musou:[587,784,988,1175,1568],parry:null},
+ pose:{idle:'월륜 손 위에 올리기'},aimArc:110},
+{id:'bido',cat:'special',group:'special',name:'비도술',weaponName:'비도',sect:'사천당가',c1:'#2EE68A',c2:'#0E5B3A',ink:'#B6FFD6',accent:'#4CFF9E',
+ desc:'초록빛 깃털 같은 비도 여러 자루! 한꺼번에 휙휙 던지면 초록 꽃잎 폭풍이 쏟아져요.',
+ stats:{reach:140,comboTime:0.75,power:1.05,heavyCd:4.5,musouHits:26,musouTime:2.6,musouR:180},
+ look:{type:'darts',len:38},spark:'leaf',idle:{ang:0.1,pose:'extend'},
+ combo:[C('비도 찌르기','thrust','thrust','line',{arc:32}),C('연속 비도','thrust','thrust','line2',{arc:32,multi:2}),C('비도 세 자루','thrust','lunge','line3',{arc:36,multi:3})],
+ skills:[K('화우비도','花雨飛刀','화우비도','multiProj',5,1.1,4.5,{n:5,dist:240,speed:780},'emerald-dart-5','초록 비도 다섯 자루가 꽃잎처럼 흩날리며 날아가요.'),
+  K('화우 폭풍','花雨暴風','화우폭풍','spin',5,1.0,6.5,{radius:150},'emerald-petal-5','초록 꽃잎 폭풍이 다섯 번 휘몰아쳐요.'),
+  K('화우난무','花雨亂舞','화우난무','multiProj',8,0.85,10.0,{n:8,dist:250,speed:820,radius:160,sky:true},'emerald-rain-8','하늘에서 초록 비도 여덟 자루가 꽃비처럼 쏟아져요!')],
+ musou:M('사천 화우폭풍','四川花雨暴風','petalStorm',[[0,0.86,'rush',1]],'sichuan-petal-storm'),
+ dash:D('화우보','花雨步','petal','초록 꽃잎 발자국과 별가루를 남기며 스쳐 가요.'),
+ sfx:{swing:[2000,2.4,0.09,0.28,1.3],hit:[1400,0.16,'ping'],skill:[[1800,0.3,'ping'],[1200,0.3,'ping'],[2200,0.6,'chime']],musou:[523,659,784,988,1319],parry:null},
+ pose:{idle:'비도 부채꼴로 들기'},aimArc:100}
 ];
 
 /* 기술 kind별 기본 타이밍 (데이터가 값을 주면 그대로) */
@@ -846,7 +1012,9 @@ const GOLD_BOSS = { bamboo:80, iron:120, dragon:180 };
 const GOLD_STAGE_CLEAR = 50;
 const SHOP_PRICE = { slin:0, huashan:0, cheongseong:80, sonlimgwon:90, emei:100, jeomchang:100, sonlimgak:110, wudang:120, sonlimjang:130,
   kunlun:200, jongnam:200, nunchaku:220, kongdong:240, cheongryongdo:260, cheonma:300, yeouibong:320,
-  knightsword:450, rapier:480, arondight:500, greatsword:600, ea:650, battleaxe:700 };
+  tagubong:340, ohodanmundo:360, bingsimssanghwan:380, baekubuchae:400, geomungo:420, swaegeom:440,
+  knightsword:450, bangcheonhwageuk:460, rapier:480, pangwanpil:480, arondight:500, cheolchu:500, singyeonggung:520,
+  wollyun:560, greatsword:600, bido:600, ea:650, battleaxe:700 };
 const PRICE_DEFAULT = 300;
 const LEVEL_COST = { 2:120, 3:240, 4:420, 5:650 };
 const LEVEL_DMG = 0.12, LEVEL_MUSOU_DMG = 0.15, LEVEL_MUSOU_RANGE = 0.06;
@@ -907,7 +1075,7 @@ function loadSave(){
     if(!Object.keys(owned).length){ owned={slin:1,huashan:1}; if(!v3&&wpn) owned[wpn]=Math.max(owned[wpn]||0,1); }
     d.owned=owned;
     d.weapon=(wpn&&owned[wpn])?wpn:(owned.slin?'slin':Object.keys(owned)[0]);
-    if(Array.isArray(o.weaponsUsed)) d.weaponsUsed=o.weaponsUsed.filter(x=>WEAPON_BY_ID[x]).filter((x,i,a)=>a.indexOf(x)===i).slice(0,22);
+    if(Array.isArray(o.weaponsUsed)) d.weaponsUsed=o.weaponsUsed.filter(x=>WEAPON_BY_ID[x]).filter((x,i,a)=>a.indexOf(x)===i).slice(0,34);
     if(!d.weaponsUsed.length) d.weaponsUsed=[d.weapon];
     if(DIFF[o.diff]) d.diff=o.diff;
     if(v2){ if(o.pad==='dpad'||o.pad==='stick') d.pad=o.pad; }
@@ -1218,6 +1386,120 @@ function drawWeapon(ctx,id,hx,hy,ang,len,swingT){
       ctx.fillStyle=w.c1; ctx.beginPath(); ctx.arc(x0,0,3.4,0,TAU); ctx.fill(); ctx.strokeStyle=INKC; ctx.lineWidth=1; ctx.stroke();
       if(Math.sin(now/90)>0.6){ctx.strokeStyle='#CFF0FF'; ctx.lineWidth=1.4; ctx.beginPath(); ctx.moveTo(x0+12,-20); ctx.lineTo(x0+18,-26); ctx.lineTo(x0+15,-28); ctx.lineTo(x0+22,-34); ctx.stroke();}
       break; }
+    /* v3-4 §4-5 신규 look.type 11종 — 셀 셰이딩(잉크 외곽선 INKC · 하이라이트 · accent 오라) */
+    case 'tagubong': {   // 초록 대나무 봉 · 마디 띠 4 · 잎사귀 2 · 손잡이 감개
+      const a=-L*0.45, b=L*0.55;
+      ctx.strokeStyle=hexA(w.accent,0.35); ctx.lineWidth=11; ctx.beginPath(); ctx.moveTo(a,0); ctx.lineTo(b,0); ctx.stroke();
+      ctx.strokeStyle=INKC; ctx.lineWidth=7; ctx.stroke(); ctx.strokeStyle=w.c1; ctx.lineWidth=5; ctx.stroke();
+      ctx.strokeStyle='rgba(255,255,255,0.5)'; ctx.lineWidth=1.3; ctx.beginPath(); ctx.moveTo(a+3,-1.4); ctx.lineTo(b-3,-1.4); ctx.stroke();
+      ctx.strokeStyle=w.c2; ctx.lineWidth=2.2; for(let i=1;i<=4;i++){const x=a+(b-a)*i/5; ctx.beginPath(); ctx.moveTo(x,-3); ctx.lineTo(x,3); ctx.stroke();}
+      ctx.strokeStyle='#E8D8A8'; ctx.lineWidth=5.6; ctx.beginPath(); ctx.moveTo(-6,0); ctx.lineTo(6,0); ctx.stroke(); ctx.strokeStyle=w.c2; ctx.lineWidth=1; for(let i=0;i<4;i++){ctx.beginPath(); ctx.moveTo(-5+i*3.2,-2.8); ctx.lineTo(-3.5+i*3.2,2.8); ctx.stroke();}
+      ctx.fillStyle=w.accent; ctx.strokeStyle=INKC; ctx.lineWidth=1; for(const q of [[-0.5,-1],[0.4,1]]){ctx.beginPath(); ctx.ellipse(b-6,q[1]*5,6,2.2,q[0],0,TAU); ctx.fill(); ctx.stroke();}
+      break; }
+    case 'saber': {   // 넓은 도 · 호랑이 줄무늬 5 · 호랑이 코등이 · 붉은 술
+      const wd=k.w||15;
+      ctx.fillStyle='#2a1a10'; ctx.fillRect(-14,-2.6,14,5.2); ctx.fillStyle='#D8202A'; ctx.beginPath(); ctx.moveTo(-14,0); ctx.quadraticCurveTo(-20,6+Math.sin(now/160)*2,-17,12); ctx.lineTo(-13,2); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(2,-wd*0.35); ctx.quadraticCurveTo(L*0.6,-wd*0.55,L,-wd*0.15); ctx.quadraticCurveTo(L*0.85,wd*0.45,L*0.5,wd*0.5); ctx.lineTo(2,wd*0.4); ctx.closePath();
+      ctx.strokeStyle=hexA(w.accent,0.45+0.15*Math.sin(now/180)); ctx.lineWidth=7; ctx.stroke();
+      {const g=ctx.createLinearGradient(0,-wd/2,0,wd/2); g.addColorStop(0,'#F4F7FA'); g.addColorStop(0.6,'#C6CDD6'); g.addColorStop(1,'#8A95A3'); ctx.fillStyle=g; ctx.fill();}
+      ctx.save(); ctx.clip(); ctx.strokeStyle=INKC; ctx.lineWidth=2.4; for(let i=0;i<5;i++){const x=L*(0.2+i*0.15); ctx.beginPath(); ctx.moveTo(x,wd*0.5); ctx.quadraticCurveTo(x+3,wd*0.1,x-1,-wd*0.2); ctx.stroke();}
+      ctx.strokeStyle=w.c1; ctx.lineWidth=1.2; for(let i=0;i<5;i++){const x=L*(0.2+i*0.15)+2.5; ctx.beginPath(); ctx.moveTo(x,wd*0.5); ctx.quadraticCurveTo(x+3,wd*0.15,x,-wd*0.1); ctx.stroke();} ctx.restore();
+      ctx.strokeStyle=INKC; ctx.lineWidth=1.7; ctx.beginPath(); ctx.moveTo(2,-wd*0.35); ctx.quadraticCurveTo(L*0.6,-wd*0.55,L,-wd*0.15); ctx.quadraticCurveTo(L*0.85,wd*0.45,L*0.5,wd*0.5); ctx.lineTo(2,wd*0.4); ctx.closePath(); ctx.stroke();
+      ctx.fillStyle=w.c1; ctx.strokeStyle=INKC; ctx.lineWidth=1.2; ctx.beginPath(); ctx.ellipse(0,0,4.5,wd*0.62,0,0,TAU); ctx.fill(); ctx.stroke();
+      ctx.fillStyle=w.c2; ctx.fillRect(-2.2,-2,1.4,1.4); ctx.fillRect(0.8,-2,1.4,1.4); ctx.beginPath(); ctx.moveTo(-1.5,1.5); ctx.lineTo(1.5,1.5); ctx.lineTo(0,3); ctx.fill();
+      break; }
+    case 'ringblade': {   // 원형 톱니 고리 · 톱니 blades · 안쪽 보석 · pair 면 작은 고리 하나 더
+      const ring=(cx,r,n,rot)=>{
+        ctx.save(); ctx.translate(cx,0); ctx.rotate(rot);
+        ctx.strokeStyle=hexA(w.accent,0.4); ctx.lineWidth=8; ctx.beginPath(); ctx.arc(0,0,r,0,TAU); ctx.stroke();
+        ctx.fillStyle=w.c1; ctx.strokeStyle=INKC; ctx.lineWidth=1.3; ctx.beginPath();
+        for(let i=0;i<n;i++){const a0=i*TAU/n, a1=a0+TAU/n*0.55; ctx.lineTo(Math.cos(a0)*r,Math.sin(a0)*r); ctx.lineTo(Math.cos(a0+TAU/n*0.25)*(r+6),Math.sin(a0+TAU/n*0.25)*(r+6)); ctx.lineTo(Math.cos(a1)*r,Math.sin(a1)*r);}
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle=INKC; ctx.lineWidth=5; ctx.beginPath(); ctx.arc(0,0,r*0.82,0,TAU); ctx.stroke(); ctx.strokeStyle=w.ink; ctx.lineWidth=3; ctx.stroke();
+        ctx.fillStyle=w.c2; ctx.beginPath(); for(let i=0;i<10;i++){const a=i*Math.PI/5, rr=i%2?r*0.18:r*0.4; ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);} ctx.closePath(); ctx.fill(); ctx.strokeStyle=INKC; ctx.lineWidth=0.9; ctx.stroke();
+        ctx.restore(); };
+      const r=Math.max(10,L*0.42), spin=now/260+(swingT||0)*TAU;
+      ctx.strokeStyle=INKC; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(-4,0); ctx.lineTo(r*0.4,0); ctx.stroke(); ctx.strokeStyle=w.c2; ctx.lineWidth=2.2; ctx.stroke();
+      ring(r, r, k.blades||6, spin);
+      if(k.pair) ring(-r*0.6, r*0.7, k.blades||6, -spin);
+      break; }
+    case 'fan': {   // 펼친 부채 · 깃 7 · 파란 자루 · 술
+      const R=L*0.75;
+      ctx.strokeStyle=hexA(w.accent,0.4); ctx.lineWidth=8; ctx.beginPath(); ctx.arc(0,0,R,-0.95,0.95); ctx.stroke();
+      for(let i=0;i<7;i++){const a=-0.9+i*0.3; ctx.save(); ctx.rotate(a);
+        ctx.fillStyle=w.c1; ctx.strokeStyle=INKC; ctx.lineWidth=1.1; ctx.beginPath(); ctx.moveTo(3,0); ctx.quadraticCurveTo(R*0.55,-6,R,-2.5); ctx.quadraticCurveTo(R+3,0,R,2.5); ctx.quadraticCurveTo(R*0.55,6,3,0); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle=hexA(w.c2,0.55); ctx.lineWidth=0.9; ctx.beginPath(); ctx.moveTo(4,0); ctx.lineTo(R-2,0); ctx.stroke(); ctx.restore();}
+      ctx.fillStyle=w.c2; ctx.strokeStyle=INKC; ctx.lineWidth=1.2; ctx.fillRect(-12,-2.4,14,4.8); ctx.strokeRect(-12,-2.4,14,4.8);
+      ctx.fillStyle=w.accent; ctx.beginPath(); ctx.arc(1,0,2.4,0,TAU); ctx.fill();
+      ctx.strokeStyle='#D8202A'; ctx.lineWidth=1.6; ctx.beginPath(); ctx.moveTo(-12,0); ctx.quadraticCurveTo(-17,5+Math.sin(now/170)*2,-15,10); ctx.stroke();
+      break; }
+    case 'halberd': {   // 창대 + 긴 창날 + 양옆 초승달 날 + 술
+      const a=-L*0.35, b=L*0.65;
+      ctx.strokeStyle=INKC; ctx.lineWidth=5.6; ctx.beginPath(); ctx.moveTo(a,0); ctx.lineTo(b,0); ctx.stroke(); ctx.strokeStyle=w.c2; ctx.lineWidth=3.6; ctx.stroke();
+      ctx.strokeStyle='#C9A24A'; ctx.lineWidth=1; for(let i=0;i<5;i++){const x=a+8+i*10; ctx.beginPath(); ctx.moveTo(x,-1.8); ctx.lineTo(x+3,1.8); ctx.stroke();}
+      ctx.beginPath(); ctx.moveTo(b,-3.5); ctx.lineTo(b+20,-2); ctx.lineTo(b+30,0); ctx.lineTo(b+20,2); ctx.lineTo(b,3.5); ctx.closePath();
+      ctx.strokeStyle=hexA(w.accent,0.5+0.2*Math.sin(now/110)); ctx.lineWidth=7; ctx.stroke(); ctx.fillStyle='#E6EAF2'; ctx.fill(); ctx.strokeStyle=INKC; ctx.lineWidth=1.5; ctx.stroke();
+      for(const sg of [-1,1]){ctx.beginPath(); ctx.moveTo(b-2,sg*3); ctx.quadraticCurveTo(b-8,sg*16,b+6,sg*20); ctx.quadraticCurveTo(b+2,sg*11,b+10,sg*3); ctx.closePath();
+        ctx.fillStyle=w.c1; ctx.fill(); ctx.strokeStyle=INKC; ctx.lineWidth=1.4; ctx.stroke();}
+      ctx.fillStyle='#D8202A'; ctx.beginPath(); ctx.moveTo(b-3,0); ctx.quadraticCurveTo(b-12,7+Math.sin(now/150)*2,b-8,13); ctx.lineTo(b-1,2); ctx.fill();
+      if(Math.sin(now/90)>0.6) bolt(ctx,b+12,-8,16,-1.1,(now/90)|0,w.ink,1.3);
+      break; }
+    case 'zither': {   // 거문고 몸통 + 줄 6 + 별가루
+      const wd=13;
+      ctx.beginPath(); ctx.moveTo(-6,-wd/2); ctx.lineTo(L,-wd/2+2); ctx.quadraticCurveTo(L+4,0,L,wd/2-2); ctx.lineTo(-6,wd/2); ctx.quadraticCurveTo(-10,0,-6,-wd/2); ctx.closePath();
+      ctx.strokeStyle=hexA(w.accent,0.4); ctx.lineWidth=7; ctx.stroke();
+      {const g=ctx.createLinearGradient(0,-wd/2,0,wd/2); g.addColorStop(0,'#B8582E'); g.addColorStop(1,w.c2); ctx.fillStyle=g; ctx.fill();} ctx.strokeStyle=INKC; ctx.lineWidth=1.6; ctx.stroke();
+      ctx.strokeStyle=w.c1; ctx.lineWidth=0.8; for(let i=0;i<6;i++){const y=-wd/2+2+i*(wd-4)/5; ctx.beginPath(); ctx.moveTo(-3,y); ctx.lineTo(L-2,y+Math.sin(now/60+i)*0.4); ctx.stroke();}
+      ctx.fillStyle='#F4E2B8'; for(let i=0;i<3;i++){ctx.fillRect(L*(0.25+i*0.22),-wd/2+1,2,wd-2);}
+      for(let i=0;i<3;i++){const ph=((now/600)+i/3)%1; star4(ctx,L*(0.3+i*0.25),-wd/2-4-ph*10,2.4*(1-ph),w.ink);}
+      break; }
+    case 'sickle': {   // 초승달 낫날 + 자루 + 사슬 5마디
+      ctx.strokeStyle=INKC; ctx.lineWidth=5; ctx.beginPath(); ctx.moveTo(-4,0); ctx.lineTo(L*0.6,0); ctx.stroke(); ctx.strokeStyle=w.c2; ctx.lineWidth=3.2; ctx.stroke();
+      const x0=L*0.6;
+      ctx.beginPath(); ctx.moveTo(x0-2,-2); ctx.quadraticCurveTo(x0+18,-6,x0+L*0.4,10); ctx.quadraticCurveTo(x0+14,4,x0+2,3); ctx.closePath();
+      ctx.strokeStyle=hexA(w.accent,0.5+0.2*Math.sin(now/130)); ctx.lineWidth=6; ctx.stroke(); ctx.fillStyle=w.c1; ctx.fill(); ctx.strokeStyle=INKC; ctx.lineWidth=1.5; ctx.stroke();
+      ctx.strokeStyle='rgba(255,255,255,0.7)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(x0+2,-2); ctx.quadraticCurveTo(x0+16,-4,x0+L*0.36,7); ctx.stroke();
+      ctx.strokeStyle='#9AA6B8'; ctx.lineWidth=1.4; for(let i=0;i<5;i++){const sw=Math.sin(now/170+i*0.8)*2; ctx.beginPath(); ctx.ellipse(-8-i*5,3+i*1.5+sw,2.6,1.6,0.4,0,TAU); ctx.stroke();}
+      break; }
+    case 'brush': {   // 금장 붓대 + 큰 붓털(먹) + 먹방울 2
+      ctx.strokeStyle=INKC; ctx.lineWidth=5.6; ctx.beginPath(); ctx.moveTo(-L*0.3,0); ctx.lineTo(L*0.62,0); ctx.stroke(); ctx.strokeStyle=w.c2; ctx.lineWidth=3.8; ctx.stroke();
+      ctx.strokeStyle='rgba(255,255,255,0.45)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(-L*0.28,-1); ctx.lineTo(L*0.6,-1); ctx.stroke();
+      ctx.fillStyle='#8B1A1A'; ctx.fillRect(L*0.58,-3.6,5,7.2);
+      ctx.beginPath(); ctx.moveTo(L*0.64,-5); ctx.quadraticCurveTo(L*0.95,-6,L+4,0); ctx.quadraticCurveTo(L*0.95,6,L*0.64,5); ctx.closePath();
+      ctx.strokeStyle=hexA(w.accent,0.45); ctx.lineWidth=6; ctx.stroke(); ctx.fillStyle=w.c1; ctx.fill(); ctx.strokeStyle=INKC; ctx.lineWidth=1.3; ctx.stroke();
+      ctx.fillStyle=w.c1; for(let i=0;i<2;i++){const ph=((now/650)+i/2)%1; ctx.beginPath(); ctx.arc(L+2+ph*6,3+ph*12,2.6*(1-ph*0.6),0,TAU); ctx.fill();}
+      break; }
+    case 'hammer': {   // 자루 + 황금 철추 머리 + 파란 보석
+      ctx.strokeStyle=INKC; ctx.lineWidth=6; ctx.beginPath(); ctx.moveTo(-12,0); ctx.lineTo(L*0.82,0); ctx.stroke(); ctx.strokeStyle='#5A3A1E'; ctx.lineWidth=4; ctx.stroke();
+      ctx.strokeStyle='#C9A24A'; ctx.lineWidth=1.2; for(let i=0;i<5;i++){ctx.beginPath(); ctx.moveTo(-10+i*4,-2); ctx.lineTo(-8+i*4,2); ctx.stroke();}
+      const x0=L*0.82, hw=13, hh=24;
+      ctx.beginPath(); ctx.roundRect?ctx.roundRect(x0-hw/2,-hh/2,hw+6,hh,4):ctx.rect(x0-hw/2,-hh/2,hw+6,hh);
+      ctx.strokeStyle=hexA(w.accent,0.45+0.2*Math.sin(now/140)); ctx.lineWidth=7; ctx.stroke();
+      {const g=ctx.createLinearGradient(0,-hh/2,0,hh/2); g.addColorStop(0,'#FFF0A8'); g.addColorStop(0.5,w.c1); g.addColorStop(1,'#B8860B'); ctx.fillStyle=g; ctx.fill();} ctx.strokeStyle=INKC; ctx.lineWidth=1.6; ctx.stroke();
+      ctx.strokeStyle='#B8860B'; ctx.lineWidth=1.4; ctx.beginPath(); ctx.moveTo(x0-hw/2,-hh/2+5); ctx.lineTo(x0+hw/2+6,-hh/2+5); ctx.moveTo(x0-hw/2,hh/2-5); ctx.lineTo(x0+hw/2+6,hh/2-5); ctx.stroke();
+      ctx.fillStyle=w.c2; ctx.beginPath(); ctx.moveTo(x0+3,-5); ctx.lineTo(x0+7,0); ctx.lineTo(x0+3,5); ctx.lineTo(x0-1,0); ctx.closePath(); ctx.fill(); ctx.strokeStyle=INKC; ctx.lineWidth=0.9; ctx.stroke(); ctx.fillStyle='#fff'; ctx.fillRect(x0+1.6,-2.4,1.2,1.2);
+      break; }
+    case 'bow': {   // 활 몸체 반원 + 시위 + 황금 날개 장식 + 화살
+      const R=L*0.55;
+      ctx.strokeStyle=hexA(w.accent,0.4); ctx.lineWidth=8; ctx.beginPath(); ctx.arc(-R*0.2,0,R,-1.25,1.25); ctx.stroke();
+      ctx.strokeStyle=INKC; ctx.lineWidth=5; ctx.stroke(); ctx.strokeStyle=w.c2; ctx.lineWidth=3; ctx.stroke();
+      const tx=-R*0.2+Math.cos(1.25)*R, ty=Math.sin(1.25)*R;
+      ctx.strokeStyle='#F4F7FF'; ctx.lineWidth=0.9; ctx.beginPath(); ctx.moveTo(tx,-ty); ctx.lineTo(-2,0); ctx.lineTo(tx,ty); ctx.stroke();
+      ctx.fillStyle=w.c1; ctx.strokeStyle=INKC; ctx.lineWidth=1; for(const sg of [-1,1]){ctx.beginPath(); ctx.moveTo(R*0.75,sg*R*0.35); ctx.quadraticCurveTo(R*1.1,sg*R*0.55,R*0.95,sg*R*0.9); ctx.quadraticCurveTo(R*0.8,sg*R*0.6,R*0.62,sg*R*0.55); ctx.closePath(); ctx.fill(); ctx.stroke();}
+      ctx.strokeStyle=INKC; ctx.lineWidth=2.4; ctx.beginPath(); ctx.moveTo(-2,0); ctx.lineTo(L,0); ctx.stroke(); ctx.strokeStyle='#E8D8A8'; ctx.lineWidth=1.2; ctx.stroke();
+      ctx.fillStyle=w.c1; ctx.beginPath(); ctx.moveTo(L+5,0); ctx.lineTo(L-2,-3.2); ctx.lineTo(L-2,3.2); ctx.closePath(); ctx.fill(); ctx.strokeStyle=INKC; ctx.lineWidth=0.8; ctx.stroke();
+      ctx.fillStyle=w.c2; ctx.beginPath(); ctx.moveTo(-2,0); ctx.lineTo(3,-3); ctx.lineTo(6,0); ctx.lineTo(3,3); ctx.closePath(); ctx.fill();
+      if(Math.sin(now/120)>0.4) star4(ctx,L*0.9,-6,2.6,w.ink);
+      break; }
+    case 'darts': {   // 초록 비도 3자루 부채꼴 + 깃
+      for(const a of [-0.25,0,0.25]){ ctx.save(); ctx.rotate(a);
+        ctx.beginPath(); ctx.moveTo(6,-2.6); ctx.lineTo(L-6,-2); ctx.lineTo(L,0); ctx.lineTo(L-6,2); ctx.lineTo(6,2.6); ctx.closePath();
+        ctx.strokeStyle=hexA(w.accent,0.45); ctx.lineWidth=5; ctx.stroke(); ctx.fillStyle=w.c1; ctx.fill(); ctx.strokeStyle=INKC; ctx.lineWidth=1.2; ctx.stroke();
+        ctx.strokeStyle='rgba(255,255,255,0.65)'; ctx.lineWidth=0.8; ctx.beginPath(); ctx.moveTo(8,-1); ctx.lineTo(L-6,-0.8); ctx.stroke();
+        ctx.fillStyle=w.c2; ctx.beginPath(); ctx.moveTo(6,0); ctx.lineTo(-1,-4); ctx.lineTo(1,0); ctx.lineTo(-1,4); ctx.closePath(); ctx.fill(); ctx.strokeStyle=INKC; ctx.lineWidth=0.8; ctx.stroke();
+        ctx.restore(); }
+      ctx.fillStyle=w.ink; ctx.beginPath(); ctx.arc(0,0,2.4,0,TAU); ctx.fill();
+      break; }
   }
   if(REF_W[id]) weaponRef(ctx,id,w,k,L,now,swingT||0);
   ctx.restore();
@@ -1397,7 +1679,7 @@ const SPRITE_OUTFITS = {
    시트 칸마다 다른 적 1종 → 같은 칸을 4포즈 키에 모두 쓴다(HANDOFF-023 4포즈가 오면 frames 4키만 교체).
    v3-2 §7: 2차 4종 cx 는 bbox 중심에서 몸통(발) 중심 쪽으로 −18~−20px 조정(무기가 앞으로 길어 몸이 그림자 뒤로 밀려 보이던 것 보정 — REPORT 기록). */
 const SPRITE_ENEMIES = {
-  /* v3-3 §6-1: 5키(soldier·spear·archer·iron·dragon)는 4포즈 시트(2×2: idle·run·attack·musou), shield·bamboo 는 기존 단일 포즈 시트 그대로 */
+  /* v3-3 §6-1 + v3-4 §2: 6키(soldier·spear·archer·iron·dragon·bamboo)는 4포즈 시트(2×2: idle·run·attack·musou), shield 만 기존 단일 포즈 시트 그대로 */
   soldier:{ src:'./assets/sprite-enemy-soldier.png', idleH:209, frames:{          // 산적 도적 (졸병) — 4포즈
     idle:{sx:0,sy:0,bottomY:408,cx:248}, run:{sx:512,sy:0,bottomY:408,cx:290},
     attack:{sx:0,sy:512,bottomY:396,cx:250}, musou:{sx:512,sy:512,bottomY:402,cx:245} } },
@@ -1413,9 +1695,9 @@ const SPRITE_ENEMIES = {
   archer:{ src:'./assets/sprite-enemy-archer.png', idleH:252, frames:{            // 궁수 (활병) — 4포즈
     idle:{sx:0,sy:0,bottomY:432,cx:250}, run:{sx:512,sy:0,bottomY:409,cx:285},
     attack:{sx:0,sy:512,bottomY:409,cx:240}, musou:{sx:512,sy:512,bottomY:411,cx:205} } },
-  bamboo:{ src:'./assets/sprite-enemies-2.png', idleH:430, frames:{    // 스테이지 1 보스 '대나무 도깨비 대장' — 흑마 도인 · 좌하 (0,512)
-    idle:{sx:0,sy:512,bottomY:470,cx:250}, run:{sx:0,sy:512,bottomY:470,cx:250},
-    attack:{sx:0,sy:512,bottomY:470,cx:250}, musou:{sx:0,sy:512,bottomY:470,cx:250} } },
+  bamboo:{ src:'./assets/sprite-boss-bamboo.png', idleH:385, frames:{    // 스테이지 1 보스 '대나무 도깨비 대장' — 흑마(黑魔) 도인 v2 4포즈
+    idle:{sx:0,sy:0,bottomY:491,cx:232}, run:{sx:512,sy:0,bottomY:452,cx:285},
+    attack:{sx:0,sy:512,bottomY:441,cx:235}, musou:{sx:512,sy:512,bottomY:467,cx:260} } },
   dragon:{ src:'./assets/sprite-boss-dragon.png', idleH:425, frames:{             // 타락 흑기사 (스테이지 3 보스) — 4포즈
     idle:{sx:0,sy:0,bottomY:483,cx:235}, run:{sx:512,sy:0,bottomY:433,cx:340},
     attack:{sx:0,sy:512,bottomY:440,cx:230}, musou:{sx:512,sy:512,bottomY:452,cx:260} } }
@@ -1438,14 +1720,30 @@ const SPRITE_VFX = {
   'vfx-tiger':{  src:'./assets/vfx-murim-musou.png', blend:'lighter', anchor:[0.5,0.52], scale:1.55, life:0.55,
                  frames:[{sx:512, sy:0, sw:512, sh:512}] },     // 불꽃 호랑이
   'vfx-tang':{   src:'./assets/vfx-murim-musou.png', blend:'lighter', anchor:[0.5,0.52], scale:1.55, life:0.55,
-                 frames:[{sx:0, sy:512, sw:512, sh:512}] },     // 진한 에메랄드 만천화우 폭풍
+                 frames:[{sx:0, sy:512, sw:512, sh:512}] },     // 진한 에메랄드 꽃비 폭풍 (사천당가)
   'vfx-taiji':{  src:'./assets/vfx-murim-musou.png', blend:'source-over', anchor:[0.5,0.52], scale:1.55, life:0.55,
                  frames:[{sx:512, sy:512, sw:512, sh:512}] }    // 흑백 태극 음양진 — 검은 먹 + 흰 획이라 source-over
 };
 /* v3-3 §7 무기 → 고화질 VFX 테마 (없으면 일반 skill3·musou 슬롯) */
-const VFX_THEME = { slin:'vfx-dragon', greatsword:'vfx-tiger', huashan:'vfx-tang', wudang:'vfx-taiji' };
+const VFX_THEME = { slin:'vfx-dragon', greatsword:'vfx-tiger', huashan:'vfx-tang', wudang:'vfx-taiji',
+  tagubong:'vfx-dragon', ohodanmundo:'vfx-tiger', bido:'vfx-tang', baekubuchae:'vfx-taiji' };   // v3-4 §4-4 신규 4무기 테마 재사용
 const TITLE_SPRITE_OUTFIT='cheonma', SPRITE_H=84; // 스프라이트 정규화 키(world px): k = 84 / idleH
-const SPRITE_TABLES={outfit:SPRITE_OUTFITS, enemy:SPRITE_ENEMIES, vfx:SPRITE_VFX};
+/* v3-4 §3-1 기본 복장(basic) 휘두르기 4프레임 — 1024×1024 2×2: 좌상 windup(①준비) · 우상 horiz(②횡베기·1타) · 좌하 vert(③종베기·2타) · 우하 thrust(④찌르기·3타).
+   idleH 263 = 정본 sprite-basic(idleH 428)과 머리 지름이 같아지는 값(k = 84/263 ≈ 0.3194 vs 84/428 ≈ 0.1963). 512×512 프레임 로컬 실측 앵커. */
+const SPRITE_SWING = {
+  basic: { src:'./assets/sprite-basic-swing.png', idleH:263, frames:{
+    windup:{sx:0,  sy:0,  bottomY:415, cx:255},   // ① 준비(와인드업) — atkBodyPose phase 'windup'
+    horiz: {sx:512,sy:0,  bottomY:406, cx:190},   // 1타 횡베기
+    vert:  {sx:0,  sy:512,bottomY:406, cx:240},   // 2타 종베기
+    thrust:{sx:512,sy:512,bottomY:402, cx:195}    // 3타 찌르기
+  } }
+};
+/* 순수 함수: 복장·단계(0/1/2)·phase → 쓸 프레임 키. 시트 없는 복장은 null(기존 attack 프레임 유지). */
+function swingFrameFor(outfitId, step, phase){
+  const SW=SPRITE_SWING[outfitId]; if(!SW) return null;
+  return phase==='windup' ? 'windup' : ['horiz','vert','thrust'][clamp(step|0,0,2)];
+}
+const SPRITE_TABLES={outfit:SPRITE_OUTFITS, enemy:SPRITE_ENEMIES, vfx:SPRITE_VFX, swing:SPRITE_SWING};
 const SLOT_IMG={}; // v3-1: 같은 시트(적 4종·VFX 5종)는 Image 1개·요청 1회만
 function loadSlot(S){
   if(SLOT_IMG[S.src]){const E=SLOT_IMG[S.src]; S.img=E.img; S.ok=false; S.failed=false;
@@ -1472,7 +1770,7 @@ function addSpriteSlot(kind,key,def){
 function vfxSlotFx(W,key,x,y,rot,o){const S=SPRITE_VFX[key]; if(!S||!S.ok) return null; const b=W.bctx, c=W.fxCtx; W.bctx=''; W.fxCtx='';
   let f=null; try{ f=fx(W,'vsprite',Object.assign({x,y,rot:rot||0,life:S.life||0.3,key,tag:'vsprite:'+key},o||{})); }finally{ W.bctx=b; W.fxCtx=c; } return f;}
 function removeSpriteSlot(kind,key){const T=SPRITE_TABLES[kind]; if(!T||!T[key]) return false; delete T[key]; return true;}
-function spriteSlots(){return {outfits:Object.keys(SPRITE_OUTFITS), enemies:Object.keys(SPRITE_ENEMIES), vfx:Object.keys(SPRITE_VFX)};}
+function spriteSlots(){return {outfits:Object.keys(SPRITE_OUTFITS), enemies:Object.keys(SPRITE_ENEMIES), vfx:Object.keys(SPRITE_VFX), swing:Object.keys(SPRITE_SWING)};}
 /* 적·보스 스프라이트(로컬 (0,0)=발밑, drawFigure 의 translate·scale 적용 상태). 없거나 미로드면 false → stickman 적 fallback */
 function drawEnemySprite(ctx,o){
   if(o.white||o.color||o.clone) return false;   // v3-1 §3-3: 흰 점멸·잔상·분신은 흰/단색 실루엣 유지
@@ -1566,22 +1864,27 @@ function ghostSilhouette(outfitId,pose,color){
 /* drawFigure 안에서 호출: translate(o.x,o.y)·scale(f*s,s) 적용 상태 → 로컬 (0,0) = 발밑. 그렸으면 true, 미로드·실패면 false(stickman fallback) */
 function drawHeroSprite(ctx,o){
   const S=SPRITE_OUTFITS[o.outfit.id]; if(!S||!S.ok||!S.img||!S.img.naturalWidth) return false;
-  const pose=(o.spritePose&&S.frames[o.spritePose])?o.spritePose:'idle', F=S.frames[pose], k=SPRITE_H/S.idleH;
+  const pose=(o.spritePose&&S.frames[o.spritePose])?o.spritePose:'idle';
+  let F=S.frames[pose], k=SPRITE_H/S.idleH, img=S.img;
   let sc=1, bob=0, fwd=0;
   if(pose==='run'){ bob=-Math.abs(Math.sin(o.walk||0))*MOVE_FX.runBob;   // v3-3 §5: 스트라이드 바운스 2.6 + 좌우 기울임
     if(!o.ghost){ const rr=Math.sin(o.walk||0)*MOVE_FX.runTilt; if(rr) ctx.rotate(rr); } }
   else if(pose==='idle') bob=Math.sin((o.breath||0)*2.4)*0.5;         // 호흡 ±0.5
   else if(pose==='attack'){
     /* v3-3 §4: 예비 → 돌진·기울임·스트레치 → 반동 → 복귀 (atkBodyPose) — 발밑 기준 회전, 그림자·판정 영향 0 */
-    const st=o.atkStep;
-    if(st>=0||o.atk){ const P=o.atk||atkBodyPose(st|0,(o.atkT||0)*0.3,0.3,false), rot=P.rot, sx=P.sx, sy=P.sy;
+    const st0=o.atkStep, st=st0|0, P=o.atk||atkBodyPose(st,(o.atkT||0)*0.3,0.3,false);
+    if(st0>=0||o.atk){ const rot=P.rot, sx=P.sx, sy=P.sy;
       const pv=(rot>=0?1:-1)*22;   // 기울이는 쪽 발끝을 축으로 — 몸이 땅 아래로 파묻히지 않게
-      ctx.translate(P.fwd+pv,0); ctx.rotate(rot); ctx.translate(-pv,0); ctx.scale(sx,sy); } }
+      ctx.translate(P.fwd+pv,0); ctx.rotate(rot); ctx.translate(-pv,0); ctx.scale(sx,sy); }
+    /* v3-4 §3-2: basic 복장은 휘두르기 4프레임(windup → horiz/vert/thrust) — 몸 변형·판정은 그대로, 프레임만 교체.
+       콤보 밖 attack 포즈(기술 시전 등 atkStep<0)는 예비 정지 대신 횡베기 프레임 */
+    const SWF=swingFrameFor(o.outfit.id, st, (st0>=0||o.atk)?P.phase:'strike'), SW=SPRITE_SWING[o.outfit.id];
+    if(SWF && SW && SW.ok && SW.img && SW.img.naturalWidth){ F=SW.frames[SWF]; k=SPRITE_H/SW.idleH; img=SW.img; } }
   else if(pose==='musou'){ sc=1.14;                                    // 무쌍 확대 + 몸 뒤 오라
     const gr=ctx.createRadialGradient(0,-26,4,0,-26,56); gr.addColorStop(0,hexA(S.aura,0.40)); gr.addColorStop(1,hexA(S.aura,0));
     ctx.fillStyle=gr; ctx.beginPath(); ctx.arc(0,-26,56,0,TAU); ctx.fill(); }
   const kk=k*sc; ctx.imageSmoothingEnabled=true;
-  ctx.drawImage(S.img,F.sx,F.sy,512,512,-F.cx*kk+fwd,-F.bottomY*kk+bob,512*kk,512*kk);
+  ctx.drawImage(img,F.sx,F.sy,512,512,-F.cx*kk+fwd,-F.bottomY*kk+bob,512*kk,512*kk);
   return true;
 }
 /* o={x,y,s,face,band,pose,t,wid,wAng,moving,walk,breath,ew,boss,white,alpha,shield,color,rim,outfit,dashing,etype,spritePose,noSprite} */
@@ -2441,7 +2744,9 @@ function updateSkill(W,dt){
         addFlash(W,hexA(ac,0.25),0.1); skDecor(W,w,sk,p.x+ca*sk.len*0.7,ey+sa*sk.len*0.7,k===n-1,'line');}}
       break; }
     case 'proj': if(cross(sk.at)){
-        W.shots.push({x:p.x+ca*20,y:p.y+sa*20,ang,spd:sk.speed,dist:0,max:sk.dist,wd:sk.width,look:sk.look,len:sk.len||40,set:W.ser++,w:id,t:0,dead:false,trailT:0,dmg:skillDmg(w,sk,W),hs:sk.hitstop,shake:sk.shake,ctx:W.fxCtx,slot:sk.slot,shape:S});
+        /* v3-4: 투사체 수 = hits − (radius 충격 1) — 기존 무기는 항상 1발(변경 0), 현월탄(hits 2·radius 없음)은 초승달 음파 2발(뒤따라 36px) */
+        const nShot=Math.max(1,sk.hits-(sk.radius?1:0));
+        for(let q=0;q<nShot;q++) W.shots.push({x:p.x+ca*(20-q*36),y:p.y+sa*(20-q*36),ang,spd:sk.speed,dist:0,max:sk.dist,wd:sk.width,look:sk.look,len:sk.len||40,set:W.ser++,w:id,t:0,dead:false,trailT:0,dmg:skillDmg(w,sk,W),hs:sk.hitstop,shake:sk.shake,ctx:W.fxCtx,slot:sk.slot,shape:S});
         logFx(id,'proj',ac,'skill'+(a.slot+1)+':'+S+':proj-'+sk.look);
         if(sk.radius){skillHit(W,shape('circle',p.x,p.y,{r:sk.radius}),true); fxRing(W,w,{x:p.x,y:p.y,r:16,r2:sk.radius,wd:9,life:0.4,c:ac,c2:c2,tag:S+':quake'}); skDecor(W,w,sk,p.x,p.y-10,false,'quake');}
         addShake(W,sk.shake*0.6,0.15);}
@@ -3340,7 +3645,10 @@ function drawEnt(ctx,W,e){
 }
 function drawShot(ctx,s){
   const w=WEAPON_BY_ID[s.w]; ctx.save(); ctx.translate(s.x,s.y-20); ctx.rotate(s.ang);
-  if(s.look==='crescent'){drawBrushArc(ctx,-s.wd*0.4,0,s.wd*0.7,-1.2,1.2,14,INKC,w.accent,0.95); drawBrushArc(ctx,-s.wd*0.55,0,s.wd*0.6,-1.0,1.0,5,w.accent,w.c1,0.85);}
+  if(s.look==='frostring'||s.look==='moonring'){const r=s.wd*0.42, sp=s.t*16; ctx.rotate(sp); ctx.strokeStyle=hexA(w.accent,0.45); ctx.lineWidth=9; ctx.beginPath(); ctx.arc(0,0,r,0,TAU); ctx.stroke();   // v3-4: 빙심 일환·월륜 투척 고리
+    ctx.strokeStyle=INKC; ctx.lineWidth=6; ctx.stroke(); ctx.strokeStyle=w.c1; ctx.lineWidth=3.6; ctx.stroke(); for(let i=0;i<6;i++){const a=i*TAU/6; star4(ctx,Math.cos(a)*r,Math.sin(a)*r,4,w.ink);} ctx.fillStyle=w.c2; ctx.beginPath(); ctx.arc(0,0,r*0.3,0,TAU); ctx.fill();}
+  else if(s.look==='windblade'||s.look==='soundmoon'){drawBrushArc(ctx,-s.wd*0.4,0,s.wd*0.7,-1.2,1.2,12,s.look==='windblade'?w.c2:INKC,w.accent,0.9); drawBrushArc(ctx,-s.wd*0.55,0,s.wd*0.6,-1.0,1.0,5,w.ink,w.c1,0.85);}   // v3-4: 갈풍·현월탄 초승달 바람/음파
+  else if(s.look==='crescent'){drawBrushArc(ctx,-s.wd*0.4,0,s.wd*0.7,-1.2,1.2,14,INKC,w.accent,0.95); drawBrushArc(ctx,-s.wd*0.55,0,s.wd*0.6,-1.0,1.0,5,w.accent,w.c1,0.85);}
   else if(s.look==='dragon'){ctx.lineCap='round'; ctx.strokeStyle=hexA(w.accent,0.5); ctx.lineWidth=s.wd*0.8; ctx.beginPath(); for(let i=0;i<=12;i++){const x=-s.len+s.len*i/12, y=Math.sin(i*0.9+s.t*18)*10; i?ctx.lineTo(x,y):ctx.moveTo(x,y);} ctx.stroke(); ctx.strokeStyle=INKC; ctx.lineWidth=s.wd*0.4; ctx.stroke(); ctx.strokeStyle=w.c1; ctx.lineWidth=3; ctx.stroke(); ctx.fillStyle=INKC; ctx.beginPath(); ctx.arc(0,Math.sin(12*0.9+s.t*18)*10,s.wd*0.38,0,TAU); ctx.fill(); ctx.fillStyle='#FFE066'; ctx.beginPath(); ctx.arc(6,-4,3,0,TAU); ctx.fill();}
   else if(s.look==='palm'||s.look==='bigpalm'){const r=s.wd*(s.look==='bigpalm'?0.6:0.5)*(0.9+0.1*Math.sin(s.t*30)); ctx.fillStyle=hexA(w.c2,0.35); ctx.beginPath(); ctx.arc(0,0,r*1.3,0,TAU); ctx.fill(); ctx.fillStyle=hexA(w.c1,0.85); ctx.beginPath(); ctx.arc(0,0,r,0,TAU); ctx.fill(); ctx.strokeStyle=INKC; ctx.lineWidth=3; ctx.stroke();
     for(let i=0;i<4;i++){ctx.beginPath(); ctx.ellipse(r*0.8,-r*0.45+i*r*0.3,r*0.32,r*0.1,0,0,TAU); ctx.fillStyle=hexA(w.c1,0.9); ctx.fill(); ctx.stroke();}}
@@ -3499,7 +3807,7 @@ function isOwned(id){return !!(SAVE.owned&&SAVE.owned[id]);}
 function selectWeapon(id){
   if(!WEAPON_BY_ID[id]) return false;
   if(!isOwned(id)){ UI.banner('상점에서 살 수 있어요!',0.9,true); return false; }
-  SAVE.weapon=id; if(SAVE.weaponsUsed.indexOf(id)<0&&SAVE.weaponsUsed.length<22) SAVE.weaponsUsed.push(id);
+  SAVE.weapon=id; if(SAVE.weaponsUsed.indexOf(id)<0&&SAVE.weaponsUsed.length<WEAPONS.length) SAVE.weaponsUsed.push(id);
   SAVE.outfitAuto=true; SAVE.outfit=outfitForWeapon(id); G.outfit=SAVE.outfit;   // v3-3 §3-2 무기 장착 → 자동 복장
   writeSave(); try{ UI.syncOutfitCards&&UI.syncOutfitCards(); }catch(e){}
   const w=WEAPON_BY_ID[id];
@@ -3522,12 +3830,16 @@ function getShopCatalog(){
   return S.owned.map(w=>[w,'owned']).concat(S.shop.map(w=>[w,'shop'])).map(([w,sec])=>{const lv=SAVE.owned[w.id]||0, price=weaponPrice(w.id), lc=lv&&lv<MAX_WLV?LEVEL_COST[lv+1]:null;
     return {id:w.id,name:w.name,price,owned:lv>0,lv,maxLv:MAX_WLV,levelCost:lc,canBuy:!lv&&SAVE.gold>=price,canLevel:!!lc&&SAVE.gold>=lc,equipped:SAVE.weapon===w.id,sec};});
 }
-/* v3-3 §2-3 고화질 무기 아이콘 PNG 12종 — WEAPONS 22종 중 아이콘이 있는 12종. 나머지 10종은 기존 벡터 drawWeaponIcon 폴백 */
+/* v3-3 §2-3 + v3-4 §4-4 고화질 무기 아이콘 PNG 24종 — WEAPONS 34종 중 아이콘이 있는 24종. 나머지 10종은 기존 벡터 drawWeaponIcon 폴백 */
 const WEAPON_ICON = {
   huashan:'./assets/wpn-huashan.png', cheonma:'./assets/wpn-cheonma.png', cheongryongdo:'./assets/wpn-cheongryongdo.png',
   yeouibong:'./assets/wpn-yeouibong.png', nunchaku:'./assets/wpn-nunchaku.png', wudang:'./assets/wpn-wudang.png',
   knightsword:'./assets/wpn-knightsword.png', arondight:'./assets/wpn-arondight.png', greatsword:'./assets/wpn-greatsword.png',
-  rapier:'./assets/wpn-rapier.png', ea:'./assets/wpn-ea.png', battleaxe:'./assets/wpn-battleaxe.png'
+  rapier:'./assets/wpn-rapier.png', ea:'./assets/wpn-ea.png', battleaxe:'./assets/wpn-battleaxe.png',
+  tagubong:'./assets/wpn-tagubong.png', ohodanmundo:'./assets/wpn-ohodanmundo.png', bingsimssanghwan:'./assets/wpn-bingsimssanghwan.png',
+  baekubuchae:'./assets/wpn-baekubuchae.png', bangcheonhwageuk:'./assets/wpn-bangcheonhwageuk.png', geomungo:'./assets/wpn-geomungo.png',
+  swaegeom:'./assets/wpn-swaegeom.png', pangwanpil:'./assets/wpn-pangwanpil.png', cheolchu:'./assets/wpn-cheolchu.png',
+  singyeonggung:'./assets/wpn-singyeonggung.png', wollyun:'./assets/wpn-wollyun.png', bido:'./assets/wpn-bido.png'
 };
 const WICON = {};   // id → { img, ok, failed }
 let wiconT=0;
@@ -3554,7 +3866,7 @@ function buyWeapon(id){
   const w=WEAPON_BY_ID[id]; if(!w) return {ok:false,reason:'bad'};
   if(isOwned(id)) return {ok:false,reason:'owned'};
   const price=weaponPrice(id); if(SAVE.gold<price){ UI.banner('골드가 부족해요!',0.9,true); sfx('tok',null); return {ok:false,reason:'gold'}; }
-  SAVE.gold-=price; SAVE.owned[id]=1; SAVE.weapon=id; if(SAVE.weaponsUsed.indexOf(id)<0&&SAVE.weaponsUsed.length<22) SAVE.weaponsUsed.push(id);
+  SAVE.gold-=price; SAVE.owned[id]=1; SAVE.weapon=id; if(SAVE.weaponsUsed.indexOf(id)<0&&SAVE.weaponsUsed.length<WEAPONS.length) SAVE.weaponsUsed.push(id);
   SAVE.outfitAuto=true; SAVE.outfit=outfitForWeapon(id); G.outfit=SAVE.outfit;   // v3-3 §3-2 구매 = 자동 장착 → 자동 복장
   writeSave(); try{ UI.syncOutfitCards&&UI.syncOutfitCards(); }catch(e){} afterOwnChange(); if(screen==='weapons') demoWeapon(id,'idle');
   UI.banner('새 무기 획득! '+w.name,1.2,true); sfx('buy',null);
@@ -3625,7 +3937,7 @@ const UI={
   buildCards(){
     const grid=$('wGrid'); grid.innerHTML='';
     WEAPONS.forEach(w=>{const b=document.createElement('button'); b.className='card'; b.dataset.id=w.id; b.dataset.cat=w.cat; b.style.borderColor=w.accent;
-      const tag=w.group==='sect'?'구대문파 검':w.group==='magyo'?'마교 검':w.id==='yeouibong'?'보너스':w.group==='wuxia'?'무협 체술·병장기':w.group==='west'?'서양 전설 무구':'특수 무기';
+      const tag=w.group==='sect'?'구대문파 검':w.group==='magyo'?'마교 검':w.id==='yeouibong'?'보너스':w.group==='wuxia'?'무협 체술·병장기':w.group==='west'?'서양 전설 무구':w.group==='murim'?'무림 문파·세가 무기':'특수 무기';
       const cv=document.createElement('canvas'); cv.width=168; cv.height=120; const g=cv.getContext('2d');
       const bgr=g.createLinearGradient(0,0,0,120); bgr.addColorStop(0,mixDark(w.accent,0.6)); bgr.addColorStop(1,'#10142c'); g.fillStyle=bgr; g.fillRect(0,0,168,120);
       g.strokeStyle=hexA(w.accent,0.35); g.lineWidth=10; g.beginPath(); g.arc(84,60,40,-2.4,1.2); g.stroke();
@@ -3983,7 +4295,7 @@ window.__game={
   /* v3-0 §3-9 */
   getGround, worldToScreen, getShopCatalog, openShop, closeShop, buyWeapon, levelUpWeapon, equipWeapon,
   addGold:n=>addGold(G,n), grantAllWeapons, getSkillLock(i){i=clamp(i|0,0,2); return {locked:isSkillLocked(G,i),needLv:skillLockLevel(i)};},
-  spriteSlots, addSpriteSlot, removeSpriteSlot, drawVfxSprite, drawEnemySprite, SPRITE_ENEMIES, SPRITE_VFX, SPRITE_OUTFITS,
+  spriteSlots, addSpriteSlot, removeSpriteSlot, drawVfxSprite, drawEnemySprite, SPRITE_ENEMIES, SPRITE_VFX, SPRITE_OUTFITS, SPRITE_SWING, swingFrameFor,   // v3-4 §3-1
   collectAllGold:()=>collectAllGold(G), FX_BUDGET, GROUND, BG_MOON, JUMP, pressJump:W=>pressJump(W||G), isPortraitScreen, groundScreenY, SHOP_PRICE, LEVEL_COST, GOLD_PER_ENEMY, GOLD_BOSS,
   /* v3-2 */
   HIT_FLASH, ENEMY_MOTION, COMBO_MOTION, enemyMotion, swingAngles, BG_SRC, BGIMG, LAYER_STATS, drawFigure,
