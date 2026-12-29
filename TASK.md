@@ -1,607 +1,620 @@
-# TASK.md — TASK 008. ⚔️ 졸라맨 무쌍 `v3-3` — 무기 상점 정렬(보유 상단·싼 순 하단) + 고화질 무기 아이콘 · 기본 복장(`basic`) + 무기 장착 연동 자동 변신 · 칼 휘두르기 타격 모션(예비→돌진·기울임·잔상→히트스톱·반동) · 발밑 이펙트 강화 · 4포즈 보스·적군 5종 · 고화질 VFX 4종 · 타이틀 키아트
+# TASK.md — TASK 009. ⚔️ 졸라맨 무쌍 `v3-4` — 흑마 도인 4포즈(v2) · 기본 캐릭터 휘두르기 4프레임 · 신규 무기 12종(22→34무기·102기술, 보스 확정명) · 세로 폰 타이틀 보강
 
-> **한 실장 발주 (2026-12-29 02:35 KST)** · **여덟 번째 발주** — `v3-2` 라이브(`main` `3c5eed9`) 위에, 보스가 2026-12-29 02:11~02:29 KST 에 직접 짚은 **무기 상점 정렬·고화질 아이콘 / 기본 복장·무기 자동 연동 / 칼 휘두르기 타격 모션 / 발밑 이펙트 강화** 와, 한 실장이 전처리해 둔 **4포즈 보스·적군 5종 + 고화질 무기 아이콘 12종 + 고화질 VFX 시트 + 타이틀 키아트** 를 **한 번에** 넣는다.
+> **한 실장 발주 (2026-12-29 09:20 KST)** · **아홉 번째 발주** — `v3-3` 라이브(`main` `97a65e7`) 위에, 이시스 `#32`(HANDOFF-030 흑마 도인 v2 4포즈)·`#33`(HANDOFF-031 기본 캐릭터 휘두르기 4프레임) 납품을 **전처리해 넣고**, 보스가 09:03 KST 에 확정한 **신규 무기 12종 + 보스 확정 무기명** 으로 무기를 **22종 → 34종(102기술)** 으로 늘리고, `v3-3` 에서 남았던 **세로 폰 타이틀 빈 공간** 을 채운다.
 > **대상 저장소**: `banotame-ai/sh-stickman` (Public · GitHub Pages `https://banotame-ai.github.io/sh-stickman/` · 하위 경로 `/sh-stickman/`)
-> **앱 버전**: `APP_VER = 'v3-3'` ↔ `sw.js` `CACHE_NAME = 'sh-stickman-v3-3'` · **저장 키**: `stickmanMusou_v1` (**`v:3` 그대로 — 스키마 변경 없음**, 선택 필드 `outfitAuto:boolean` 만 추가) · **테스트 핸들**: `window.__game` (기존 이름 유지 + `ATK_MOTION`·`atkBodyPose`·`MOVE_FX`·`WEAPON_OUTFIT`·`outfitForWeapon`·`WEAPON_ICON`·`getShopSections`·`setOutfitAuto` 추가)
-> **이전 발주서**는 같은 저장소의 `TASK-v3-2-done.md` 에 **바이트 동일**로 보존돼 있다(참고용, 수정 금지). 이 문서에 없는 규칙·데이터·수치·기존 동작은 **`TASK-v3-2-done.md`·`TASK-v3-1-done.md`·`TASK-v3-0-done.md`·`TASK-v2-2-done.md`·`CLAUDE.md`** 를 그대로 따른다 — 특히 `CLAUDE.md` §2 Git(`main` push 금지)·§6 수호용 안전 톤.
+> **앱 버전**: `APP_VER = 'v3-4'` ↔ `sw.js` `CACHE_NAME = 'sh-stickman-v3-4'` · **저장 키**: `stickmanMusou_v1` (**`v:3` 그대로 — 스키마 변경 없음**) · **테스트 핸들**: `window.__game` (기존 이름 유지 + `SPRITE_SWING`·`swingFrameFor` 추가)
+> **이전 발주서**는 같은 저장소의 `TASK-v3-3-done.md` 에 **바이트 동일**(`8bd67bc0…`)로 보존돼 있다(참고용, 수정 금지). 이 문서에 없는 규칙·데이터·수치·기존 동작은 **`TASK-v3-3-done.md`·`TASK-v3-2-done.md`·`TASK-v3-1-done.md`·`TASK-v3-0-done.md`·`CLAUDE.md`** 를 그대로 따른다 — 특히 `CLAUDE.md` §2 Git(`main` push 금지)·§6 수호용 안전 톤.
 
 ---
 
 ## 준비된 자산 — 저장소 `assets/` 에 **이미 들어가 있음** (**수정·재저장·삭제 금지**)
 
-이번 발주에서 **새로 추가된 파일 19개** — 한 실장이 전처리·실측·QA 미리보기까지 끝내고 커밋해 두었다. 모두 `downloads/` 원본(이시스 `#25·#27·#28·#29·#30·#31` 납품 · 한 실장 색보정본 · 타이틀 키아트)에서 만들었다.
+이번 발주에서 **새로 추가된 파일 14개** — 한 실장이 전처리·실측·QA 미리보기까지 끝내고 커밋해 두었다. `downloads/` 원본(이시스 `#30 darkmage v2` · `#31 basic swing`)과 `v3-3` 예비 무기 아이콘 12종(`work/sh-stickman-v33/out_assets/weapons/`)에서 만들었다.
 
-### A. 4포즈 보스·적군 스프라이트 5장 (1024×1024 RGBA · 2×2 = 512×512 4포즈: 좌상 `idle` · 우상 `run` · 좌하 `attack` · 우하 `musou`)
+### A. 흑마 도인 v2 4포즈 스프라이트 1장 (1024×1024 RGBA · 2×2 = 512×512 4포즈: 좌상 `idle` · 우상 `run` · 좌하 `attack` · 우하 `musou`)
 
 | 파일 | 내용 | 슬롯 (`SPRITE_ENEMIES`) | 바이트 | SHA-256 | `idleH` |
-|---|---|---|---|---:|---:|
-| `assets/sprite-boss-iron.png` | **철갑 대장군 4포즈** (초승달 언월도 · 붉은 망토) — 이시스 `#25` | **`iron`** (스테이지 2 보스) | 848,429 | `8a423365c67d988333a80ceea9db5b44aa504db939c5566572b106e8182c4973` | **433** |
-| `assets/sprite-boss-dragon.png` | **타락 흑기사 4포즈** (보라 룬 대검 · 결정 폭발) — 이시스 `#27` | **`dragon`** (스테이지 3 보스) | 1,025,207 | `397ab717a4d2662708c25b9649b8512c90f3d9a00d0166a1ff10887741733532` | **425** |
-| `assets/sprite-enemy-soldier.png` | **산적 도적 4포즈** (머리띠 · 단검 · 화염 일격) — 이시스 `#29` | **`soldier`** (졸병) | 311,089 | `3ef90584cef55c592dbc223f5b88261877535b2e39cebd7895143bad1a30488b` | **209** |
-| `assets/sprite-enemy-archer.png` | **궁수 4포즈** (두건 · 활 · 황금 연사) — 이시스 `#30` | **`archer`** (활병) | 339,204 | `a66283ee4d5f84f9f4f4a9263dcc78e6ce5a4d08b787f07d9a5b42c5a7a664b3` | **252** |
-| `assets/sprite-enemy-spear.png` | **창병 4포즈** (뿔 투구 · 판금 · 장창) — 이시스 `#31` | **`spear`** (창병) | 287,622 | `143c12da2f2a1f124f90446c736c59649d851561c381e17399fedb30899e7a02` | **251** |
+|---|---|---|---:|---|---:|
+| `assets/sprite-boss-bamboo.png` | **흑마(黑魔) 도인 v2 4포즈** — 삿갓·보라 발광 눈·검은 도포·보라 검기 (재발주본: 사람형 확인, 말 머리 0) — 이시스 `#30` | **`bamboo`** (스테이지 1 보스 「대나무 도깨비 대장」) | 816,295 | `e3d08c0377843be24982f0bf00e17c9218149994cb9e075939b6234ba2614912` | **385** |
 
-- **전처리 상태 (검증에 쓸 사실)** — 이시스 초록 크로마 납품 RGBA:
-  - **despill**: 반투명 시트(`soldier`·`archer`·`spear`)는 `alpha>0` 전 픽셀에서 `g > max(r,b)+5 → g=max(r,b)` + 밝기 보정(`k=clamp(L0/L1,1,1.5)` 로 r·b 를 되살리고 g 는 `max(r2,b2)` 이하로 캡), 불투명 시트(`iron`·`dragon`)는 투명 여백 2px 링 `g>max(r,b)+10` · 내부 `g>max(r,b)+25 → g=max(r,b)` + 같은 밝기 보정.
-  - **결과**: 5장 모두 **`greenExcess>10`(= g > max(r,b)+10, alpha>15) = 0 px** · `alpha==0` 픽셀 **RGB≠0 = 0개**(전부 `(0,0,0,0)`) · `despilled` 수: iron 21,073 · dragon 19,267 · soldier 13,866 · archer 23,364 · spear 15,714.
-  - `dragon` 의 `run` 칸(우상)은 왼쪽 변 `x=0` 에 **잔상 속도선 40px**가 경계에 닿는다(몸 잘림 0 — 그대로 둔다). 나머지 19칸의 사분면 테두리 alpha>10 = 0. `dragon` `musou`(우하)의 `bottomY` 는 부츠 대신 **검끝 충격 지점 452**로 잡았다(폭발이 460까지 내려가므로 — 실측 `solidBottom` 460, 최종 `bottomY` 452).
-  - 시트 구조는 기존 영웅 스프라이트와 같다: **프레임 (0,0)=사분면 왼쪽 위, (511,511)=오른쪽 아래**, 오른쪽(+X) 보기.
+- **전처리 상태 (검증에 쓸 사실)** — `downloads/isis-HANDOFF-030-darkmage-v2.png`(이시스 초록 크로마 RGBA):
+  - **despill(semi 규칙 · v3-3 반투명 시트와 동일)**: `alpha>0` 인 모든 픽셀에서 `g > max(r,b)+5 → g=max(r,b)` + 밝기 보정(`k=clamp(L0/L1,1,1.5)` 로 r·b 되살리고 g 는 `max(r2,b2)` 이하로 캡). **despilled = 34,510 px** (우상 `run` 칸 잔상 가장자리의 초록 크로마 기미가 대부분).
+  - **결과**: **`greenExcess>10`(= g > max(r,b)+10, alpha>15) = 0 px** · `greenExcess>5` = 0 · **`alpha==0` 픽셀 RGB≠0 = 0개**(전부 `(0,0,0,0)`) · `alpha==0` 726,762 px · 반투명(0<alpha<255) 21,954 px · 4칸 모두 사분면 테두리 alpha = 0(`borderMaxAlpha` 0·0·0·0).
+  - 시트 구조는 기존 4포즈 스프라이트와 같다: **프레임 (0,0)=사분면 왼쪽 위, (511,511)=오른쪽 아래**, 오른쪽(+X) 보기. 사분면 칸 `512×512`.
+  - `idle` 칸 오른쪽 가장자리(x≈450~500, 몸통과 떨어진 속도선 조각)는 **그림 그대로 둔다**(지우지 않는다 — bbox `x1` 480).
 
-### B. 실측 기준표 — 512×512 **프레임 로컬 좌표** (v3-1 §2-2 / v3-2 §준비된 자산 방식)
+### B. 실측 기준표 — 512×512 **프레임 로컬 좌표** (v3-1 §2-2 / v3-2 §준비된 자산 방식 그대로)
 
-- **측정법**: `alpha>10` 연결 요소 중 12px 이하 부스러기 점을 뺀 주 실루엣 bbox. **`bottomY`** = 부츠(발바닥) 최하단 가로 ≥30px 연속 행(`solidBottom`) — 예외: `dragon musou` 452(위 설명). **`cx`** = 몸통(발) 중심 — 사람이 각 칸을 눈으로 보고 정했다(무기·망토·화염이 길어 bbox 중심이 몸통에서 20~100px 벗어나는 칸이 많다).
-- **`idleH`** = `idle` 칸의 `bottomY(474/483/408/432/401) − bbox y0(41/58/199/180/150)`. `k = SPRITE_H / idleH` (`SPRITE_H = 84`) → 다섯 종 모두 월드 키 84px(보스는 기존 `o.scale = 1.8` → 151 world px).
+- **측정법**: `alpha>10` 연결 요소 중 12px 이하 부스러기 점을 뺀 주 실루엣 bbox. **`bottomY`** = 부츠(발바닥) 최하단 가로 ≥30px 연속 행(`solidBottom`). **`cx`** = 몸통·발 중심 — 사람이 각 칸을 눈으로 보고 정했다(삿갓·소매·검기 때문에 bbox 중심과 30~90px 다르다). 합성 미리보기(`preview-bamboo-4pose.png`)로 발밑 앵커를 확인했다.
+- **`idleH`** = `idle` 칸의 `bottomY(491) − bbox y0(106)` = **385**. `k = SPRITE_H / idleH` (`SPRITE_H = 84`) → 월드 키 84px(보스는 기존 `o.scale = 1.8` → 151 world px).
 
 | 슬롯 | `idle` (0,0) bottomY·cx | `run` (512,0) bottomY·cx | `attack` (0,512) bottomY·cx | `musou` (512,512) bottomY·cx | k = 84/idleH |
 |---|---|---|---|---:|
-| **`iron`** 철갑 대장군 | **474 · 228** | **440 · 300** | **434 · 250** | **431 · 240** | 0.1940 |
-| **`dragon`** 타락 흑기사 | **483 · 235** | **433 · 340** | **440 · 230** | **452 · 260** | 0.1976 |
-| **`soldier`** 산적 도적 | **408 · 248** | **408 · 290** | **396 · 250** | **402 · 245** | 0.4019 |
-| **`archer`** 궁수 | **432 · 250** | **409 · 285** | **409 · 240** | **411 · 205** | 0.3333 |
-| **`spear`** 창병 | **401 · 235** | **401 · 270** | **386 · 235** | **395 · 255** | 0.3347 |
+| **`bamboo`** 흑마 도인 | **491 · 232** | **452 · 285** | **441 · 235** | **467 · 260** | 0.2182 |
 
-- 참고 bbox (`x0–x1`, `y0–y1`): iron idle 62–434/41–476 · run 2–465/149–441 · attack 18–487/59–444 · musou 10–487/73–433 / dragon idle 63–356/58–494 · run 0–453/108–436 · attack 6–498/63–443 · musou 20–492/24–467 / soldier idle 171–326/199–415 · run 97–363/206–408 · attack 127–415/202–400 · musou 92–418/160–402 / archer idle 151–341/180–435 · run 78–364/196–423 · attack 136–366/158–411 · musou 41–480/154–414 / spear idle 175–311/150–405 · run 87–399/204–402 · attack 106–460/202–389 · musou 99–408/148–396.
-- **`shield`(방패병)·`bamboo`(스테이지 1 보스 흑마 도인)는 그대로** — `shield` 는 `sprite-enemies-1.png`, `bamboo` 는 `sprite-enemies-2.png` 단일 포즈 유지(흑마 도인 4포즈 `#32` 는 `v3-4` 예정). → `SPRITE_ENEMIES` 7키 중 **5키가 별도 4포즈 파일**, 2키는 기존 시트 그대로.
+- 참고 bbox (`x0–x1`, `y0–y1`): idle 73–480/106–493 · run 31–464/151–459 · attack 43–472/109–444 · musou 47–457/77–469.
+- **`musou`(우하) `bottomY` 467** 은 **보라 불꽃 오라의 최하단**(발이 오라에 덮여 있어 `solidBottom` 467 그대로 — v3-3 `dragon musou` 452 와 같은 방식). `run`(우상)은 왼쪽으로 길게 끌리는 잔상이 `x=31` 까지 간다(테두리 닿음 0 — 그대로).
+- 이 교체로 **`SPRITE_ENEMIES` 7키 중 6키(`soldier`·`spear`·`archer`·`iron`·`dragon`·`bamboo`)가 4포즈**, `shield`(방패병)만 단일 포즈다. `sprite-enemies-2.png` 는 이제 **아무도 쓰지 않는다**(파일은 지우지 말고 그대로 두되 `index.html` 참조 0 · `sw.js` PRECACHE 에서 뺀다 — §1).
 
-### C. 고화질 무기 아이콘 12장 (256×256 RGBA 투명 · 개별 PNG) — **게임의 22무기 중 12종**
+### C. 기본 캐릭터 휘두르기 4프레임 1장 (1024×1024 RGBA · 2×2 → 4칸: 좌상 ①준비 → 우상 ②횡베기 → 좌하 ③종베기 → 우하 ④찌르기)
 
-| 무기 id (이름) | 파일 | 바이트 | SHA-256 |
-|---|---|---:|---:|
-| `huashan` (매화검법 · 화산 운검) | `assets/wpn-huashan.png` | 50,028 | `1d894325b45abaf27d9804477e9887bfab003b292731ffe695e77e41ddee0ac1` |
-| `cheonma` (천마검법 · 천마검) | `assets/wpn-cheonma.png` | 51,353 | `5526ae1d8ca5ddbb2047694ec5809c26ce6566115d416fdb1c752e51a358935f` |
-| `cheongryongdo` (청룡도) | `assets/wpn-cheongryongdo.png` | 43,699 | `16c76ba8b3b6a3efcbed1f43e8ead35ed01b9c0a1ac87890eccc17a73b2cf902` |
-| `yeouibong` (여의봉) | `assets/wpn-yeouibong.png` | 44,418 | `128be9f4f6ff1591c8b4f18957636f3cd4b203280ccafb3f28c58ecab8ca9458` |
-| `nunchaku` (쌍절곤) | `assets/wpn-nunchaku.png` | 63,283 | `c307ba4f187397bc895fb492d35801883a6e4db1a38e69be0db8bf17c590966e` |
-| `wudang` (태극검법 · 무당 검) | `assets/wpn-wudang.png` | 53,063 | `c991e72f784b28b6d33ace0e121f0512ea76c99fe4c893d21a84936b49cd141b` |
-| `knightsword` (엑스칼리버) | `assets/wpn-knightsword.png` | 44,523 | `95b29495d4009ac5dc3a734f934e1ce1637757b412a008b77857b2c0b80189ec` |
-| `arondight` (아론다이트) | `assets/wpn-arondight.png` | 42,865 | `ede4f0bc494ea2390d110afee9795915878e2e1b2075d73c62c5cc55ebee8cc0` |
-| `greatsword` (라이온하트) | `assets/wpn-greatsword.png` | 43,985 | `c45dee1509f96a04e547cdd6467a2338768899cbbbc9a08e865ac3d79003d93a` |
-| `rapier` (뒤랑달) | `assets/wpn-rapier.png` | 37,988 | `971700f1b3c00ee78e11dfd29fb2cac5d40a94e1f96af681ee40b07e2924776d` |
-| `ea` (에아) | `assets/wpn-ea.png` | 43,925 | `ff70f4aaf0268941bc0d0a85fccd790fe9d39187b2df25b9b8807999f0ca017a` |
-| `battleaxe` (묠니르 배틀액스) | `assets/wpn-battleaxe.png` | 57,654 | `12874f499200f48a6fa6a44e7965e366130616b7cc2e751b8cbb89733eeeda2c` |
+| 파일 | 내용 | 쓰는 곳 | 바이트 | SHA-256 | `idleH` |
+|---|---|---|---:|---|---:|
+| `assets/sprite-basic-swing.png` | **기본 무협 도복(`basic`) 휘두르기 4프레임** — 흰 여밈 도복 + 남색 트림 + 까만 원형 머리 + 은청 발광 눈 + 은백 직검 (정본 `sprite-basic.png` 과 같은 캐릭터) — 이시스 `#33` | **`basic` 복장의 연타 공격** (`SPRITE_SWING.basic` · §3) | 293,929 | `fb3a75403d16217bbc406f1427675bb83ba6e2de17af5a26d3783c6b0d6f2506` | **263** |
 
-- 원본: **동양 전설 6종** `han-weapons-east-sheet.png` (→ huashan·cheonma·cheongryongdo·yeouibong·nunchaku·wudang) · **서양 전설 6종** `han-weapons-west-sheet.png` (→ knightsword·arondight·greatsword·rapier·ea·battleaxe). 두 시트 모두 1024×1024 **RGB 흑색 배경** → 사분면별 바깥 flood-fill **`max(R,G,B) ≤ 8`** + 닫힌 순수 배경 주머니(area ≥ 100 & mean ≤ 3.0) 없음(0개) → RGBA → 각 칸의 주 실루엣 bbox 를 **256×256 캔버스 중앙**에 12px 여백으로 맞춰 스케일(0.55~0.68) → `alpha==0` 픽셀 RGB 0.
-- **청룡도(`cheongryongdo`)의 옥빛 초록 검기**는 그림의 일부다(초록 오브젝트 — despill 안 함). 나머지 11장의 `g > max(r,b)+10` 잔존은 0~14px(반짝임 끝)뿐.
-- **게임 무기 데이터 22종 중 나머지 10종** (`slin` 소림 검 · `emei` 아미 금정검 · `kunlun` 곤륜 검 · `cheongseong` 청성 청죽검 · `jeomchang` 점창 직검 · `kongdong` 공동 흑철검 · `jongnam` 종남 성운검 · `sonlimgwon` 황금 권갑 · `sonlimgak` 황금 발목대 · `sonlimjang` 금강 손갑)은 **고화질 아이콘이 없다 → 기존 벡터 `drawWeaponIcon` 그대로** (v3-3 §2-3 폴백). 나머지 12종 아이콘(`batch2` 타구봉·오호단문도·만천화우·빙심 쌍환·백우부채·방천화극 / `weapons3` 사슬낫·거대 먹붓·황금 망치·신궁·차크람·거문고)은 **신규 무기 계열용 예비 자산이라 이번에 저장소에 넣지 않는다**(v3-4 이후 새 무기 발주 때).
+- **전처리**: `downloads/isis-HANDOFF-031-basic-swing.png` → `alpha==0` RGB `(0,0,0)` 초기화 + 미세 초록 despill(semi 규칙 `g > max(r,b)+5 → g=max(r,b)` + 밝기 보정). **despilled = 12,503 px** · **`greenExcess>10` = 0** · **`alpha==0` RGB≠0 = 0개** · `alpha==0` 922,271 px · 반투명 8,011 px · 4칸 테두리 alpha = 0.
+- **4칸 구성** (모두 +X 오른쪽 보기, 512×512 칸): 좌상 **`windup`(① 준비/와인드업 — 뒤로 젖혀 칼을 위로 치켜듦)** · 우상 **`horiz`(② 횡베기 — 앞으로 내밀며 수평 참격)** · 좌하 **`vert`(③ 종베기 — 위→아래 내려치기)** · 우하 **`thrust`(④ 찌르기 — 앞다리 런지·직선 찌르기)**.
 
-### D. 고화질 VFX 시트 1장
+| 프레임 키 | 칸 (sx,sy) | `bottomY` | `cx` | 참고 bbox (x0–x1 / y0–y1) |
+|---|---|---:|---:|---|
+| **`windup`** ① 준비 | (0, 0) | **415** | **255** | 168–342 / 141–417 |
+| **`horiz`** ② 횡베기 (1타) | (512, 0) | **406** | **190** | 73–450 / 195–409 |
+| **`vert`** ③ 종베기 (2타) | (0, 512) | **406** | **240** | 109–389 / 121–448 |
+| **`thrust`** ④ 찌르기 (3타) | (512, 512) | **402** | **195** | 63–448 / 194–403 |
 
-| 파일 | 내용 | 크기·모드 | 바이트 | SHA-256 |
-|---|---|---|---:|---:|
-| `assets/vfx-murim-musou.png` | 문파 전용 무쌍 VFX 4종 — 2×2: 좌상 **황금 용**(개방) · 우상 **불꽃 호랑이**(하북팽가) · 좌하 **진한 초록 만천화우 폭풍**(사천당가) · 우하 **흑백 태극진**(무당파). 이시스 `#24` 색보정본 그대로(`downloads/han-fixed-vfx-murim-musou.png` 와 **바이트 동일**) | 1024×1024 RGBA | 1,254,735 | `2314ae695318ceac8a443ba2adfc423d309f00ef80e4b3e586bd5f1e0f81b6f0` |
+- **`idleH` 263 의 근거 (반드시 지킬 것)**: 이 시트는 정본 `sprite-basic.png` 보다 **작게** 그려져 있다 — 머리 원 지름이 정본 `idle`/`attack` 칸 **169~171 px** vs 이 시트 **103~106 px** (≈0.615배). 그래서 `k = SPRITE_H / idleH` 에 **263** 을 쓰면 `k = 84/263 = 0.3194` → 머리 지름 104×0.3194 ≈ **33.2 world px** 로 정본 idle(`169×84/428 = 33.2`)과 정확히 같아진다(합성 미리보기 `preview-basic-swing.png` 로 확인). **`SPRITE_OUTFITS.basic.idleH`(428) 를 이 시트에 쓰면 캐릭터가 0.61배로 작아진다 — 반드시 `SPRITE_SWING.basic.idleH = 263` 을 쓴다.**
+- `vert` 칸의 파란 검기 꼬리는 발바닥선(406) 아래 448 까지 내려온다(그림 그대로 — 자르거나 앵커를 바꾸지 않는다).
+- `sprite-basic.png`(idle·run·attack·musou 4포즈 정본)는 **그대로 둔다** — 이 시트는 `basic` 복장의 **공격(attack) 프레임만** 대신한다(§3).
 
-- `alpha==0` RGB≠0 = 0 · 4칸 모두 사분면 테두리 alpha = 0 · `alpha==0` 565,773px. **초록 만천화우(좌하)는 의도된 진한 에메랄드 초록**이라 despill 하지 않았다 — `vfx-tang` 만 `greenExcess` 가 크고(118,999) 나머지 3칸은 황금·주황·흑백 계열(그린 스필 없음).
-- 칸 bbox: 황금 용 38–471/46–461 · 불꽃 호랑이 39–474/63–449 · 만천화우 43–481/50–448 · 태극진 30–477/48–451.
+### D. 고화질 무기 아이콘 12장 (256×256 RGBA 투명 · 개별 PNG) — **신규 무기 12종 전용**
 
-### E. 타이틀 키아트 1장
+| 무기 id (확정 이름) | 파일 | 바이트 | SHA-256 |
+|---|---|---:|---|
+| `tagubong` (타구봉) | `assets/wpn-tagubong.png` | 45,438 | `d28ac343135d73048e480ae470a0d00f56017f301f9add6aa1ae80f57eb70077` |
+| `ohodanmundo` (오호단문도) | `assets/wpn-ohodanmundo.png` | 25,655 | `ca4d0d6ce22b7abb4d2bee382cbc883a25236a309cb86b0b9a0d8769b3e1b0fa` |
+| `bingsimssanghwan` (빙심 쌍환) | `assets/wpn-bingsimssanghwan.png` | 76,931 | `d1e51e5e528c291327fa34450c6997b4cb3cbaa64414fe30c75d0f89842383f4` |
+| `baekubuchae` (백우부채) | `assets/wpn-baekubuchae.png` | 60,190 | `981e71ebd4de8563b917b32cd0cee73cc2c6e110736e21963b6da982f007e1a7` |
+| `bangcheonhwageuk` (방천화극) | `assets/wpn-bangcheonhwageuk.png` | 38,700 | `4467a661e68dcbe2ef742aa897863d4681c55f85b82d5c8e8ba7cbb52f9c88a3` |
+| `geomungo` (거문고) | `assets/wpn-geomungo.png` | 90,218 | `167c6c6606bbd245912aeb347380c781e5fcf9bf4adc61e6f51ccaf1ba9c7937` |
+| `swaegeom` (쇄겸) | `assets/wpn-swaegeom.png` | 67,086 | `51fb2bfd5270038e4e0c92e04ae4122d5e0856862e20bb5c0187618911cf1ce6` |
+| `pangwanpil` (판관필) | `assets/wpn-pangwanpil.png` | 78,207 | `fc84cd96f102e5e3bb3d27b9e5926dda50b0b1240da1cd122fa8f61363411f51` |
+| `cheolchu` (철추) | `assets/wpn-cheolchu.png` | 71,340 | `255e9b199e9ea71694650a7f61dd5e9ecc472559e9c09620a150606cea7c85e3` |
+| `singyeonggung` (신경궁) | `assets/wpn-singyeonggung.png` | 79,329 | `526b30be98a2c71fa5de0b15bfa0219710821ea7e7e313097afe067135cfdbc5` |
+| `wollyun` (월륜) | `assets/wpn-wollyun.png` | 126,170 | `dc6788da012afcdfed5833770ae75cdc913c0b2c60456586407c52c550647f05` |
+| `bido` (비도) | `assets/wpn-bido.png` | 72,806 | `2dfc85259ee14b6f3fe661f92ac92f5de46303e60f58fb5f8b1629eab0e8e74c` |
 
-| 파일 | 내용 | 크기·모드 | 바이트 | SHA-256 |
-|---|---|---|---:|---:|
-| `assets/title-keyart.jpg` | 보스 승인 정본 타이틀 키아트(`downloads/title-keyart-clean.png`, 가짜 UI·텍스트 제거본) — 골든 붓글씨 「졸라맨 무쌍 무림」 + 붉은 달 + **까만 원형 머리·발광 눈빛 3인방**(연분홍 화산파 · 검은 천마 · 흰 기본 도복). **JPEG q86 optimize progressive** 로 원본 PNG 1,736,630B → **274,416B** (PSNR 36.98dB) | 1280×720 RGB | 274,416 | `9d2e9d2d5208a01eccda7d2854d7d68f7a7ffd670889fe614ff966ad6dbec422` |
+- 원본: `work/sh-stickman-v33/out_assets/weapons/` 의 v3-3 예비 아이콘 12종(`tagu·oho·bingsim·baekwoo·bangcheon·geomungo` ← `han-fixed-weapons-murim-batch2.png` / `saisin·meokbut·goldhammer·singung·chakram·mancheon` ← `isis-HANDOFF-026-weapons3.png`)을 **바이트 동일**로 이름만 확정 id 로 바꿔 넣었다. 모두 **256×256 RGBA · `alpha==0` RGB≠0 0 · alpha==0 픽셀 있음**.
+- **`tagubong`(greenExcess>10 7,280px)의 초록 대나무 봉**과 **`bido`(10,181px)의 초록 비도 깃**은 **그림의 일부**(보스 확정 색: 사천당가 = 진한 초록)라 despill 하지 않았다. 나머지 10종은 0~125px(반짝임 끝)뿐.
+- **기존 고화질 아이콘 12종**(`wpn-huashan` … `wpn-battleaxe`)과 합쳐 `WEAPON_ICON` 은 **24종** → 남은 10종(`slin`·`emei`·`kunlun`·`cheongseong`·`jeomchang`·`kongdong`·`jongnam`·`sonlimgwon`·`sonlimgak`·`sonlimjang`)은 기존 벡터 `drawWeaponIcon` 폴백 그대로.
 
-- 기존 자산(불변): `bg-moonlight.png` · `bg-stage2-autumn.png` · `bg-stage3-citadel.png` · 영웅 9장 · `sprite-enemies-1.png`(이제 `shield` 만 씀) · `sprite-enemies-2.png`(이제 `bamboo` 만 씀) · `vfx-skills-musou.png` · ref 3장(`outfits-ref`·`weapons-ref`·`enemies-ref` — **여전히 참조 0 · PRECACHE ❌ · 요청 0**).
-- **`sw.js` `PRECACHE` 는 이번에 이미지 34장**이 된다: 기존 15 + 신규 19(4포즈 스프라이트 5 + `vfx-murim-musou.png` 1 + `wpn-*.png` 12 + `title-keyart.jpg` 1) = **34장** (§1).
+### E. 자산 개수 정리 (검증 기대값)
+
+- `assets/` 파일 **51개** = 사용 **47** + 미사용 **4**(참조용 `enemies-ref`·`outfits-ref`·`weapons-ref` 3 + 이제 안 쓰는 `sprite-enemies-2.png` 1).
+- **사용 이미지 47장** = 기존 34 − `sprite-enemies-2.png` 1 + 신규 14(`sprite-boss-bamboo`·`sprite-basic-swing`·`wpn-*.png` 12).
+  - 내역: 배경 3 · 영웅 9 · 적/보스 4포즈 6(`sprite-boss-iron`·`sprite-boss-dragon`·`sprite-boss-bamboo`·`sprite-enemy-soldier`·`sprite-enemy-archer`·`sprite-enemy-spear`) · `sprite-enemies-1`(shield) 1 · `sprite-basic-swing` 1 · VFX 2(`vfx-skills-musou`·`vfx-murim-musou`) · 무기 아이콘 24 · `title-keyart.jpg` 1 = **47**.
+  - `index.html` 안의 파일 참조 **47종**(문자열로는 `./assets/title-keyart.jpg` 가 HTML `<img>` + 세로 타이틀 CSS `url()` 2곳 → **48회**).
+  - `sw.js` `PRECACHE`: 자산 이미지 **47장**(png 46 + jpg 1) + 아이콘 3(`icon-192`·`icon-512`·`apple-touch-icon`) + 문서 3(`./`·`./index.html`·`./manifest.webmanifest`) = **53항목**.
 
 ---
 
-## 0. 왜 — 보스 지시 (2026-12-29 02:11 · 02:29 KST)
+## 0. 왜 — 보스 지시 (2026-12-29 08:5x~09:03 KST)
 
-> **02:11 KST** — *"상점은 저렴한 무기가. 저렴한 무기부터 비싼 무기 순으로 갈 수 있게 하고, 내가 구매한 것들은 상단에 보이도록 해 줘야지. 레벨 업이 편할 것 같고. 화면에 보면 그냥 기본 조련의 세팅이 마치 천마처럼 되어 있는데, 기본 조련의 세팅은 검은색으로 해야지. 어떤 칼을 획득하느냐에 따라서 그 칼에 대한 옷을 입는 걸로 가야 되지 않을까 싶어. 그리고 조련맨이 때리게 되면 그냥 이미지는 가만히 있고 그냥 검 참격 모양만 계속 생기는데, 그게 아니라 칼을 직접 휘두르고 참격 모양이 되지, 참격 모양이 나와야 되지 않을까. 이게 근데 네가 이런 움직임이 되도록 가능, 표현이 가능해?"*
-> **02:29 KST** — *"캐릭터가 정지 이미지로 미끄러지듯 움직이면 안 돼. 팔다리 움직이는 프레임 애니메이션으로 바꾸고, 발밑 이펙트도 화려하게 넣어 줘."*
-> **타이틀** — 하단 가짜 UI/텍스트를 제거한 정본 키아트(`title-keyart-clean.png`)를 타이틀 화면 배경으로 반영.
+> **09:03 KST 카드 응답** — 「합격 마감 + v3-4 바로 발주 (확정 무기명 반영)」
+> **무기 확정명 (절대 옛 이름 금지!)**: `사슬낫 → 쇄겸` · `먹붓 → 판관필` · `망치 → 철추` · `신궁 → 신경궁` · `차크람 → 월륜` · `만천화우 → 비도`
+> **v3-3 에서 남긴 약속** — 「흑마 도인 v2(`#32`)·기본 캐릭터 휘두르기 4프레임(`#33`)은 `v3-4` 에서 연결」 · 「`batch2`·`weapons3` 예비 아이콘 12종은 `v3-4` 에서 새 무기로 투입」 · 「세로 폰 타이틀은 상단 키아트와 하단 버튼 사이 남색 빈 공간이 넓다 → `v3-4` 에서 보완」.
 
-한 실장이 02:11 에 답한 4가지 + 02:29 추가분을 이번 `v3-3` 에서 끝낸다:
+한 실장이 09:03 에 답한 4가지를 이번 `v3-4` 에서 끝낸다:
 
-1. **무기 상점 정리** — 상단 **`내 보유 무기`**(구매·보유·장착한 무기만 → 레벨업·장착 바로) / 하단 **`무기 상점`**(미구매 무기, **값싼 순 → 비싼 순 오름차순**). 상점·카드의 도형 무기 아이콘을 **고화질 무기 아이콘 PNG 12종**으로 교체(§2).
-2. **기본 시작 = `basic` + 무기 장착 연동 자동 변신** — 새 저장은 `천마` 가 아니라 **`basic`(`sprite-basic.png`)**, 무기를 장착/구매하면 그 무기에 맞는 복장으로 자동 전환(매화검→`huashan`, 소림검·권갑→`shaolin`, 천마검→`cheonma`, 여의봉→`wukong`, 엑스칼리버→`arthur`, 아론다이트→`lancelot`, 라이온하트→`lionheart`, 에아→`gilgamesh`, 그 외→`basic`). 수동 선택은 그대로 가능(§3).
-   - **보스 확정 기준**: **모든 캐릭터 얼굴 = 까만 원형 머리 + 캐릭터별 다른 색 발광 눈빛.** `sprite-basic.png` 는 **흰 도복 + 남색 트림**(까만 원형 머리·은청 발광 눈빛) 정본 그대로며 **임의로 검게 바꾸지 않는다.** 보스가 말한 "기본은 검은색"은 **까만 원형 머리(얼굴) 기준**이다 — 이미지 재생성·색 변경 금지.
-3. **실제 칼을 휘두르는 타격 모션** — 가만히 선 채 참격 선만 뜨는 현상 제거. 1타 횡·2타 종·3타 찌르기마다 **예비동작(40~60ms) → 앞으로 돌진 + 몸 기울임 + 스쿼시/스트레치 + 잔상 고스트 2~3장 → 타격 순간 45~55ms 히트스톱 + 반동** (판정·대미지·사거리·arc·kb 는 불변) + 기술·무쌍에는 고화질 VFX 스프라이트(§4·§7).
-4. **발밑 이펙트 강화** — 달리기·대시 시 연속 먼지 구름 · 빛가루/스파크 궤적 · 잔상 고스트, 점프 이륙·착지 시 **충격파 링 + 돌먼지 파편**, 달리기 스트라이드 바운스·프레임 전환 강화(진짜 4프레임 걷기/휘두르기 애니메이션은 이시스 `#32`·`#33` 납품 후 `v3-4` 에서 연결)(§5).
-5. **4포즈 보스·적군 5종** — `iron`(철갑 대장군)·`dragon`(타락 흑기사)·`soldier`(산적 도적)·`archer`(궁수)·`spear`(창병)에 실제 4포즈(대기·이동·공격·특수) 연결(§6).
-6. **타이틀 키아트** — 절차 배경(달·산·폭포·성곽·세로 무늬·캔버스 로고·타이틀 영웅)을 숨기고 `title-keyart.jpg` 를 배경으로. 버튼 5개만 하단 가로 1줄(가로 화면)/하단(세로 폰)로 깔끔하게 — 3인방 얼굴·로고를 가리지 않게(§8).
-7. **(참고)** 스테이지 1·2·3 배경은 `v3-2`(`3c5eed9`)에서 3/3 모두 실제 배경 PNG 적용 완료 — 이번 변경 없음.
+1. **흑마 도인 v2 4포즈 교체** — `SPRITE_ENEMIES.bamboo` 를 `assets/sprite-boss-bamboo.png` 4포즈 시트로(초록 크로마 despill 완료 · 앵커 실측표 §준비된 자산 A·B). 이로써 적·보스 7키 중 6키가 4포즈, `shield` 만 단일 포즈(§2).
+2. **기본 캐릭터(`basic`) 휘두르기 4프레임** — `basic` 복장으로 공격할 때 **①준비(와인드업) → ②횡베기(1타) → ③종베기(2타) → ④찌르기(3타)** 4프레임 시트(`assets/sprite-basic-swing.png`)를 실제로 쓴다. 정본 흰 도복 + 남색 트림 + 까만 원형 머리 유지(§3).
+3. **신규 무기 12종 + 보스 확정명 반영** — 무기 **22종 → 34종**(기술 66 → **102**, 무쌍 22 → **34**, 보법 22 → **34**). 확정명 6종(쇄겸·판관필·철추·신경궁·월륜·비도) + 나머지 6종(타구봉·오호단문도·빙심 쌍환·백우부채·방천화극·거문고). 고화질 아이콘 12종 추가(§4).
+4. **세로 폰(390×844) 타이틀 레이아웃 보완** — 상단 키아트(16:9, ≈219px)와 하단 버튼(≈575px) 사이 **남색 빈 공간 ≈350px** 을 **키아트 블러 배경 채우기 + 붉은 달빛 후광 + 짧은 타이틀 카피** 로 자연스럽게 채운다(가로·태블릿 3뷰포트는 그대로)(§5).
 
-**한 줄 목표**: v3-2 의 96개 검사(영웅 9·적 7키·VFX 5종·3콤보 횡→종→찌르기·반투명 피격 플래시·적군 모션·스테이지 3배경·상점·레벨·골드)를 하나도 잃지 않고, ① 상점 두 구역 + 고화질 무기 아이콘 ② 기본 `basic` + 무기 자동 복장 ③ 예비→돌진·잔상→히트스톱·반동 모션 ④ 발밑 이펙트 ⑤ 4포즈 적·보스 5종 ⑥ 고화질 VFX 4종 ⑦ 타이틀 키아트 를 60분 안에 구현·검증(FAIL 0)·보고까지 끝낸다.
+**한 줄 목표**: `v3-3` 의 103개 검사(영웅 9·적 7키·VFX 9키·상점 두 구역·기본 복장+자동·타격 모션·발밑 이펙트·4포즈 적/보스 5종·타이틀 키아트)를 하나도 잃지 않고, ① 흑마 도인 4포즈 ② 기본 휘두르기 4프레임 ③ 신규 무기 12종(34무기·102기술·확정명) ④ 세로 타이틀 보강 을 60분 안에 구현·검증(FAIL 0)·보고까지 끝낸다.
 
 ### 반드시 지킬 여섯 줄
 
-1. **상점 = 두 구역** — 상단 **`내 보유 무기`** `#shopOwned`(보유 무기만, 장착 중 먼저 → 가격 오름차순), 하단 **`무기 상점`** `#shopUnowned`(미구매 무기만, **가격 오름차순**). 두 구역 합쳐 `.sitem` 22개 그대로. 상점·무기 카드는 고화질 아이콘 PNG 12종(`WEAPON_ICON`) → 나머지 10종은 기존 벡터 폴백.
-2. **새 저장 복장 = `basic` · 무기 장착 → 자동 변신** — `DEFAULT_OUTFIT='basic'` · 새 저장 `outfit:'basic', outfitAuto:false`. `selectWeapon`/`buyWeapon`(장착) → `outfitAuto=true` · `SAVE.outfit=outfitForWeapon(id)`. `selectOutfit`(수동) → `outfitAuto=false`. 구 세이브의 `cheonma`/`basic` 은 auto 로 이전, 명시적으로 다른 복장을 고른 세이브는 그대로 둔다(§3 표). `sprite-basic.png` 는 흰 도복+남색 트림 정본 — **파일·색 변경 금지**.
-3. **타격 모션 = 예비(50ms) → 돌진·기울임·스쿼시/스트레치·고스트 2~3 → 명중 순간 히트스톱 45~55ms + 반동** — 모든 22무기·3타 공통. **판정 시점(`sw.dur*0.35`)·shape·대미지·사거리·arc·kb·dmgMul 불변**. 연타 히트스톱은 v3-2 의 0 → **명중 시 50ms** 로 바뀐다(빗나가면 0). 흔들림은 0 유지, 연타 파티클 4~14 유지.
-4. **발밑 이펙트** — 달리기: 먼지 2개/0.085s + 스파크 1~2/0.14s + 잔상 고스트 1/0.22s · 대시: 기존 잔상 5장 + 발밑 먼지·스파크 추가 · 점프 이륙·착지: 충격파 링(`jump:takeoff`·`jump:land`) + 돌먼지 파편 8개 · run 바운스 1.8→2.6 world px · `p.walk` 주기 12→16.
-5. **4포즈 스프라이트 5종 + `spritePose` 4포즈 순환** — `soldier`·`archer`·`spear`·`iron`·`dragon` 이 각자 4포즈 시트(`frames{idle,run,attack,musou}` 서로 다른 사분면). 이동=`run` · 예고(`tell`)=`attack` · 공격 발동 직후(`lungeT>0`)/보스 특수 패턴=`musou` · 그 외=`idle`. `shield`·`bamboo` 는 기존 시트 그대로.
-6. **타이틀 키아트 + 회귀 0** — `title-keyart.jpg` 로딩 성공 시 절차 배경·캔버스 로고·타이틀 영웅 미표시, 버튼 5개(`#btnStart`·`#btnShopTitle`·`#btnHelp`·`#btnSettings`·`#btnInstall`)만 얼굴·로고를 안 가리게. `tests/verify-v3-3.js` FAIL 0 → 4뷰포트 스크린샷 눈 확인 → `REPORT.md`·`PROPOSALS.md` → 브랜치 커밋(**`main` push 금지**).
+1. **`bamboo` → `sprite-boss-bamboo.png` 4포즈** — `idle (0,0) 491·232` · `run (512,0) 452·285` · `attack (0,512) 441·235` · `musou (512,512) 467·260` · `idleH 385`. `sprite-enemies-2.png` 참조 0(파일 유지·PRECACHE 제외).
+2. **`basic` 공격 = `SPRITE_SWING.basic` 4프레임** — `idleH 263` · `windup (0,0) 415·255` · `horiz (512,0) 406·190` · `vert (0,512) 406·240` · `thrust (512,512) 402·195`. 프레임 선택: `atkBodyPose` **`phase==='windup'` → `windup`**, 그 뒤는 단계(`atkStep` 0/1/2) → `horiz`/`vert`/`thrust`. **다른 복장 8종은 기존 `attack` 프레임 그대로**(변경 0) · `basic` 의 idle·run·musou 도 `sprite-basic.png` 그대로.
+3. **무기 34종** — `WEAPONS_RAW` 끝에 §4-2 의 12줄을 **그대로** 추가(확정명·id·수치·기술명·무쌍·보법·sfx·아이콘) · `SHOP_PRICE` 34키(340~600) · `WEAPON_ICON` 24키 · `VFX_THEME` 8키 · 탭 `21/5/8` · 카드 34 · 상점 `.sitem` 34 · **옛 이름(사슬낫·먹붓·망치·신궁·차크람·만천화우)은 게임 데이터 어디에도 0**.
+4. **세로 폰 타이틀** — `@media (orientation:portrait)` 에서만 `#titleFill`(키아트 블러 배경)·`.tcopy`(짧은 카피)·키아트 아래 가장자리 페이드·하단 그라디언트. 가로 3뷰포트는 `display:none` 그대로 → v3-3 `T1` 회귀 0.
+5. **회귀 0** — 기존 22무기 데이터(이름·수치·기술·가격) 불변 · 기존 자산 37장 불변 · `TASK-v3-3-done.md` 불변 · 적 `ENEMY`·`STAGES` 데이터 불변.
+6. **`APP_VER='v3-4'` · `CACHE_NAME='sh-stickman-v3-4'` · PRECACHE 53항목(자산 이미지 47)** · `tests/verify-v3-3.js` → `verify-v3-4.js` 이동 · `baseline-v3-4.json` 새로 측정 → **FAIL 0** → 스크린샷 눈 확인 → `REPORT.md`·`PROPOSALS.md` → 브랜치 커밋(**`main` push 금지**).
 
 ---
 
-## 1. 버전 범프 `v3-2` → `v3-3`
+## 1. 버전 범프 `v3-3` → `v3-4`
 
-- `index.html`: `const APP_VER='v3-3'` · HTML 배지 **4곳** `#verBadge` · `.vb.vbw` · `.vb.vbs` · `#verBadgePlay` → `v3-3`.
-- `sw.js`: `const CACHE_NAME = 'sh-stickman-v3-3';` · `PRECACHE` 에 신규 19장을 **한 줄씩** 추가 → 이미지 **34장**:
+- `index.html`: `const APP_VER='v3-4'` · HTML 배지 **4곳** `#verBadge` · `.vb.vbw` · `.vb.vbs` · `#verBadgePlay` → `v3-4`.
+- `sw.js`: `const CACHE_NAME = 'sh-stickman-v3-4';` · `PRECACHE` 에서 `'./assets/sprite-enemies-2.png'` **삭제** + 신규 14장 추가 → **자산 이미지 47장**(png 46 + jpg 1) + 아이콘 3 + 문서 3 = **53항목**. 전체 정본:
   ```js
-  './assets/sprite-boss-iron.png', './assets/sprite-boss-dragon.png', './assets/sprite-enemy-soldier.png', './assets/sprite-enemy-archer.png', './assets/sprite-enemy-spear.png',
-  './assets/vfx-murim-musou.png', './assets/title-keyart.jpg',
-  './assets/wpn-huashan.png', './assets/wpn-cheonma.png', './assets/wpn-cheongryongdo.png', './assets/wpn-yeouibong.png', './assets/wpn-nunchaku.png', './assets/wpn-wudang.png',
-  './assets/wpn-knightsword.png', './assets/wpn-arondight.png', './assets/wpn-greatsword.png', './assets/wpn-rapier.png', './assets/wpn-ea.png', './assets/wpn-battleaxe.png'
+  const PRECACHE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png',
+    './assets/bg-moonlight.png', './assets/bg-stage2-autumn.png', './assets/bg-stage3-citadel.png', './assets/sprite-cheonma.png', './assets/sprite-wukong.png', './assets/sprite-arthur.png',
+    './assets/sprite-basic.png', './assets/sprite-hwasan.png', './assets/sprite-shaolin.png',
+    './assets/sprite-lancelot.png', './assets/sprite-lionheart.png', './assets/sprite-gilgamesh.png',
+    './assets/sprite-basic-swing.png',
+    './assets/sprite-enemies-1.png', './assets/vfx-skills-musou.png',
+    './assets/sprite-boss-iron.png', './assets/sprite-boss-dragon.png', './assets/sprite-boss-bamboo.png', './assets/sprite-enemy-soldier.png', './assets/sprite-enemy-archer.png', './assets/sprite-enemy-spear.png',
+    './assets/vfx-murim-musou.png', './assets/title-keyart.jpg',
+    './assets/wpn-huashan.png', './assets/wpn-cheonma.png', './assets/wpn-cheongryongdo.png', './assets/wpn-yeouibong.png', './assets/wpn-nunchaku.png', './assets/wpn-wudang.png',
+    './assets/wpn-knightsword.png', './assets/wpn-arondight.png', './assets/wpn-greatsword.png', './assets/wpn-rapier.png', './assets/wpn-ea.png', './assets/wpn-battleaxe.png',
+    './assets/wpn-tagubong.png', './assets/wpn-ohodanmundo.png', './assets/wpn-bingsimssanghwan.png', './assets/wpn-baekubuchae.png', './assets/wpn-bangcheonhwageuk.png', './assets/wpn-geomungo.png',
+    './assets/wpn-swaegeom.png', './assets/wpn-pangwanpil.png', './assets/wpn-cheolchu.png', './assets/wpn-singyeonggung.png', './assets/wpn-wollyun.png', './assets/wpn-bido.png'];
   ```
-  기존 15장(배경 3 + 영웅 9 + 적 시트 2 + `vfx-skills-musou.png`)은 그대로. 서비스워커 5대 규칙·항목별 프리캐시·unredirect·network-first 3초·오프라인 카드 **불변**.
+  서비스워커 5대 규칙·항목별 프리캐시·unredirect·network-first 3초·오프라인 카드 **불변**.
 - `manifest.webmanifest`: 내용 그대로(수정 금지).
-- `README.md`: 버전 `v3-3` · 캐시 `sh-stickman-v3-3` · 검증 `tests/verify-v3-3.js` · **상점 두 구역·정렬** · **기본 복장 basic + 무기 연동 자동 복장(표)** · **타격 모션(예비→돌진→히트스톱→반동·잔상)** · **발밑 이펙트** · **4포즈 적·보스 5종** · **고화질 무기 아이콘 12종·VFX 4종·타이틀 키아트** · 파일 목록(신규 19 + PRECACHE 34) · "새 아트 투입 방법" 절 갱신.
-- `tests/verify-v3-2.js` → `git mv tests/verify-v3-2.js tests/verify-v3-3.js` 후 `v3-2`→`v3-3`, `sh-stickman-v3-2`→`sh-stickman-v3-3`, 기본 스크린샷 폴더 `../_qa/shots/sh-stickman-v3-3/`, `VERSION === 'v3-2'` → `'v3-3'` 치환. 원본 `verify-v3-2.js` 는 남기지 않는다.
-- **기준 해시**: `tests/baseline-v3-2.json`·`v3-1`·`v3-0` 은 **지우지 말고 그대로 둔다**. v3-3 완성 시점 그림 기준을 **`tests/baseline-v3-3.json`** 으로 새로 측정해 커밋(테스트는 이 파일을 읽는다).
+- **문구 갱신**: 타이틀 `.tleft` 부제 `<small>먹선 무협 · 22무기 66기술</small>` → **`먹선 무협 · 34무기 102기술`** · 주석 헤더 `WEAPONS 22 · 66기술` → `WEAPONS 34 · 102기술` · 무기 탭 숫자 `#tabCn small 15→21` · `#tabWest small 5` 그대로 · `#tabSpecial small 2→8` · `README.md` 전반(`22종→34종`, `66→102`, 아이콘 `12→24`, 탭 `21·5·8`, 가격 80~700, `sprite-enemies-2` 미사용, `bamboo` 4포즈, `basic` 휘두르기 4프레임, 세로 타이틀 보강).
+- **하드코딩 22 정리**: `loadSave` 의 `weaponsUsed … .slice(0,22)` → `.slice(0,34)` · `selectWeapon`/`buyWeapon` 의 `SAVE.weaponsUsed.length<22` → `<34` (또는 `WEAPONS.length`). `SUMI_N=22`(먹선 굵기 상수)는 그대로.
+- `UI.buildCards` 카드 태그 3항목에 추가: `w.group==='murim'?'무림 문파·세가 무기'` (기존 `sect`/`magyo`/`yeouibong`/`wuxia`/`west` 다음, 기본 `'특수 무기'` 앞).
+- `README.md`: 버전 `v3-4` · 캐시 `sh-stickman-v3-4` · 검증 `tests/verify-v3-4.js` · **흑마 도인 4포즈** · **기본 휘두르기 4프레임** · **무기 34종 표(확정명 6 + 6)** · **세로 폰 타이틀 보강** · 파일 목록(신규 14 + PRECACHE 47 + 미사용 4) · "새 아트 투입 방법" 절 갱신.
+- `tests/verify-v3-3.js` → `git mv tests/verify-v3-3.js tests/verify-v3-4.js` 후 `v3-3`→`v3-4`, `sh-stickman-v3-3`→`sh-stickman-v3-4`, 기본 스크린샷 폴더 `../_qa/shots/sh-stickman-v3-4/`, `VERSION === 'v3-3'` → `'v3-4'` 치환. 원본 `verify-v3-3.js` 는 남기지 않는다.
+- **기준 해시**: `tests/baseline-v3-3.json`·`v3-2`·`v3-1`·`v3-0` 은 **지우지 말고 그대로 둔다**. v3-4 완성 시점 그림 기준을 **`tests/baseline-v3-4.json`** 으로 새로 측정해 커밋(테스트는 이 파일을 읽는다).
 
 ---
 
-## 2. 무기 상점 정리 — `내 보유 무기` 상단 / `무기 상점` 하단(싼 순) · 고화질 무기 아이콘
+## 2. 흑마 도인 4포즈 교체 — `SPRITE_ENEMIES.bamboo`
 
-### 2-1. 두 구역 정렬 정본 (`index.html` — 현재 `3c5eed9` 기준)
-
-지금은 `SHOP_ORDER`(분류 cn→west→special → 가격순) 하나로 22종을 한 줄로 나열한다. v3-3 은 **구역을 둘로 나눈다**.
+### 2-1. 정본 스니펫 (v3-3 `bamboo` 한 줄 교체 — 다른 6줄 그대로)
 
 ```js
-/* v3-3 §2-1 상점 두 구역 — 상단 '내 보유 무기'(장착 중 먼저 → 가격 오름차순) / 하단 '무기 상점'(미구매 · 가격 오름차순 → 원래 순서) */
-function getShopSections(){
-  const all=WEAPONS.map((w,i)=>({w,i}));
-  const byPrice=(a,b)=>(weaponPrice(a.w.id)-weaponPrice(b.w.id))||(a.i-b.i);
-  const owned=all.filter(o=>isOwned(o.w.id)).sort((a,b)=>{const ea=SAVE.weapon===a.w.id?0:1, eb=SAVE.weapon===b.w.id?0:1; return (ea-eb)||byPrice(a,b);}).map(o=>o.w);
-  const shop=all.filter(o=>!isOwned(o.w.id)).sort(byPrice).map(o=>o.w);
-  return {owned, shop};
-}
-```
-- `getShopCatalog()` 는 남겨 둔다(호환) — 각 항목에 `sec:'owned'|'shop'` 을 추가하고, 순서는 `getShopSections()` 와 같은 순서(owned 먼저 → shop)로 돌려준다. 기존 필드(`id·name·price·owned·lv·maxLv·levelCost·canBuy·canLevel·equipped`)는 그대로.
-- **DOM (`#shopList` 안)**:
-  ```html
-  <div id="shopList">
-    <div class="ssec" data-sec="owned"><div class="ssecT">👑 내 보유 무기 <em id="shopOwnN"></em></div><div class="sitems" id="shopOwned"></div></div>
-    <div class="ssec" data-sec="shop"><div class="ssecT">🛒 무기 상점 <em id="shopBuyN"></em></div><div class="sitems" id="shopUnowned"></div></div>
-  </div>
-  ```
-  - `UI.renderShop()` 은 `shopBuilt` 때 두 `sitems` 에 `.sitem` 을 만든다(처음부터 22개 전부 만들어 두고, 매 렌더마다 각 항목을 `getShopSections()` 순서대로 **appendChild 로 재배치** — 상태별 `.own/.eq/.sinfo/.sbtns` 갱신은 v3-0 그대로).
-  - `#shopOwnN` = `'('+owned.length+')'` · `#shopBuyN` = `'('+shop.length+')'`. 한쪽이 비면 각 `sitems` 안에 `<div class="sempty">…</div>` (보유 0: "아직 가진 무기가 없어요" / 미구매 0: "모든 무기를 가지고 있어요!") — `.sitem` 이 아니다.
-  - `openShop(id)` 의 포커스 스크롤(`#shopList .sitem[data-id=…]`)은 그대로 동작해야 한다(두 구역 어디에 있든).
-  - CSS: `.ssec{display:flex;flex-direction:column;gap:6px}` · `.ssecT{font-size:15px;font-weight:900;color:#FFE9A8;background:#10142c;border-radius:10px;padding:4px 8px;position:sticky;top:0;z-index:1}` · `.sitems{display:flex;flex-direction:column;gap:6px}` · `.sempty{font-size:13px;font-weight:800;color:#9aa6c8;padding:8px}`.
-  - **보유 무기 항목 버튼**: 레벨업(또는 MAX)·장착 그대로. **미구매 항목**: `🪙 가격 구매` 버튼 그대로. 구매 직후 그 무기는 상단 `내 보유 무기` 맨 위(장착 중)로 이동한다(`afterOwnChange → renderShop`).
-- 검증 편의: `__game.getShopSections` 노출. `UI.renderShop()` 은 `UI.shopSections` 에 마지막 결과를 저장해도 좋다.
-
-### 2-2. 정렬 검증 예 (새 저장 slin·huashan 보유 · weapon slin)
-
-- owned: `[slin(0·장착 중), huashan(0)]` (둘 다 무료 — 장착 중 먼저, 그 다음 가격순)
-- shop: `cheongseong 80`, `sonlimgwon 90`, `emei 100`, `jeomchang 100`, `sonlimgak 110`, `wudang 120`, `sonlimjang 130`, `kunlun 200`, `jongnam 200`, `nunchaku 220`, `kongdong 240`, `cheongryongdo 260`, `cheonma 300`, `yeouibong 320`, `knightsword 450`, `rapier 480`, `arondight 500`, `greatsword 600`, `ea 650`, `battleaxe 700` — **가격 비내림차순**(동가격은 원래 WEAPONS_RAW 순서).
-- `grantAllWeapons(3)` 뒤: owned 22(장착 중 먼저 → 가격순), shop 0 + `#shopUnowned .sempty`.
-
-### 2-3. 고화질 무기 아이콘 PNG 12종 (`WEAPON_ICON`) — 상점·카드 아이콘 교체
-
-```js
-/* v3-3 §2-3 고화질 무기 아이콘 PNG 12종 — WEAPONS 22종 중 아이콘이 있는 12종. 나머지 10종은 기존 벡터 drawWeaponIcon 폴백 */
-const WEAPON_ICON = {
-  huashan:'./assets/wpn-huashan.png', cheonma:'./assets/wpn-cheonma.png', cheongryongdo:'./assets/wpn-cheongryongdo.png',
-  yeouibong:'./assets/wpn-yeouibong.png', nunchaku:'./assets/wpn-nunchaku.png', wudang:'./assets/wpn-wudang.png',
-  knightsword:'./assets/wpn-knightsword.png', arondight:'./assets/wpn-arondight.png', greatsword:'./assets/wpn-greatsword.png',
-  rapier:'./assets/wpn-rapier.png', ea:'./assets/wpn-ea.png', battleaxe:'./assets/wpn-battleaxe.png'
+const SPRITE_ENEMIES = {
+  /* soldier·spear·shield·iron·archer·dragon = v3-3 그대로 … */
+  bamboo:{ src:'./assets/sprite-boss-bamboo.png', idleH:385, frames:{    // 스테이지 1 보스 '대나무 도깨비 대장' — 흑마(黑魔) 도인 v2 4포즈
+    idle:{sx:0,sy:0,bottomY:491,cx:232}, run:{sx:512,sy:0,bottomY:452,cx:285},
+    attack:{sx:0,sy:512,bottomY:441,cx:235}, musou:{sx:512,sy:512,bottomY:467,cx:260} } },
+  /* dragon = v3-3 그대로 … */
 };
-const WICON = {};   // id → { img, ok, failed }
-function loadWeaponIcons(){
-  for(const id in WEAPON_ICON){ const E=WICON[id]={img:null,ok:false,failed:false}; try{ const im=new Image(); E.img=im;
-    im.onload=()=>{ E.ok=true; try{ UI.buildCards(); UI.renderShop(); }catch(e){} };
-    im.onerror=()=>{ E.failed=true; }; im.src=WEAPON_ICON[id]; }catch(e){ E.failed=true; } }
-}
-/* 상점 항목(112×80)·무기 카드(168×120) 공용 — PNG 아이콘이 로드됐으면 그것을, 아니면 기존 벡터 */
-function drawWeaponVisual(g,id,x,y,w,h){
-  const E=WICON[id]; if(E&&E.ok&&E.img&&E.img.naturalWidth){ const s=Math.min((w-8)/256,(h-8)/256), dw=256*s, dh=256*s;
-    g.imageSmoothingEnabled=true; g.drawImage(E.img, x+(w-dw)/2, y+(h-dh)/2, dw, dh); return true; }
-  g.save(); g.translate(x,y); g.scale(w/90,h/64); drawWeaponIcon(g,id,90,64); g.restore(); return false;
-}
 ```
-- **호출 지점 교체**:
-  1. `UI.renderShop` 의 `.sitem` 캔버스(112×80): 기존 `g.fillStyle=mixDark(w.accent,0.6); g.fillRect(0,0,112,80); g.save(); g.scale(112/90,80/64); drawWeaponIcon(...); g.restore();` → 배경(같은 색) 채운 뒤 `drawWeaponVisual(g,w.id,0,0,112,80)`.
-  2. `UI.buildCards` 의 카드 캔버스(168×120): 기존 배경 그라디언트·`arc` 장식은 그대로 두고 `drawWeaponIcon` 부분만 `drawWeaponVisual(g,w.id,0,0,168,120)` 로.
-  - `drawWeaponIcon` 함수 자체와 플레이 화면의 무기 드로잉(스틱맨 폴백·데모)은 **그대로 둔다**.
-- **로드**: 초기화에서 `loadSprites(); loadBgImage();` 옆에 `loadWeaponIcons();` 호출(1회). 같은 id 는 Image 1장(요청 12회뿐).
-- 검증 편의: `__game.WEAPON_ICON`·`__game.WICON`·`__game.drawWeaponVisual` 노출.
-- **아이콘 12종 = 문서 위 C 절 표** · 나머지 10종(slin·emei·kunlun·cheongseong·jeomchang·kongdong·jongnam·sonlimgwon·sonlimgak·sonlimjang)은 폴백(false 반환).
+- `drawEnemySprite` 의 `k = SPRITE_H/(S.idleH||sh)` · 프레임별 `F.cx`·`F.bottomY` → **코드 수정 없이 표만 바꾸면 4포즈가 돈다**. `whiteTint` 캐시 키(`img.src|sx|sy`)도 프레임별 자동 분리.
+- `enemySpritePose(e, moving)`(v3-3 §6-2)는 모든 적·보스 공통이라 **`bamboo` 도 자동으로 4포즈 순환**(이동 `run` · 예고 `attack` · `lungeT>0`/보스 `musouT>0` → `musou` · 그 외 `idle`). `bossExec` 의 `e.musouT=0.45` 그대로.
+- `UI.buildStages` 의 스테이지 카드 보스 그림도 자동으로 `idle` 사분면(0,0)을 쓴다.
+- **`SPRITE_ENEMIES` 7키 유지** · `sprite-enemies-2.png` 는 `index.html`·`sw.js` 참조 0(파일은 `assets/` 에 그대로 둔다 — 지우지 말 것).
+- `cx`·`bottomY` 는 §준비된 자산 B 표 그대로. 화면 검수에서 몸이 그림자 위에 어색하면 ±10px 조정 허용(조정 시 `REPORT.md` 기록).
 
 ---
 
-## 3. 기본 복장 `basic` + 무기 장착 연동 자동 변신
-
-**현상**: `v3-0` 부터 `DEFAULT_OUTFIT='cheonma'` 라 새로 시작해도 천마 흑포가 입혀진다(보스: *"기본 조련의 세팅이 마치 천마처럼 되어 있는데"*). 그리고 무기와 복장이 따로 놀아 "이 칼을 얻으면 이 옷" 같은 성장감이 없다.
+## 3. 기본 캐릭터(`basic`) 휘두르기 4프레임 — `SPRITE_SWING`
 
 ### 3-1. 정본 스니펫
 
 ```js
-/* v3-3 §3-1 기본 복장 = basic (sprite-basic.png = 흰 여밈 도복·남색 바지·두 갈래 허리띠 · 까만 원형 머리 · 은청 발광 눈빛 정본 그대로) */
-const DEFAULT_OUTFIT='basic', STARTER_WEAPONS=['slin','huashan'], MAX_WLV=5;
-/* v3-3 §3-1 무기 → 자동 복장 매칭. 표에 없으면 basic */
-const WEAPON_OUTFIT = {
-  slin:'shaolin', sonlimgwon:'shaolin', sonlimgak:'shaolin', sonlimjang:'shaolin',   // 소림 계열
-  huashan:'huashan',                                                                  // 매화검 → 화산파
-  cheonma:'cheonma',                                                                  // 천마검 → 천마
-  yeouibong:'wukong',                                                                 // 여의봉 → 손오공
-  knightsword:'arthur', arondight:'lancelot', greatsword:'lionheart', ea:'gilgamesh'  // 서양 4검
+/* v3-4 §3-1 기본 복장(basic) 휘두르기 4프레임 — 1024×1024 2×2: 좌상 windup(①준비) · 우상 horiz(②횡베기·1타) · 좌하 vert(③종베기·2타) · 우하 thrust(④찌르기·3타).
+   idleH 263 = 정본 sprite-basic(idleH 428)과 머리 지름이 같아지는 값(k = 84/263 ≈ 0.3194 vs 84/428 ≈ 0.1963). 512×512 프레임 로컬 실측 앵커. */
+const SPRITE_SWING = {
+  basic: { src:'./assets/sprite-basic-swing.png', idleH:263, frames:{
+    windup:{sx:0,  sy:0,  bottomY:415, cx:255},   // ① 준비(와인드업) — atkBodyPose phase 'windup'
+    horiz: {sx:512,sy:0,  bottomY:406, cx:190},   // 1타 횡베기
+    vert:  {sx:0,  sy:512,bottomY:406, cx:240},   // 2타 종베기
+    thrust:{sx:512,sy:512,bottomY:402, cx:195}    // 3타 찌르기
+  } }
 };
-function outfitForWeapon(id){ const o=WEAPON_OUTFIT[id]; return (o&&OUTFIT_BY_ID[o])?o:'basic'; }
-function applyAutoOutfit(){ if(SAVE.outfitAuto){ SAVE.outfit=outfitForWeapon(SAVE.weapon); G.outfit=SAVE.outfit; } return SAVE.outfit; }
-function setOutfitAuto(on){ SAVE.outfitAuto=!!on; if(SAVE.outfitAuto) applyAutoOutfit(); writeSave(); UI.syncOutfitCards&&UI.syncOutfitCards(); return SAVE.outfitAuto; }
-```
-- `saveDefault()` 에 **`outfit:DEFAULT_OUTFIT, outfitAuto:false`** — 새 저장은 `basic` · 자동 꺼짐(= 아직 아무 무기도 새로 장착하지 않은 상태). `v:3` 그대로.
-
-### 3-2. 이벤트 규칙 (정확히)
-
-| 동작 | 구현 | `outfitAuto` | `SAVE.outfit` |
-|---|---|---|---|
-| 새 저장 | `saveDefault()` | `false` | `basic` |
-| **무기 장착** `selectWeapon(id)` (보유 무기 탭) | 성공 시 `SAVE.outfitAuto=true; SAVE.outfit=outfitForWeapon(id); G.outfit=SAVE.outfit;` → `writeSave()` | **true** | `outfitForWeapon(id)` |
-| **무기 구매** `buyWeapon(id)` (구매=자동 장착) | 위와 동일 | **true** | `outfitForWeapon(id)` |
-| **수동 복장 선택** `selectOutfit(id)` | `SAVE.outfit=id; SAVE.outfitAuto=false;` | **false** | `id` |
-| **자동으로 되돌리기** `setOutfitAuto(true)` (복장 패널의 `무기 연동 자동` 버튼) | `applyAutoOutfit()` | **true** | `outfitForWeapon(SAVE.weapon)` |
-
-- `selectWeapon` 은 `writeSave()` 전에 자동 복장을 적용하고, 화면(복장 패널이 열려 있으면 `UI.syncOutfitCards()`), `demoWeapon`, `afterOwnChange` 까지 기존 흐름 그대로 갱신한다. 플레이 중 장착(일시정지 상점)도 `G.outfit` 이 바뀌어야 한다(`selectWeapon` 이 `G.outfit` 도 세트).
-- **자동 매칭표 (22종 전수)** — 나머지 11종은 `basic`: `wudang`·`emei`·`kunlun`·`cheongseong`·`jeomchang`·`kongdong`·`jongnam`·`cheongryongdo`·`rapier`·`nunchaku`·`battleaxe`.
-- 예: 새 저장(`basic`, slin) → `huashan` 장착 → **`huashan`** 복장 → `slin` 장착 → **`shaolin`** → `knightsword` 구매 → **`arthur`** → `yeouibong` 장착 → **`wukong`** → `wudang` 장착 → **`basic`** → 복장 패널에서 `cheonma` 수동 → **`cheonma`**(auto false) → 새로고침 후에도 `cheonma` 유지 → 자동 버튼 → `outfitForWeapon(현재 무기)`.
-
-### 3-3. 구 저장 데이터 이전 규칙 (`loadSave`)
-
-| 저장 데이터 | `outfitAuto` | 결과 `d.outfit` |
-|---|---|---|
-| 새 저장 (저장 없음·깨진 JSON) | `false` | `basic` |
-| v3 세이브 · `outfit === 'cheonma'` (v3-0~v3-2 의 옛 기본값) | `true` | `outfitForWeapon(d.weapon)` |
-| v3 세이브 · `outfit === 'basic'` | `true` | `outfitForWeapon(d.weapon)` |
-| v3 세이브 · 그 외 (`huashan`·`shaolin`·`wukong`·`arthur`·`lancelot`·`lionheart`·`gilgamesh`) — 명시적 수동 선택 | `false` | 저장된 그대로 |
-| v2 이하 · `outfit` 없음 또는 `'basic'` | `true` | `outfitForWeapon(d.weapon)` |
-| v2 이하 · `outfit` 그 외 유효값 | `false` | 그대로 |
-
-- 구현: `d.outfitAuto` 를 먼저 정하고(저장에 `typeof o.outfitAuto==='boolean'` 이 있으면 그 값) `d.weapon` 확정 뒤 `if(d.outfitAuto) d.outfit=outfitForWeapon(d.weapon);`. 기존 `if(!v3&&(o.outfit==null||o.outfit==='basic')) d.outfit=DEFAULT_OUTFIT;` · v2 의 `if(typeof o.outfit==='string'&&OUTFIT_BY_ID[o.outfit]) d.outfit=o.outfit;` 분기는 위 표에 맞게 정리한다. `d.outfit` 이 유효하지 않으면 `DEFAULT_OUTFIT`.
-- 초기화의 `G.outfit=SAVE.outfit;` 그대로(이미 반영된 값).
-
-### 3-4. 복장 패널 (`#outfitPanel` · `UI.buildOutfits` · `selectOutfit`)
-
-- 카드 순서를 **`basic` 먼저** → 나머지(`huashan`·`shaolin`·`cheonma`·`wukong`·`arthur`·`lancelot`·`lionheart`·`gilgamesh`) 순으로(기존 `['cheonma','wukong','arthur']` 강조 순서 삭제). 9장 그대로.
-- `#oGrid` 맨 앞에 **자동 토글 카드** 1개: `<button class="ocard auto" id="oAuto" data-outfit="__auto">` — 내용 `🔁 무기 연동 자동` + 상태 줄(`켜짐 — 현재: <복장 이름>` / `꺼짐 — 수동 선택`), `outfitAuto` 가 켜져 있으면 `.sel`(기존 선택 강조) 표시. 클릭 → `setOutfitAuto(true)`(자동 켜고 현재 무기 복장으로). `.ocard` 클래스는 유지하되 `#oGrid .ocard` 카운트 테스트는 `[data-outfit]` 로 구분하도록 §9 에 적는다.
-- `selectOutfit(id)`(수동 카드 클릭): `outfitAuto=false` + 위 3-2. 클릭하면 선택 강조(`.sel`)가 그 복장 카드로 이동하고 자동 카드 강조는 꺼진다. `UI.syncOutfitCards()` = `#oGrid .ocard` 의 `.sel` 을 `SAVE.outfitAuto ? #oAuto : [data-outfit=SAVE.outfit]` 로 동기화.
-- **안내 문구**: 복장 패널 하단에 작은 회색 안내 `무기를 바꾸면 그 무기에 맞는 복장으로 자동으로 갈아입어요. 직접 고르면 그 복장으로 유지돼요.` (한 줄).
-- **`sprite-basic.png` 는 손대지 않는다** — 흰 여밈 도복 + 남색 바지 정본 그대로. 보스 기준: **모든 캐릭터 얼굴 = 까만 원형 머리 + 캐릭터별 다른 색 발광 눈빛**.
-
----
-
-## 4. 실제 칼을 휘두르는 타격 모션 — 예비동작 → 돌진·기울임·잔상 → 히트스톱·반동
-
-**현상**: v3-2 에서 `drawHeroSprite` 의 `attack` 분기는 `atkStep` 별 `rot/sx/sy/fwd` 를 **공격 진행 내내 한 방향으로만** 움직이고(`t` 0→1), 공격 시작 직후 이미 앞으로 기울어 있다. 또 타격 순간의 "멈칫+반동" 이 없다.
-
-**정본 동작** (모든 22무기 공통 · 1타 횡 / 2타 종 / 3타 찌르기):
-
-```js
-/* v3-3 §4-1 연타 타격 모션 정본 — 예비(windup) → 돌진·기울임·스트레치(strike) → 명중 순간 히트스톱·반동(recoil) → 복귀(recover).
-   판정 시점 hitT = str.dur*0.35 · shape · 대미지 · 사거리 · arc · kb · dmgMul 은 v3-2 그대로(불변). */
-const ATK_MOTION = {
-  windup: 0.050,        // 40~60ms 예비동작(뒤로 젖힘·웅크림)
-  hitstop: 50,          // 45~55ms — 명중 순간 짧은 히트스톱
-  recoil: 0.080,        // 타격 후 반동(뒤로 젖혔다 복귀) 시간
-  ghostN: 3,            // 잔상 고스트 2~3장(한 번의 스윙당)
-  ghostLife: 0.14,      // 잔상 수명(초)
-  step: {
-    0: { windRot:-0.20, windFwd:-7, windSx:1.04, windSy:0.93, hitRot: 0.26, hitFwd:10, hitSx:1.10, hitSy:0.94, recRot:-0.10, recFwd:-5 }, // 1타 횡
-    1: { windRot:-0.24, windFwd:-8, windSx:1.03, windSy:0.90, hitRot: 0.30, hitFwd:8,  hitSx:1.12, hitSy:0.92, recRot:-0.12, recFwd:-5 }, // 2타 종
-    2: { windRot:-0.16, windFwd:-9, windSx:1.02, windSy:0.95, hitRot: 0.22, hitFwd:16, hitSx:1.16, hitSy:0.92, recRot:-0.06, recFwd:-6 }  // 3타 찌르기
-  }
-};
-/* 순수 함수: 스윙 경과 t(초)·dur·hit(명중 여부) → { phase, fwd, rot, sx, sy }. drawHeroSprite 와 테스트가 같이 쓴다. */
-function atkBodyPose(step, t, dur, hit){
-  const M=ATK_MOTION, P=M.step[step]||M.step[0], hitT=dur*0.35, wu=M.windup, rec=M.recoil;
-  if(t<wu){ const k=t/wu; return {phase:'windup', fwd:P.windFwd*k, rot:P.windRot*k, sx:lerp(1,P.windSx,k), sy:lerp(1,P.windSy,k)}; }
-  if(t<hitT){ const e=ease(clamp((t-wu)/(hitT-wu),0,1)); return {phase:'strike', fwd:lerp(P.windFwd,P.hitFwd,e), rot:lerp(P.windRot,P.hitRot,e), sx:lerp(P.windSx,P.hitSx,e), sy:lerp(P.windSy,P.hitSy,e)}; }
-  if(hit && t<hitT+rec){ const e=ease(clamp((t-hitT)/rec,0,1)); return {phase:'recoil', fwd:lerp(P.hitFwd,P.recFwd,e), rot:lerp(P.hitRot,P.recRot,e), sx:lerp(P.hitSx,0.99,e), sy:lerp(P.hitSy,1.01,e)}; }
-  const t0=hitT+(hit?rec:0), e=ease(clamp((t-t0)/Math.max(0.001,dur-t0),0,1));
-  return {phase:'recover', fwd:lerp(hit?P.recFwd:P.hitFwd,0,e), rot:lerp(hit?P.recRot:P.hitRot,0,e), sx:lerp(0.99,1,e), sy:lerp(1.01,1,e)};
+/* 순수 함수: 복장·단계(0/1/2)·phase → 쓸 프레임 키. 시트 없는 복장은 null(기존 attack 프레임 유지). */
+function swingFrameFor(outfitId, step, phase){
+  const SW=SPRITE_SWING[outfitId]; if(!SW) return null;
+  return phase==='windup' ? 'windup' : ['horiz','vert','thrust'][clamp(step|0,0,2)];
 }
 ```
+- **로드**: `loadSprites()` 안에서 `SPRITE_OUTFITS`/`SPRITE_ENEMIES`/`SPRITE_VFX` 와 함께 `SPRITE_SWING` 도 `loadSlot(S)` 한다(`for(const kind in SPRITE_SWING) …` 또는 `SPRITE_TABLES` 에 `swing:SPRITE_SWING` 추가 — `loadSlot` 이 `SLOT_IMG` 로 같은 src 1회만 요청). 로드 성공 시 `SW.ok===true`·`SW.img` 1024×1024.
+- **`spriteSlots()`**: `{outfits:9, enemies:7, vfx:9, swing:['basic']}` — 기존 키(outfits·enemies·vfx) 개수 그대로 + `swing` 추가.
+- **검증 편의**: `__game.SPRITE_SWING` · `__game.swingFrameFor` 노출.
 
-| 구간 | 시각 | 몸동작 (`atkBodyPose`) | 무기 각 (`playerWeaponAng` atk) | 이펙트·기타 |
-|---|---|---|---|---|
-| **예비 `windup`** | `0 ~ 50ms` | 뒤로 젖힘 `fwd<0`·`rot<0` · 웅크림 `sy<1`(0.90~0.95) | **`a[0]` 에서 멈춤**(무기를 뒤로 당긴다 — `k=0`) | 히트스톱·고스트 없음 |
-| **돌진 `strike`** | `50ms ~ hitT(sw.dur×0.35)` | `fwd` → `+8~16`(3타 +16) · `rot` → `+0.22~0.30` · `sx` → 1.10~1.16(스트레치) · `sy` → 0.92~0.94 | `a[0]→a[1]` 로 **한 번에 휙** (`k=ease((t−windup)/(hitT−windup))`, `t≥hitT` 면 `a[1]`) | 잔상 고스트 **3장** (진행률 25%·50%·75% 마다 1장) · `p.hop`(2타)·3타 전진 `lunge`·`comboMotionFx` 는 v3-2 그대로 |
-| **타격 순간** | `t = hitT` (명중 `n>0` 일 때만) | — | — | **`addHitstop(W, ATK_MOTION.hitstop)` = 50ms** · `sw.recoil=true` · (연타 흔들림 0 유지) |
-| **반동 `recoil`** | `hitT ~ hitT+80ms` | `fwd` → `−5~−6` · `rot` → `−0.06~−0.12`(뒤로 젖힘) · `sx→0.99·sy→1.01` | `a[1]` 고정 | — |
-| **복귀 `recover`** | 나머지 `~ sw.dur` | 0 으로 ease 복귀 | `a[1]` 고정 | — |
+### 3-2. `drawHeroSprite` 공격 분기 — 프레임만 바꾼다
 
-### 4-2. 구현 지침
+v3-3 `drawHeroSprite(ctx, o)` 의 `pose==='attack'` 분기 안에서:
+1. `const st=o.atkStep|0; const P=o.atk||atkBodyPose(st,(o.atkT||0)*0.3,0.3,false);` — 몸 변형(`fwd/rot/sx/sy` translate·rotate·scale, `pv=(rot>=0?1:-1)*22` 축)은 **v3-3 그대로** 적용.
+2. **프레임 선택**:
+   ```js
+   const SWF=swingFrameFor(o.outfit.id, st, P.phase);
+   const SW=SPRITE_SWING[o.outfit.id];
+   if(SWF && SW && SW.ok && SW.img && SW.img.naturalWidth){ F=SW.frames[SWF]; k=SPRITE_H/SW.idleH; img=SW.img; }
+   ```
+   (`F`·`k`·`img` 를 `let` 로 바꿔 아래 `ctx.drawImage(img, F.sx, F.sy, 512, 512, -F.cx*kk+fwd, -F.bottomY*kk+bob, 512*kk, 512*kk)` 한 줄로 그린다. `kk=k*sc`(무쌍 확대와 같은 식).
+3. `pose==='idle'|'run'|'musou'` 는 `SPRITE_OUTFITS[outfit.id]`(=`sprite-basic.png`) 그대로 — **바꾸지 않는다**.
+4. **다른 복장(huashan·shaolin·cheonma·wukong·arthur·lancelot·lionheart·gilgamesh)** 은 `SPRITE_SWING` 키가 없으므로 `swingFrameFor` → `null` → v3-3 `attack` 프레임 그대로(변경 0).
+5. **잔상 고스트**(`ghostSilhouette`·`spawnAtkGhost`)·판정(`doSwingHit`·`swingAngles`·`shape`·`reach`·`arc`·`kb`·`dmgMul`)·`ATK_MOTION`·`MOVE_FX`·`playerWeaponAng` 은 **그대로**. (고스트는 기존 `attack` 프레임 실루엣 재사용 — 바꾸지 않는다.)
 
-1. **`doSwingHit(W)` 가 명중 수 `n` 을 return** 하게 바꾸고, `updatePlayer` `case 'atk'` 의 `if(!sw.hit&&sw.t>=sw.dur*0.35){ sw.hit=true; const n=doSwingHit(W); if(n>0){ addHitstop(W, ATK_MOTION.hitstop); sw.recoil=true; } }`.
-   - `startSwing` 의 `p.sw={i:idx,t:0,dur:h.dur,hit:false,ang:p.dir,h,set:W.ser++,ghosts:0,recoil:false}` (`ghosts:0` 추가).
-2. **잔상 고스트**: `updatePlayer` atk 분기에서 `const wu=ATK_MOTION.windup, hitT=sw.dur*0.35; if(sw.t>=wu && sw.t<hitT){ const gp=(sw.t-wu)/Math.max(0.001,hitT-wu); while(sw.ghosts<ATK_MOTION.ghostN && gp>=(sw.ghosts+1)/(ATK_MOTION.ghostN+1)){ spawnAtkGhost(W,p,sw); sw.ghosts++; } }`
-   - `spawnAtkGhost(W,p,sw)` — `W.bctx`·`W.fxCtx` 를 잠시 비워 예산 밖에서 `fx(W,'ghost',{x:p.x,y:p.y,face:p.fx,w:w.id,step:sw.i,atkT:sw.t/sw.dur,outfit:curOutfit().id,life:ATK_MOTION.ghostLife,alpha:0.34,c:w.accent,tag:'atk:ghost'})` (vfxSlotFx 와 같은 예산 우회 패턴 — `logFx(w.id,'ghost',w.accent,'atk:ghost')` 가 `fx()` 안에서 자동 기록된다).
-   - `drawFx` 에 **`case 'ghost'`**: 영웅 스프라이트의 `attack` 프레임을 **무기 accent 색 단색 실루엣**으로(오프스크린 캐시 키 = `outfit+step`, `source-atop`+accent 채움 — `whiteTint` 와 같은 요령) `globalAlpha = f.alpha * (1−f.t/f.life)` · `globalCompositeOperation='lighter'` · 살짝 뒤로 밀며(`x − Math.cos(ang)*8*(1−a)`) 그린다. 잔상은 그림자 없음. 스프라이트 미로드 폴백은 `drawFigure(…,{white:true,alpha:…})` 로.
-3. **`drawPlayer` → `drawFigure`**: `atk: (p.state==='atk'&&p.sw)?atkBodyPose(p.sw.i,p.sw.t,p.sw.dur,!!p.sw.recoil):null` 를 넘기고, `drawHeroSprite` 의 `pose==='attack'` 분기는 v3-2 의 `atkStep` 계산을 **`o.atk || atkBodyPose(...)`** 의 `rot/sx/sy/fwd` 로 대체한다. 적용 순서는 v3-2 와 같다: `const pv=(rot>=0?1:-1)*22; ctx.translate(fwd+pv,0); ctx.rotate(rot); ctx.translate(-pv,0); ctx.scale(sx,sy);` (발밑 기준, 그림자·판정 영향 0). 스틱맨 폴백·적은 이 변형을 쓰지 않는다. `atkStep`·`atkT` 인자는 그대로 넘겨도 된다(호환).
-4. **`playerWeaponAng` atk 분기**: `{const sw=p.sw,h=sw.h,a=swingAngles(h,sw.ang,sw.i), wu=ATK_MOTION.windup, hitT=sw.dur*0.35, k=sw.t<wu?0:ease(clamp((sw.t-wu)/Math.max(0.001,hitT-wu),0,1)); return a[0]+(a[1]-a[0])*k;}`.
-5. **유지**: `swingAngles`(횡/종/찌르기 3단계)·`COMBO_MOTION`(hop 12·lunge 56)·`comboMotionFx` 태그(`combo1:horiz`·`combo2:vert`·`combo3:thrust`·`combo3:core`)·3타 전진 `LG=Math.max(48,h.lunge||COMBO_MOTION.lunge)`·2타 `p.hop`·`h.back`·`comboFx` 무기별 이펙트 전부 그대로.
-6. **히트스톱 대상**: v3-2 는 연타에 `hs:0` 을 넘겼다. v3-3 은 **명중한 연타에만** `addHitstop(W, 50)` — `strike()` 인자 `hs:0` 은 남겨도 되지만 그 직후 `addHitstop` 이 걸린다. **빗나간 스윙·허공 스윙은 0ms.** 연타 `shake` 0 유지(카메라 흔들림 없음). 기술·무쌍·대시 히트스톱은 v3-0 그대로.
-7. 검증 편의: `__game.ATK_MOTION`·`__game.atkBodyPose` 노출.
+| 구간 | `P.phase` | 쓰는 프레임 |
+|---|---|---|
+| 예비 `0~50ms` | `windup` | **`windup` (① 준비)** |
+| 돌진 `50ms ~ hitT(dur×0.35)` | `strike` | `atkStep` 0 → **`horiz` (② 횡베기)** · 1 → **`vert` (③ 종베기)** · 2 → **`thrust` (④ 찌르기)** |
+| 반동 `hitT ~ +80ms` / 복귀 | `recoil` / `recover` | 같은 단계 프레임 유지 |
 
-### 4-3. 검증 기대값 (CB2 신규 · CB1 갱신)
-
-- `ATK_MOTION.windup ∈ [0.04,0.06]` · `hitstop ∈ [45,55]` · `ghostN ∈ [2,3]`.
-- 1타·2타·3타 각각: `atkBodyPose(step, 0.025, dur, false)` → `phase==='windup' && fwd<0 && rot<0 && sy<1` / `atkBodyPose(step, hitT−0.005, dur, false)` → `phase==='strike' && fwd>0 && rot>0 && sx>=1.08` / 명중 후 `phase==='recoil'` → `fwd<0 && rot<0` / 끝(`t=dur`) → `|fwd|<0.5 && |rot|<0.01`.
-- 실제 `G` 에서: 더미 앞 `tapAttack` → `step(0.02)` 무렵 `p.sw.t<0.05` · 고스트는 진행률 25%/50%/75% 에서 `fxLog` `type==='ghost'`·`tag` 가 `atk:ghost` 로 **스윙당 3개**(2~3) · 명중 순간 `W.hitstop` 이 45~55 에 들어왔다가 `step(0.07)` 뒤 0 · 허공 스윙은 `W.hitstop===0` · `sw.recoil===true`.
-- **캔버스 해시**: 같은 무기·복장으로 (a) 대기 (b) 예비 중간(t≈25ms) (c) 돌진 중간(t≈hitT−10ms) (d) 명중 직후 — 4개 중 예비·돌진이 서로 다르고 대기와도 다르다. 22무기 전수: 3콤보 적중(hits 증가)·예외 0·`actLog` slot 1·2·3·`swingAngles` v3-2 정본 유지.
-- **FX1 갱신**: 연타 항목 `hs 0` → **명중 시 45~55**(허공 0) · `shake 0` 유지 · 연타 파티클 4~14 유지 · `ghost` 는 파티클 수에 안 셈. 기술·무쌍 수치·순서 불변.
+- 예: 새 저장(`basic`)으로 1타 → 예비 `windup` → 돌진 `horiz` → 반동·복귀 `horiz`; 2타 `vert`; 3타 `thrust`. 22→34무기 어느 것을 들어도 `basic` 복장이면 이 4프레임이 쓰인다(무기와 무관 — 복장 기준).
+- **기존 `basic` 공격 프레임(스틱맨 폴백·고스트 실루엣·타이틀 폴백)** 은 그대로 남는다(`sprite-basic.png` 수정 금지).
 
 ---
 
-## 5. 발밑 이펙트 강화 — 달리기·대시 먼지/스파크/잔상 · 점프 충격파 (02:29 보스 지시)
+## 4. 신규 무기 12종 — 22 → **34무기 · 102기술 · 34무쌍 · 34보법**
 
-**보스**: *"캐릭터가 정지 이미지로 미끄러지듯 움직이면 안 돼. 팔다리 움직이는 프레임 애니메이션으로 바꾸고, 발밑 이펙트도 화려하게 넣어 줘."* → 이번 `v3-3` 은 **코드로 가능한 만큼**: 달리기·대시 발밑 파티클 + 점프 충격파 + 스트라이드 바운스 강화. **진짜 4프레임 걷기·휘두르기 프레임 애니메이션은 이시스 `#32`(흑마 도인 4포즈)·`#33`(기본 캐릭터 휘두르기 4프레임)이 도착한 뒤 `v3-4` 에서 연결한다**(이번에 없는 파일을 참조하지 말 것).
+### 4-1. 확정 표 (보스 확정명 · **옛 이름 금지**)
+
+| # | id | 무기명 (`weaponName`) | 계열 이름 (`name`) | `sect` | `cat` / `group` | 가격 | 아이콘 | 고화질 VFX 테마 |
+|---:|---|---|---|---|---|---:|---|---|
+| 1 | tagubong | **타구봉** | 타구봉법 | 개방 | `cn` / `murim` | 340 | `wpn-tagubong.png` | `vfx-dragon` (황금 용 · 개방) |
+| 2 | ohodanmundo | **오호단문도** | 오호도 | 하북팽가 | `cn` / `murim` | 360 | `wpn-ohodanmundo.png` | `vfx-tiger` (불꽃 호랑이 · 하북팽가) |
+| 3 | bingsimssanghwan | **빙심 쌍환** | 빙심환무 | 설산 빙궁 | `cn` / `murim` | 380 | `wpn-bingsimssanghwan.png` | — |
+| 4 | baekubuchae | **백우부채** | 백우선술 | 도사(道士) | `cn` / `murim` | 400 | `wpn-baekubuchae.png` | `vfx-taiji` (흑백 태극진 · 도사) |
+| 5 | geomungo | **거문고** | 거문현음 | 음률(音律) | `cn` / `murim` | 420 | `wpn-geomungo.png` | — |
+| 6 | swaegeom | **쇄겸** | 쇄겸술 | 암기(暗器) | `special` / `special` | 440 | `wpn-swaegeom.png` | — |
+| 7 | bangcheonhwageuk | **방천화극** | 방천극 | 무신(武神) | `cn` / `murim` | 460 | `wpn-bangcheonhwageuk.png` | — |
+| 8 | pangwanpil | **판관필** | 판관필법 | 필(筆) | `special` / `special` | 480 | `wpn-pangwanpil.png` | — |
+| 9 | cheolchu | **철추** | 철추술 | 역사(力士) | `special` / `special` | 500 | `wpn-cheolchu.png` | — |
+| 10 | singyeonggung | **신경궁** | 신경궁술 | 궁(弓) | `special` / `special` | 520 | `wpn-singyeonggung.png` | — |
+| 11 | wollyun | **월륜** | 월륜술 | 월영(月影) | `special` / `special` | 560 | `wpn-wollyun.png` | — |
+| 12 | bido | **비도** | 비도술 | 사천당가 | `special` / `special` | 600 | `wpn-bido.png` | `vfx-tang` (에메랄드 꽃비 폭풍 · 사천당가) |
+
+- **확정명 6종**: `swaegeom`=**쇄겸** · `pangwanpil`=**판관필** · `cheolchu`=**철추** · `singyeonggung`=**신경궁** · `wollyun`=**월륜** · `bido`=**비도**.
+- **옛 이름 금지**: `사슬낫` · `먹붓` · `망치` · `신궁` · `차크람` · `만천화우` 는 **무기명·계열 이름·기술명·무쌍명·보법명·desc 어디에도 쓰지 않는다**(`index.html` 안에 이 6개 문자열 0건).
+- 탭: **중국 무협 21**(기존 15 + `murim` 6) · **서양 전설 무구 5** · **특수 무기 8**(기존 2 + 신규 6) = **34**. 카드 태그: `group==='murim'` → `무림 문파·세가 무기`, `special` → `특수 무기`.
+
+### 4-2. `WEAPONS_RAW` 끝에 그대로 추가할 12줄 (정본 — 수치·이름·순서 변경 금지)
 
 ```js
-/* v3-3 §5 발밑 이펙트 정본 — world px · 초. 모두 기존 파티클 타입(dust·star·ember)과 fx(ring·ghost)만 쓴다 */
-const MOVE_FX = {
-  runDustEvery: 0.085,  // 달리는 동안 0.085초마다 발밑 먼지 2개  (tag 'run:dust')
-  runSparkEvery: 0.14,  // 0.14초마다 빛가루/스파크 1~2개       (tag 'run:spark', 무기 accent 색)
-  runGhostEvery: 0.22,  // 0.22초마다 달리기 잔상 고스트 1장     (tag 'run:ghost', α 0.18)
-  dashDustEvery: 0.03,  // 대시 중 0.03초마다 먼지 2개 + 스파크 1개 (tag 'dash:dust' · 'dash:spark')
-  landDust: 8,          // 착지 돌먼지 파편 개수 (기존 jumpDust land 3 → 8)
-  takeoffDust: 5,       // 이륙 먼지 (기존 2 → 5)
-  runBob: 2.6,          // run 스프라이트 바운스 world px (기존 1.8 → 2.6)
-  runTilt: 0.05,        // run 스프라이트 좌우 기울임 rad (±0.05, sin(walk))
-  walkRate: 16          // p.walk 증가율(기존 12 → 16 — 스트라이드 1.33배 빠르게)
-};
+/* v3-4 §4-2 신규 무기 12종 — 문파·세가 6(cn/murim) + 특수 6(special). 확정명: 쇄겸·판관필·철추·신경궁·월륜·비도 */
+{id:'tagubong',cat:'cn',group:'murim',name:'타구봉법',weaponName:'타구봉',sect:'개방',c1:'#A8E04A',c2:'#6B4A1E',ink:'#E2FF9C',accent:'#B6F04A',
+ desc:'대나무 마디가 우글우글한 개방의 보물 봉! 휙휙 돌리면 황금 용이 촤악 솟아올라요.',
+ stats:{reach:130,comboTime:0.85,power:1.05,heavyCd:4.5,musouHits:24,musouTime:2.6,musouR:175},
+ look:{type:'tagubong',len:84},spark:'leaf',idle:{ang:-1.9,pose:'staff'},
+ combo:[C('앞찌르기','thrust','thrust','staffline',{arc:40}),C('크게 휘두르기','arc','sweep','arc',{arc:140}),C('땅 쿵 내려찍기','slam','slam','groundring',{arc:70,ring:80})],
+ skills:[K('타구 한방','打狗一棒','타구한방','extend',1,2.1,4.5,{len:230,width:30},'bamboo-staff-extend','초록 대나무 봉이 쭉 늘어나 멀리 있는 적을 콕 찔러요.'),
+  K('개방 연환봉','丐幫連環棒','연환봉','arc',5,0.9,6.0,{reach:140,arc:120},'beggar-ring-5','봉이 다섯 번 빙글빙글 돌며 초록 고리를 그려요.'),
+  K('항룡 십팔봉','降龍十八棒','항룡봉','spin',10,0.8,10.0,{radius:175},'dragon-coil-10','봉을 휘두를 때마다 황금 용이 용솟음쳐요!')],
+ musou:M('개방 용왕난무','丐幫龍王亂舞','dragon',[[0,0.86,'rush',1]],'beggar-dragon-storm'),
+ dash:D('도화보','桃花步','leaf','대나무 잎사귀 발자국과 초록 바람을 남기며 사뿐히 움직여요.'),
+ sfx:{swing:[520,1.0,0.3,0.45,0.6],hit:[480,0.3,'wood'],skill:[[300,0.7,'wood'],[520,0.5,'wind'],[240,0.9,'growl']],musou:[262,330,392,523,659],parry:null},
+ pose:{idle:'봉 비스듬히'},aimArc:120},
+{id:'ohodanmundo',cat:'cn',group:'murim',name:'오호도',weaponName:'오호단문도',sect:'하북팽가',c1:'#FF8A2A',c2:'#3A1A0A',ink:'#FFC04D',accent:'#FFA033',
+ desc:'호랑이 줄무늬가 번쩍이는 넓은 도! 내려칠 때마다 불꽃 호랑이가 포효해요.',
+ stats:{reach:118,comboTime:1.05,power:1.25,heavyCd:5.5,musouHits:16,musouTime:2.6,musouR:175},
+ look:{type:'saber',len:72,w:15},spark:'ember',idle:{ang:-1.9,pose:'pole'},
+ combo:[C('호랑이 사선 베기','arc','slash-down','steel',{arc:120}),C('역 사선 베기','arc','slash-up','steel',{arc:120}),C('호랑이 내려치기','slam','slam','crack',{arc:80,ground:true})],
+ skills:[K('맹호일도','猛虎一刀','맹호일도','arcRing',2,2.1,5.5,{reach:155,arc:150,radius:115},'tiger-claw-arc','불꽃 호랑이 발톱 같은 주황 참격이 휙 휙!'),
+  K('호랑이 돌진','虎跑斬','호랑돌격','dashLine',4,1.0,6.5,{dist:150,len:170,width:34,invT:0.2},'tiger-dash-4','불꽃 호랑이처럼 앞으로 달려가며 네 번 베어요.'),
+  K('오호난무','五虎亂舞','오호난무','spin',9,0.8,10.0,{radius:175},'five-tiger-storm','다섯 마리 불꽃 호랑이가 빙글빙글 돌며 달려들어요!')],
+ musou:M('하북 맹호폭풍','河北猛虎暴風','ringsFire',[[0,0.86,'rush',1]],'hebei-tiger-storm'),
+ dash:D('호보','虎步','flame','불꽃 호랑이 발자국을 남기며 성큼 뛰어요.'),
+ sfx:{swing:[180,0.9,0.4,0.5,0.7],hit:[90,0.35,'chop'],skill:[[70,1.0,'roar'],[110,0.6,'thud'],[65,1.1,'roar']],musou:[110,147,196,262,330],parry:null},
+ pose:{idle:'도의 날을 앞세우기'},aimArc:120},
+{id:'bingsimssanghwan',cat:'cn',group:'murim',name:'빙심환무',weaponName:'빙심 쌍환',sect:'설산 빙궁',c1:'#8FE3FF',c2:'#2F6BFF',ink:'#D6F6FF',accent:'#A9ECFF',
+ desc:'서리 결정이 달린 하늘얼음 쌍환! 두 고리를 휙휙 돌리면 얼음가루가 눈처럼 흩날려요.',
+ stats:{reach:95,comboTime:0.70,power:1.00,heavyCd:4.5,musouHits:26,musouTime:2.4,musouR:170},
+ look:{type:'ringblade',len:30,blades:5,pair:true},spark:'ring',idle:{ang:0.4,pose:'nun'},
+ combo:[C('고리 횡베기','arc','swing','ringsmall',{arc:120}),C('회전 2연','spin','spin','ringsmall',{arc:360,multi:2}),C('얼음 고리 찍기','slam','slam','ring',{arc:80,ring:70})],
+ skills:[K('빙심 일환','冰心一環','빙심일환','proj',1,2.0,4.5,{dist:250,width:46,speed:640,look:'frostring'},'frost-ring-proj','하늘얼음 고리가 얼음가루를 끌며 멀리 날아가요.'),
+  K('쌍환 회오리','雙環回輪','쌍환회전','spin',4,1.0,6.0,{radius:135},'frost-swirl-4','두 고리가 얼음 회오리를 만들며 네 번 돌아요.'),
+  K('빙심 폭풍','冰心暴風','빙심폭풍','spin',10,0.75,10.0,{radius:175},'frost-petal-10','얼음꽃 열 송이가 터지며 눈보라가 몰아쳐요!')],
+ musou:M('빙심 천지빙결','冰心天地氷結','windRings',[[0,0.86,'rings8',1]],'frost-heart-storm'),
+ dash:D('빙설보','氷雪步','moon','얼음꽃 발자국과 반짝 눈가루를 남기며 미끄러져요.'),
+ sfx:{swing:[2200,2.6,0.14,0.3,1.4],hit:[2600,0.25,'glass'],skill:[[1568,0.4,'chime'],[2093,0.35,'glass'],[1175,0.8,'glass']],musou:[523,659,784,1047,1319],parry:null},
+ pose:{idle:'두 고리 어깨 옆에'},aimArc:120},
+{id:'baekubuchae',cat:'cn',group:'murim',name:'백우선술',weaponName:'백우부채',sect:'도사(道士)',c1:'#F4F7FF',c2:'#3B5BDB',ink:'#FFFFFF',accent:'#BFD4FF',
+ desc:'새하얀 학 깃으로 만든 부채! 부채를 펼치면 태극 바람과 칼바람이 휘몰아쳐요.',
+ stats:{reach:105,comboTime:0.95,power:1.05,heavyCd:5.0,musouHits:20,musouTime:2.6,musouR:175},
+ look:{type:'fan',len:46},spark:'star',idle:{ang:-0.6,pose:'guard'},
+ combo:[C('부채 바람 베기','arc','sweep','cloud',{arc:120}),C('역 바람 베기','arc','sweep2','cloud',{arc:120}),C('부채 찌르기','thrust','thrust','line',{arc:40})],
+ skills:[K('갈풍','葛風','갈풍','proj',2,1.6,4.5,{dist:230,width:70,speed:560,radius:110,look:'windblade'},'white-wind-orb','하얀 바람 칼날 두 개가 부채를 펼치며 날아가요.'),
+  K('팔괘진','八卦陣','팔괘진','nova',3,1.1,6.5,{reach:150,radius:140},'bagua-3','땅에 팔괘 태극 무늬 세 개가 차례로 퍼져요.'),
+  K('백우 태풍','白羽颱風','백우태풍','spin',10,0.75,10.0,{radius:175},'white-feather-storm','하얀 깃털 태풍이 휘몰아치며 열 번 베어요!')],
+ musou:M('학익선풍진','鶴翼扇風陣','taiji',[[0,0.4,'circleL',1],[0.42,0.45,'circleR',1]],'crane-feather-array'),
+ dash:D('풍려보','風履步','cloud2','구름 발자국과 하얀 깃털을 남기며 바람처럼 움직여요.'),
+ sfx:{swing:[1100,2.0,0.22,0.35,1.2],hit:[880,0.3,'wind'],skill:[[660,0.7,'wind'],[880,0.5,'chime'],[520,0.9,'wind']],musou:[392,494,587,784,988],parry:null},
+ pose:{idle:'부채 펼쳐 들기'},aimArc:110},
+{id:'geomungo',cat:'cn',group:'murim',name:'거문현음',weaponName:'거문고',sect:'음률(音律)',c1:'#E8B066',c2:'#7A2E1A',ink:'#FFE9B8',accent:'#FFC76B',
+ desc:'여섯 줄에서 먹빛 음파가 울려 퍼지는 신비한 거문고! 연주하면 별가루가 흩날려요.',
+ stats:{reach:110,comboTime:1.00,power:1.10,heavyCd:5.5,musouHits:20,musouTime:3.0,musouR:190},
+ look:{type:'zither',len:58},spark:'star',idle:{ang:-0.5,pose:'guard'},
+ combo:[C('줄 튕기기','arc','sweep','soundwave',{arc:120}),C('역 튕기기','arc','sweep2','soundwave',{arc:120}),C('큰 음파 베기','arc','slam','soundring',{arc:90,ring:70})],
+ skills:[K('초현일성','初絃一聲','초현일성','line',2,1.6,4.5,{len:240,width:46},'sound-wave-2','거문고 줄이 울리며 음파 두 줄기가 쭉 뻗어요.'),
+  K('현월탄','絃月彈','현월탄','proj',2,1.5,5.5,{dist:240,width:56,speed:600,look:'soundmoon'},'crescent-sound-2','초승달 모양 음파 두 개가 날아가요.'),
+  K('봉황 육현무','鳳凰六絃舞','육현무','spin',10,0.8,10.0,{radius:185},'phoenix-string-10','여섯 줄에서 봉황 음파가 쏟아지며 빙글빙글 돌아요!')],
+ musou:M('천지현음곡','天地絃音曲','moon8',[[0,0.65,'eight',3],[0.68,0.18,'moon3',1]],'heavenly-zither'),
+ dash:D('음률보','音律步','star','먹빛 음표 발자국과 별가루를 남기며 흐르듯 움직여요.'),
+ sfx:{swing:[520,2,0.18,0.4,1.5],hit:[392,0.4,'bell'],skill:[[262,0.9,'bell'],[392,0.6,'chime'],[196,1.0,'bell']],musou:[196,262,330,392,523],parry:null},
+ pose:{idle:'거문고 안고 서기'},aimArc:110},
+{id:'swaegeom',cat:'special',group:'special',name:'쇄겸술',weaponName:'쇄겸',sect:'암기(暗器)',c1:'#B8C8E8',c2:'#6A4B2A',ink:'#E8F2FF',accent:'#C8DCFF',
+ desc:'사슬 끝에 달린 날카로운 낫! 사슬을 휙 던지면 멀리 있는 적까지 낚아채요.',
+ stats:{reach:135,comboTime:0.80,power:1.05,heavyCd:4.5,musouHits:24,musouTime:2.6,musouR:175},
+ look:{type:'sickle',len:56},spark:'spark',idle:{ang:-0.8,pose:'guard'},
+ combo:[C('사슬 낫 베기','arc','slash-down','chain',{arc:110}),C('사슬 휘감기','arc','sweep','chainring',{arc:130}),C('쇄겸 던지기','thrust','lunge','chainline',{arc:40,lunge:56})],
+ skills:[K('쇄겸 투척','鎖鎌投擲','쇄겸투척','extend',1,2.1,4.5,{len:230,width:30},'chain-sickle-throw','사슬 낫이 쭉 뻗어나가 멀리 있는 적을 낚아채요.'),
+  K('사슬 회오리','鎖風車','쇄겸회전','spin',4,1.0,6.0,{radius:140},'chain-whirl-4','사슬 낫이 빙글빙글 네 바퀴 돌며 휘몰아쳐요.'),
+  K('쇄겸 난무','鎖鎌亂舞','쇄겸난무','spin',10,0.75,10.0,{radius:175},'chain-storm-10','사슬이 사방으로 쏘아져 나가며 열 번 낚아채요!')],
+ musou:M('쇄겸 폭풍','鎖鎌暴風','leafStorm',[[0,0.86,'rush',1]],'chain-sickle-storm'),
+ dash:D('쇄보','鎖步','crack','사슬 마디 발자국과 금속 불꽃을 남기며 미끄러져요.'),
+ sfx:{swing:[1600,2.4,0.1,0.3,1.2],hit:[1200,0.18,'metal'],skill:[[2200,0.3,'metal'],[1400,0.4,'crackle'],[2600,0.7,'metal']],musou:[587,659,784,988,1175],parry:null},
+ pose:{idle:'낫 사슬 늘어뜨리기'},aimArc:110},
+{id:'bangcheonhwageuk',cat:'cn',group:'murim',name:'방천극',weaponName:'방천화극',sect:'무신(武神)',c1:'#A24BFF',c2:'#1A1030',ink:'#E6B8FF',accent:'#C98BFF',
+ desc:'초승달 날이 양옆으로 달린 하늘의 창! 휘두르면 보랏빛 번개가 번쩍번쩍!',
+ stats:{reach:150,comboTime:1.10,power:1.30,heavyCd:6.5,musouHits:18,musouTime:2.8,musouR:185},
+ look:{type:'halberd',len:92},spark:'spark',idle:{ang:-1.9,pose:'pole'},
+ combo:[C('큰 앞찌르기','thrust','thrust','line',{arc:36,lunge:60}),C('초승달 횡베기','arc','sweep','crescent',{arc:140}),C('번개 내려찍기','slam','slam','thunder',{arc:80,ground:true})],
+ skills:[K('화극 일섬','畫戟一閃','화극일섬','dashLine',4,1.05,5.5,{dist:160,len:190,width:34,invT:0.2},'violet-halberd-4','보랏빛 창 끝으로 번개를 끌며 네 번 찔러요.'),
+  K('방천 난무','方天亂舞','방천난무','arc',5,0.95,6.5,{reach:160,arc:140},'halberd-crescent-5','초승달 창날 다섯 개가 번개와 함께 이어져요.'),
+  K('여포 천뢰격','呂布天雷擊','천뢰격','sky',5,1.45,10.5,{points:5,radius:125,reach:170},'thunder-halberd-5','하늘에서 보랏빛 번개 창 다섯 자루가 쾅쾅 떨어져요.')],
+ musou:M('무쌍 뇌전화극','無雙雷電畫戟','thunder',[[0,0.86,'axeSpin',1]],'wushuang-thunder'),
+ dash:D('쇄룡보','鎖龍步','bolt','보랏빛 번개 발자국을 남기며 쇄도해요.'),
+ sfx:{swing:[420,1.1,0.3,0.45,0.8],hit:[150,0.3,'metal'],skill:[[180,0.7,'zap'],[90,0.9,'thunder'],[220,0.6,'metal']],musou:[110,147,165,220,294],parry:null},
+ pose:{idle:'창 세워 들기'},aimArc:130},
+{id:'pangwanpil',cat:'special',group:'special',name:'판관필법',weaponName:'판관필',sect:'필(筆)',c1:'#3A2A22',c2:'#C9A24A',ink:'#FFE2A0',accent:'#FFD25E',
+ desc:'한 획에 큰 먹점이 펑 터지는 신비한 큰 붓! 먹선이 크게 휘둘러져요.',
+ stats:{reach:118,comboTime:1.05,power:1.25,heavyCd:5.5,musouHits:16,musouTime:2.8,musouR:185},
+ look:{type:'brush',len:70},spark:'glyph',idle:{ang:-0.9,pose:'guard'},
+ combo:[C('먹줄 사선 그리기','arc','slash-down','sumi',{arc:120}),C('역 먹줄','arc','slash-up','sumi',{arc:120}),C('큰 먹점 찍기','slam','slam','inkdot',{arc:80,ring:90})],
+ skills:[K('판관의 한 획','判官一劃','한획','slashX',1,2.2,5.5,{len:160,width:200},'giant-ink-stroke','붓이 크게 휙! 커다란 먹줄 한 획이 앞을 가릅니다.'),
+  K('먹점 폭발','墨點爆發','먹점폭발','nova',3,1.1,6.5,{reach:150,radius:140},'ink-blot-3','땅에 떨어진 큰 먹점 세 개가 펑펑 터져요.'),
+  K('파묵난무','破墨亂舞','파묵난무','spin',10,0.8,10.0,{radius:185},'ink-storm-10','먹물 방울이 사방으로 튀며 열 번 크게 그어요!')],
+ musou:M('천지 파묵','天地破墨','brushMoon',[[0,0.86,'moons6',1]],'heaven-earth-ink'),
+ dash:D('묵적보','墨跡步','glyph','먹 발자국과 금빛 별가루를 남기며 미끄러져요.'),
+ sfx:{swing:[220,0.9,0.35,0.5,1.6],hit:[120,0.4,'thud'],skill:[[90,1.0,'thud'],[140,0.8,'water'],[60,1.2,'thud']],musou:[131,165,196,262,330],parry:null},
+ pose:{idle:'붓 크게 쥐기'},aimArc:110},
+{id:'cheolchu',cat:'special',group:'special',name:'철추술',weaponName:'철추',sect:'역사(力士)',c1:'#FFC83D',c2:'#2F5BFF',ink:'#FFE9A3',accent:'#FFD452',
+ desc:'황금빛 머리와 파란 보석이 박힌 커다란 철추! 내려치면 땅이 쿵하고 울려요.',
+ stats:{reach:128,comboTime:1.25,power:1.35,heavyCd:6.5,musouHits:14,musouTime:2.8,musouR:185},
+ look:{type:'hammer',len:70},spark:'spark',idle:{ang:-2.3,pose:'shoulder'},
+ combo:[C('큰 가로 휘두르기','arc','sweep','hammer',{arc:140}),C('역회전','arc','sweep2','hammer',{arc:140}),C('쿵 내려찍기','slam','slam','quakering',{arc:80,ring:90})],
+ skills:[K('천근 철추','千斤鐵鎚','천근철추','dash',2,2.0,4.5,{dist:120,radius:130,dashDur:0.3},'hammer-jump-smash','철추를 높이 들고 뛰어올라 쿵! 땅을 내려찍어요.'),
+  K('대지 강타','大地強打','대지강타','ring',2,1.7,6.5,{radius:160,cracks:3},'hammer-crack-3','철추로 내려찍어 땅이 세 갈래로 갈라져요.'),
+  K('회오리 철추','回轉鐵鎚','철추회전','spin',4,1.1,5.5,{radius:150},'hammer-whirl-4','황금 철추가 네 번 빙글빙글 돌아요.')],
+ musou:M('천근 폭풍','千斤暴風','cracks8',[[0,0.86,'chain',1]],'hammer-quake-storm'),
+ dash:D('천근보','千斤步','bolt','쿵쿵 발자국과 별가루를 남기며 묵직하게 움직여요.'),
+ sfx:{swing:[200,0.8,0.4,0.5,0.7],hit:[80,0.35,'chop'],skill:[[60,0.9,'thud'],[140,0.6,'chop'],[45,1.2,'thunder']],musou:[98,131,165,208,262],parry:null},
+ pose:{idle:'철추 어깨에'},aimArc:140},
+{id:'singyeonggung',cat:'special',group:'special',name:'신경궁술',weaponName:'신경궁',sect:'궁(弓)',c1:'#FFD24A',c2:'#4FA8FF',ink:'#FFF2B8',accent:'#8FD3FF',
+ desc:'황금빛 날개 장식이 달린 신비한 활! 화살을 쏠 때마다 별빛이 반짝반짝!',
+ stats:{reach:170,comboTime:0.85,power:1.05,heavyCd:4.5,musouHits:20,musouTime:2.6,musouR:180},
+ look:{type:'bow',len:52},spark:'star',idle:{ang:0.0,pose:'point'},
+ combo:[C('빠른 화살','thrust','thrust','arrow',{arc:30}),C('두 발 화살','thrust','thrust','arrow2',{arc:30,multi:2}),C('세 발 화살','thrust','lunge','arrow3',{arc:34,multi:3})],
+ skills:[K('신경 연사','神弓連射','신경연사','multiProj',3,1.3,4.5,{n:3,dist:260,speed:760},'star-arrow-3','반짝이는 화살 세 발이 부채꼴로 날아가요.'),
+  K('유성 화살','流星箭','유성화살','sky',3,1.5,5.5,{points:3,radius:70,reach:190},'falling-star-arrow-3','하늘에서 유성 화살 세 발이 별빛 꼬리를 끌며 떨어져요.'),
+  K('만천화살비','萬千箭雨','화살비','multiProj',8,0.9,10.0,{n:8,dist:240,speed:800,radius:160,sky:true},'arrow-rain-8','하늘에서 황금 화살 여덟 발이 빗발치듯 쏟아져요!')],
+ musou:M('천궁 별빛폭풍','天弓星光暴風','starfall',[[0,0.86,'rain',1]],'heaven-bow-storm'),
+ dash:D('경풍보','勁風步','star','별빛 화살 발자국을 남기며 날쌔게 물러나요.'),
+ sfx:{swing:[1000,2.0,0.1,0.3,1.4],hit:[800,0.2,'ping'],skill:[[1200,0.3,'ping'],[1600,0.25,'ping'],[1000,0.6,'star']],musou:[523,659,784,1047,1319],parry:null},
+ pose:{idle:'활 앞으로 들기'},aimArc:90},
+{id:'wollyun',cat:'special',group:'special',name:'월륜술',weaponName:'월륜',sect:'월영(月影)',c1:'#FFE066',c2:'#3B6FE0',ink:'#BFE4FF',accent:'#8FD0FF',
+ desc:'보름달처럼 둥근 톱니 바퀴! 휙 던지면 부메랑처럼 돌아오며 별빛을 그려요.',
+ stats:{reach:100,comboTime:0.65,power:0.95,heavyCd:4.0,musouHits:30,musouTime:2.4,musouR:175},
+ look:{type:'ringblade',len:34,blades:8},spark:'star',idle:{ang:0.5,pose:'nun'},
+ combo:[C('월륜 횡베기','arc','swing','ringsmall',{arc:120}),C('회전 2연','spin','spin','ringsmall',{arc:360,multi:2}),C('큰 달 원 휘두르기','spin','spin','ringbig',{arc:360,reach2:1.15})],
+ skills:[K('월륜 투척','月輪投擲','월륜투척','proj',1,2.0,4.5,{dist:270,width:50,speed:700,look:'moonring'},'moon-ring-throw','달처럼 동그란 월륜이 휙 날아가 부메랑처럼 돌아와요.'),
+  K('쌍륜 회전','雙輪回轉','쌍륜회전','spin',4,1.5,6.0,{radius:140},'double-ring-4','월륜 두 개가 앞뒤로 빙글빙글 네 번 돌아요.'),
+  K('만월 회전','滿月回舞','만월회전','spin',10,0.75,10.0,{radius:180},'fullmoon-rings-10','보름달 고리 열 개가 겹겹이 퍼지며 휘몰아쳐요!')],
+ musou:M('만월륜무','滿月輪舞','flash4',[[0,0.55,'lines4',2],[0.58,0.28,'rings',1]],'full-moon-ring-dance'),
+ dash:D('월영보','月影步','moon','초승달 잔상과 별가루만 남기고 사라져요.'),
+ sfx:{swing:[1800,2.6,0.08,0.28,1.4],hit:[2400,0.14,'metal'],skill:[[2200,0.3,'metal'],[2800,0.25,'ping'],[1800,0.6,'star']],musou:[587,784,988,1175,1568],parry:null},
+ pose:{idle:'월륜 손 위에 올리기'},aimArc:110},
+{id:'bido',cat:'special',group:'special',name:'비도술',weaponName:'비도',sect:'사천당가',c1:'#2EE68A',c2:'#0E5B3A',ink:'#B6FFD6',accent:'#4CFF9E',
+ desc:'초록빛 깃털 같은 비도 여러 자루! 한꺼번에 휙휙 던지면 초록 꽃잎 폭풍이 쏟아져요.',
+ stats:{reach:140,comboTime:0.75,power:1.05,heavyCd:4.5,musouHits:26,musouTime:2.6,musouR:180},
+ look:{type:'darts',len:38},spark:'leaf',idle:{ang:0.1,pose:'extend'},
+ combo:[C('비도 찌르기','thrust','thrust','line',{arc:32}),C('연속 비도','thrust','thrust','line2',{arc:32,multi:2}),C('비도 세 자루','thrust','lunge','line3',{arc:36,multi:3})],
+ skills:[K('화우비도','花雨飛刀','화우비도','multiProj',5,1.1,4.5,{n:5,dist:240,speed:780},'emerald-dart-5','초록 비도 다섯 자루가 꽃잎처럼 흩날리며 날아가요.'),
+  K('화우 폭풍','花雨暴風','화우폭풍','spin',5,1.0,6.5,{radius:150},'emerald-petal-5','초록 꽃잎 폭풍이 다섯 번 휘몰아쳐요.'),
+  K('화우난무','花雨亂舞','화우난무','multiProj',8,0.85,10.0,{n:8,dist:250,speed:820,radius:160,sky:true},'emerald-rain-8','하늘에서 초록 비도 여덟 자루가 꽃비처럼 쏟아져요!')],
+ musou:M('사천 화우폭풍','四川花雨暴風','petalStorm',[[0,0.86,'rush',1]],'sichuan-petal-storm'),
+ dash:D('화우보','花雨步','petal','초록 꽃잎 발자국과 별가루를 남기며 스쳐 가요.'),
+ sfx:{swing:[2000,2.4,0.09,0.28,1.3],hit:[1400,0.16,'ping'],skill:[[1800,0.3,'ping'],[1200,0.3,'ping'],[2200,0.6,'chime']],musou:[523,659,784,988,1319],parry:null},
+ pose:{idle:'비도 부채꼴로 들기'},aimArc:100}
 ```
-- **달리기(`p.state==='idle' && p.moving`)**: `p.dustT`·`p.sparkT`·`p.ghostT` 타이머(각각 `runDustEvery`·`runSparkEvery`·`runGhostEvery` 로 리셋, 0 이하일 때만 발동). 진행 방향 반대쪽 발밑 `p.x − Math.sign(mx)*10`, `p.y` 에서:
-  - `burst(W,'dust',x,p.y,2,'#e8e4da',55,{size:7,life:0.45,tag:'run:dust'})`
-  - `burst(W,'star',x,p.y-1,1~2,w.accent,80,{size:3,life:0.3,tag:'run:spark'})` (무기 `accent` 색 빛가루)
-  - `spawnGhost(W,'run',...)` — `fx(W,'ghost',{…,pose:'run',alpha:0.18,tag:'run:ghost',life:0.16})` (스프라이트 `run` 프레임 실루엣 — §4 고스트 드로잉 재사용, step 대신 `pose:'run'`).
-- **대시(`p.state==='dash'`)**: 기존 `dashAfter`(0.04초마다 잔상 5장 `fx afterimage`)는 그대로 + `dashDustEvery` 마다 `burst(W,'dust',p.x,p.y,2,'#dff',60,{tag:'dash:dust'})` + `burst(W,'star',p.x,p.y-2,1,w.accent,90,{tag:'dash:spark'})`.
-- **점프 이륙** (`p.bufJump>0` 로 막 뛴 순간 — `p.z=0.01; p.vz=JUMP.v0; jumpDust(W,false)` 옆):
-  - `fx(W,'ring',{x:p.x,y:p.y,r:6,r2:34,wd:5,life:0.22,c:'#FFFFFF',c2:w.accent,w:w.id,tag:'jump:takeoff'})` — **발밑 충격파 링**
-  - `jumpDust(W,false)` → `takeoffDust` 5개 먼지(기존 태그 `jump-up` 유지).
-- **점프 착지** (`p.z<=0 → p.z=0; p.vz=0; jumpDust(W,true)`):
-  - `fx(W,'ring',{x:p.x,y:p.y,r:8,r2:52,wd:6,life:0.26,c:'#FFFFFF',c2:w.accent,w:w.id,tag:'jump:land'})` — **착지 충격파 링**
-  - `jumpDust(W,true)` → `landDust` 8개 + `burst(W,'dust',p.x,p.y,3,'#b9b4a6',110,{size:5,life:0.4,tag:'jump:debris'})`(돌먼지 파편).
-  - **`jumpDust` 는 예산 밖**(기존처럼 `W.bctx=null; W.fxCtx=null` 로 감싼다) — `fx(ring)` 도 같은 예산 우회로.
-- **스트라이드 바운스·프레임 전환 강화**: `drawHeroSprite` run 분기 `bob=-Math.abs(Math.sin(o.walk||0))*MOVE_FX.runBob` + 약한 기울임 `rot=Math.sin(o.walk||0)*MOVE_FX.runTilt`(발밑 기준, `ctx.rotate` — 그림자 영향 0). `updatePlayer` 의 `p.walk+=dt*12*mag` → **`dt*MOVE_FX.walkRate*mag`**. `p.moving` 은 idle 인 동안만 켜지고(기존) — 달리는 중 `spritePose` 는 항상 `'run'`(그림자·판정 불변).
-- `makePlayer()` 에 `dustT:0, sparkT:0, ghostT:0, dashDustT:0` 추가.
-- 검증 편의: `__game.MOVE_FX` 노출.
-- **검증 (MOVE1)**:
-  - 달리기 `setDir(1,0)` 1.0초: `fxLog` 에 `run:dust` ≥ 8(2개/0.085s≈23개)·`run:spark` ≥ 4·`run:ghost` ≥ 3 · 캔버스에서 발밑(지면선 ±14px) 픽셀 변화/파티클 존재 · `p.walk` 증가율이 v3-2(12/s) 보다 크다(`≈16×mag/s`).
-  - 대시: `dash:dust`·`dash:spark` ≥ 1 이상 · 기존 `afterimage` 잔상 ≥3 유지.
-  - 점프: `pressJump` → `jump:takeoff` ring 1개 + `jump-up` 먼지 ≥ `takeoffDust` · 착지(`step` ~0.6초) → `jump:land` ring 1개 + `jump-land` 파티클 ≥ 8 + `jump:debris` ≥ 1 · 착지 충격파가 지면(`p.y`) 기준.
-  - run 바운스 실측: `run` 중 스프라이트 최상단 행이 walk 위상에 따라 **≥2px(월드) 오르내림**(v3-2 1.8→2.6).
-  - 파티클 상한: `bench(600)` `updateMs ≤ 5` 유지 · `W.parts` 상한(PART_MAX) 안에서 돌아가고 달리기 중 파티클 수가 크게 늘어 렌더가 끊기지 않아야 한다(런 루프 파티클 수 상한 권장 ≤ 40).
+
+- **기존 22종 줄은 한 글자도 바꾸지 않는다**(그 위에 그대로 있고, 12줄은 맨 끝 `battleaxe` 줄 뒤에 쉼표를 붙여 이어 쓴다).
+- `short` 는 모두 4자 이하 → 하단 기술 버튼 라벨 잘림 0. `spark` 는 기존 8종(`star`·`petal`·`leaf`·`ring`·`spark`·`ember`·`glyph`·`dust`) 중 하나만. `skill kind`·`musou kind`·`dash style` 은 **전부 기존 것 재사용**(새 kind 없음 — `skillTiming`·스킬 실행·`musouFx` switch 그대로 동작).
+
+### 4-3. 가격표 `SHOP_PRICE` 확장 (34키 · 오름차순 정본)
+
+```js
+const SHOP_PRICE = { slin:0, huashan:0, cheongseong:80, sonlimgwon:90, emei:100, jeomchang:100, sonlimgak:110, wudang:120, sonlimjang:130,
+  kunlun:200, jongnam:200, nunchaku:220, kongdong:240, cheongryongdo:260, cheonma:300, yeouibong:320,
+  tagubong:340, ohodanmundo:360, bingsimssanghwan:380, baekubuchae:400, geomungo:420, swaegeom:440,
+  knightsword:450, bangcheonhwageuk:460, rapier:480, pangwanpil:480, arondight:500, cheolchu:500, singyeonggung:520,
+  wollyun:560, greatsword:600, bido:600, ea:650, battleaxe:700 };
+```
+- **상점 미구매 정렬 기대값(새 저장 = slin·huashan 보유, 나머지 32종)**: `cheongseong 80` · `sonlimgwon 90` · `emei 100` · `jeomchang 100` · `sonlimgak 110` · `wudang 120` · `sonlimjang 130` · `kunlun 200` · `jongnam 200` · `nunchaku 220` · `kongdong 240` · `cheongryongdo 260` · `cheonma 300` · `yeouibong 320` · `tagubong 340` · `ohodanmundo 360` · `bingsimssanghwan 380` · `baekubuchae 400` · `geomungo 420` · `swaegeom 440` · `knightsword 450` · `bangcheonhwageuk 460` · `rapier 480` · `pangwanpil 480` · `arondight 500` · `cheolchu 500` · `singyeonggung 520` · `wollyun 560` · `greatsword 600` · `bido 600` · `ea 650` · `battleaxe 700` — **가격 비내림차순**(동가격은 `WEAPONS_RAW` 원래 순서: rapier→pangwanpil · arondight→cheolchu · greatsword→bido).
+- `grantAllWeapons(3)` 뒤: owned 34(장착 중 먼저 → 가격순), shop 0 + `#shopUnowned .sempty`.
+- **Lv.1~3 기술 해금** — 기존 규칙 그대로 34무기 전부 적용(새 저장 Lv.1 = 기술1만, Lv.2 → 기술2, Lv.3 → 기술3; `#wSkills .slk` · `SK1` 34무기 34/34).
+
+### 4-4. 아이콘 24종 · VFX 테마 8키 · 자동 복장
+
+```js
+const WEAPON_ICON = {
+  huashan:'./assets/wpn-huashan.png', cheonma:'./assets/wpn-cheonma.png', cheongryongdo:'./assets/wpn-cheongryongdo.png',
+  yeouibong:'./assets/wpn-yeouibong.png', nunchaku:'./assets/wpn-nunchaku.png', wudang:'./assets/wpn-wudang.png',
+  knightsword:'./assets/wpn-knightsword.png', arondight:'./assets/wpn-arondight.png', greatsword:'./assets/wpn-greatsword.png',
+  rapier:'./assets/wpn-rapier.png', ea:'./assets/wpn-ea.png', battleaxe:'./assets/wpn-battleaxe.png',
+  tagubong:'./assets/wpn-tagubong.png', ohodanmundo:'./assets/wpn-ohodanmundo.png', bingsimssanghwan:'./assets/wpn-bingsimssanghwan.png',
+  baekubuchae:'./assets/wpn-baekubuchae.png', bangcheonhwageuk:'./assets/wpn-bangcheonhwageuk.png', geomungo:'./assets/wpn-geomungo.png',
+  swaegeom:'./assets/wpn-swaegeom.png', pangwanpil:'./assets/wpn-pangwanpil.png', cheolchu:'./assets/wpn-cheolchu.png',
+  singyeonggung:'./assets/wpn-singyeonggung.png', wollyun:'./assets/wpn-wollyun.png', bido:'./assets/wpn-bido.png'
+};
+const VFX_THEME = { slin:'vfx-dragon', greatsword:'vfx-tiger', huashan:'vfx-tang', wudang:'vfx-taiji',
+  tagubong:'vfx-dragon', ohodanmundo:'vfx-tiger', bido:'vfx-tang', baekubuchae:'vfx-taiji' };
+```
+- `drawWeaponVisual` 은 그대로(로드된 PNG 24종 → 이미지, 나머지 10종 `slin`·`emei`·`kunlun`·`cheongseong`·`jeomchang`·`kongdong`·`jongnam`·`sonlimgwon`·`sonlimgak`·`sonlimjang` → 벡터 폴백 `false`).
+- **`VFX_THEME` 재사용 매칭**: 개방 `tagubong` → `vfx-dragon`(황금 용) · 하북팽가 `ohodanmundo` → `vfx-tiger`(불꽃 호랑이) · 사천당가 `bido` → `vfx-tang`(에메랄드 꽃비 폭풍) · 도사 `baekubuchae` → `vfx-taiji`(흑백 태극진). 기존 `slin`·`greatsword`·`huashan`·`wudang` 그대로. → 기술3·무쌍 시작에 자동 연동(§v3-3 §7 호출 그대로, 코드 수정 0).
+- **자동 복장**: `WEAPON_OUTFIT` 표는 **바꾸지 않는다** → 새 12무기는 표에 없으므로 `outfitForWeapon(id) === 'basic'`. (매핑 11종 / basic 23종.)
+
+### 4-5. 신규 `look.type` 11종 — `drawWeapon` 에 새 `case` 추가 (게임 안에서 든 무기 그림 · 아이콘 폴백용)
+
+기존 `switch(k.type)` 에 다음 11개 `case` 를 추가한다(기존 12개 `case` 불변). `L = len || k.len`. 색은 `w.c1`·`w.c2`·`w.accent`·`w.ink` 를 쓴다. (`weaponTipLen` 은 `default: k.len` 그대로 → 수정 불필요. `computeJoints` 의 두 손 들기 목록에 `tagubong`·`halberd`·`hammer`·`saber` 를 넣는 것은 **선택**(시각만, 판정 무관).)
+
+| `look.type` | 쓰는 무기 | 그림 지침 (간결하게, 기존 `staff`/`axe`/`dao` 수준의 셀 셰이딩) |
+|---|---|---|
+| `tagubong` | `tagubong` | 초록 대나무 봉(굵기 5, `L` 84): 마디 갈색 띠 4개(`c2`) · 끝에 초록 잎사귀 2장 · 손잡이 감개 |
+| `saber` | `ohodanmundo` | 넓은 도(`w` 15 · `L` 72): 살짝 굽은 은회 날 + 주황/검정 호랑이 줄무늬 5줄 · 호랑이 얼굴 코등이(`c2`) · 붉은 술 |
+| `ringblade` | `bingsimssanghwan`(`pair:true, blades:5`) · `wollyun`(`blades:8`) | 원형 톱니 고리: 반지름 `L` · 톱니 `blades` 개(`c1`) · 안쪽 보석/별(`c2`). `pair:true` 면 고리 하나 더(작게, 반대 각도) |
+| `fan` | `baekubuchae` | 펼친 부채: 부채꼴 깃 7장(`c1` 흰색) · 파란 자루(`c2`) · 손잡이 술 |
+| `halberd` | `bangcheonhwageuk` | 창대(`L` 92) + 긴 창날 + 양옆 초승달 날 2개(`c1` 보라) · 술(`c2`) |
+| `zither` | `geomungo` | 거문고 몸통(`L` 58, `c2` 목재) + 줄 6개(`c1`) + 반짝 별가루 |
+| `sickle` | `swaegeom` | 초승달 낫날(`c1` 강철) + 자루(`c2`) + 사슬 점선 5마디 |
+| `brush` | `pangwanpil` | 긴 붓대(`L` 70, `c2` 금장) + 큰 붓털(먹 `c1`) + 먹방울 2개 |
+| `hammer` | `cheolchu` | 자루(`L` 70) + 황금 철추 머리(`c1`) + 파란 보석(`c2`) |
+| `bow` | `singyeonggung` | 활 몸체 반원(`c2` 하늘) + 시위 + 황금 날개 장식(`c1`) + 화살 한 자루 |
+| `darts` | `bido` | 초록 비도 3자루 부채꼴(각 −0.25 / 0 / +0.25 rad · 길이 `L`) + 깃(`c2`) |
+
+- 무기 드로잉은 `drawWeapon(ctx,id,hx,hy,ang,len)` 의 기존 `L=len||k.len` 그대로 → 새 타입도 같은 셀 셰이딩 톤(잉크 외곽선 `INKC` 1.5~1.7 · 하이라이트 · accent 오라)으로 그린다.
 
 ---
 
-## 6. 4포즈 보스·적군 5종 투입 (`SPRITE_ENEMIES` 7키 — 5키가 4포즈)
+## 5. 세로 폰(390×844) 타이틀 레이아웃 보완
 
-### 6-1. `SPRITE_ENEMIES` 정본 스니펫 (v3-2 `soldier`·`spear`·`archer`·`iron`·`dragon` 5줄 교체 + `shield`·`bamboo` 2줄은 그대로)
+**현상** — `v3-3` 세로 폰 타이틀(`work/sh-stickman-verify-v33/v33-04-portrait-390x844.png`): 키아트가 상단 16:9(390×219)로 끝나고 하단 버튼(top ≈ 575px)까지 **≈350px 의 남색 단색(#070A22→#0E1236) 빈 공간** — 꽃잎 14개만 떠다녀 밋밋하다(보스 지시).
 
-```js
-const SPRITE_ENEMIES = {
-  soldier:{ src:'./assets/sprite-enemy-soldier.png', idleH:209, frames:{          // 산적 도적 (졸병) — 4포즈
-    idle:{sx:0,sy:0,bottomY:408,cx:248}, run:{sx:512,sy:0,bottomY:408,cx:290},
-    attack:{sx:0,sy:512,bottomY:396,cx:250}, musou:{sx:512,sy:512,bottomY:402,cx:245} } },
-  spear:{ src:'./assets/sprite-enemy-spear.png', idleH:251, frames:{              // 창병 — 4포즈
-    idle:{sx:0,sy:0,bottomY:401,cx:235}, run:{sx:512,sy:0,bottomY:401,cx:270},
-    attack:{sx:0,sy:512,bottomY:386,cx:235}, musou:{sx:512,sy:512,bottomY:395,cx:255} } },
-  shield:{ src:'./assets/sprite-enemies-1.png', idleH:409, frames:{ …v3-2 그대로… } },   // 갑옷 보병 (방패병) — 단일 포즈 유지
-  iron:{ src:'./assets/sprite-boss-iron.png', idleH:433, frames:{                 // 철갑 대장군 (스테이지 2 보스) — 4포즈
-    idle:{sx:0,sy:0,bottomY:474,cx:228}, run:{sx:512,sy:0,bottomY:440,cx:300},
-    attack:{sx:0,sy:512,bottomY:434,cx:250}, musou:{sx:512,sy:512,bottomY:431,cx:240} } },
-  archer:{ src:'./assets/sprite-enemy-archer.png', idleH:252, frames:{            // 궁수 (활병) — 4포즈
-    idle:{sx:0,sy:0,bottomY:432,cx:250}, run:{sx:512,sy:0,bottomY:409,cx:285},
-    attack:{sx:0,sy:512,bottomY:409,cx:240}, musou:{sx:512,sy:512,bottomY:411,cx:205} } },
-  bamboo:{ src:'./assets/sprite-enemies-2.png', idleH:430, frames:{ …v3-2 그대로… } },   // 스테이지 1 보스 흑마 도인 — 단일 포즈 유지 (4포즈는 v3-4)
-  dragon:{ src:'./assets/sprite-boss-dragon.png', idleH:425, frames:{             // 타락 흑기사 (스테이지 3 보스) — 4포즈
-    idle:{sx:0,sy:0,bottomY:483,cx:235}, run:{sx:512,sy:0,bottomY:433,cx:340},
-    attack:{sx:0,sy:512,bottomY:440,cx:230}, musou:{sx:512,sy:512,bottomY:452,cx:260} } }
-};
+**정본** — `@media (orientation:portrait)` 에서만:
+
+1. **키아트 블러 배경 채우기** — `#titleFill` (새 `div`, `#scTitle` 첫 자식): 화면 전체에 `title-keyart.jpg` 를 `cover` 로 깔고 `blur(26px) brightness(.42) saturate(1.15)` + `transform:scale(1.22)` → 빈 공간이 키아트의 흐린 빛·붉은 달·꽃빛으로 자연스럽게 이어진다.
+2. **키아트 아래 가장자리 페이드** — `#titleKeyart` 에 `mask-image: linear-gradient(#000 78%, transparent 100%)` → 16:9 그림이 블러 배경으로 부드럽게 녹는다.
+3. **붉은 달빛 후광 + 짧은 타이틀 카피** — 새 `div.tcopy` (`#scTitle` 의 `.tleft` 다음, `aria-hidden="true"`): `<b>먹선이 춤추는 무림</b>` + `<span>34무기 · 102기술</span>`. 뒤에 `::before` 원형 radial-gradient(`rgba(200,50,31,.42)` → 0) 후광.
+4. **하단 그라디언트 스크림** — `#scTitle.art::after`: 아래 34% 를 `rgba(7,10,34,0)` → `rgba(7,10,34,.9)` → 버튼·버전 배지(`z-index:2`)가 배경 위에 또렷하게.
+5. **가로·태블릿 3뷰포트(844×390 · 1024×768 · 1280×800)**: `#titleFill{display:none}`·`.tcopy{display:none}` → **v3-3 `T1` 그대로**(버튼 하단 1줄, 키아트 로고·3인방 안 가림).
+
+### 5-1. 정본 스니펫
+
+HTML (`#scTitle` 안):
+```html
+<section id="scTitle" class="screen on">
+  <div id="titleFill" aria-hidden="true"></div>
+  <img id="titleKeyart" src="./assets/title-keyart.jpg" alt="" aria-hidden="true" draggable="false">
+  <canvas id="tcv"></canvas>
+  <div class="tleft"> …그대로… </div>
+  <div class="tcopy" aria-hidden="true"><b>먹선이 춤추는 무림</b><span>34무기 · 102기술</span></div>
+  <div class="tbtns"> …버튼 5개 그대로… </div>
+  <div class="vb" id="verBadge">v3-4</div>
+</section>
 ```
-- `drawEnemySprite` 의 `k = SPRITE_H/(S.idleH||sh)` · `F.cx`·`F.bottomY` 프레임별 사용 그대로 → **코드 수정 없이 표만 바꾸면 4포즈가 돈다**. `whiteTint` 캐시 키(`img.src|sx|sy`)도 프레임별로 자동 분리.
-- `cx`·`bottomY` 는 §준비된 자산 B 절 표 = 위 스니펫 값 그대로(화면 검수에서 몸이 그림자 위에 어색하면 ±10px 조정 허용, 조정 시 `REPORT.md` 기록).
-
-### 6-2. `spritePose` 4포즈 순환 (모든 적·보스 공통)
-
-v3-2 `drawEnt` 는 `spritePose: (e.ai==='tell'&&e.tele)?'attack':(moving?'run':'idle')` 만 넘긴다. v3-3 은 **4포즈를 다 쓴다**:
-
-```js
-/* v3-3 §6-2 적·보스 4포즈 선택 — 이동 run · 예고 attack · 공격 발동 직후/보스 특수 musou · 그 외 idle */
-function enemySpritePose(e, moving){
-  if(e.ai==='tell'&&e.tele) return 'attack';
-  if(e.lungeT>0) return 'musou';                       // 공격 발동 직후 0.16초 — 특수 일격 포즈
-  if(e.isBoss && e.musouT>0) return 'musou';           // 보스 특수 패턴(slam·spin·spears·summon·clones·guard·meteor·breath·charge 발동 직후)
-  return moving?'run':'idle';
+CSS (v3-3 타이틀 블록 끝에 추가):
+```css
+#titleFill{display:none}
+#scTitle.art .tcopy{display:none}
+@media (orientation:portrait){
+  #scTitle.art #titleFill{display:block;position:absolute;inset:0;z-index:0;pointer-events:none;
+    background:url('./assets/title-keyart.jpg') center 36%/cover no-repeat;filter:blur(26px) brightness(.42) saturate(1.15);transform:scale(1.22)}
+  #scTitle.art #titleKeyart{z-index:1;-webkit-mask-image:linear-gradient(#000 78%,transparent 100%);mask-image:linear-gradient(#000 78%,transparent 100%)}
+  #scTitle.art #tcv{z-index:2}
+  #scTitle.art .tcopy{display:flex;position:absolute;z-index:2;left:0;right:0;top:calc(56.25vw + var(--sat) + 34px);
+    flex-direction:column;align-items:center;gap:6px;padding:0 16px;pointer-events:none;text-align:center}
+  #scTitle.art .tcopy::before{content:'';position:absolute;left:50%;top:50%;width:min(74vw,340px);aspect-ratio:1;transform:translate(-50%,-50%);
+    border-radius:50%;z-index:-1;background:radial-gradient(circle,rgba(200,50,31,.42),rgba(200,50,31,0) 68%)}
+  #scTitle.art .tcopy b{font-size:24px;font-weight:900;letter-spacing:2px;color:#FFE9A8;text-shadow:0 2px 0 #07080a,0 0 14px rgba(255,180,90,.55)}
+  #scTitle.art .tcopy span{font-size:15px;font-weight:800;letter-spacing:3px;color:#BFE0FF;text-shadow:0 1px 0 #07080a,0 2px 6px rgba(0,0,0,.8)}
+  #scTitle.art::after{content:'';position:absolute;left:0;right:0;bottom:0;height:34%;z-index:1;pointer-events:none;
+    background:linear-gradient(rgba(7,10,34,0),rgba(7,10,34,.9) 70%)}
+  #scTitle.art .tbtns,#scTitle.art .vb{z-index:3}
 }
 ```
-- `drawEnt` → `drawFigure(…, spritePose: enemySpritePose(e, moving), …)`.
-- `newEnt`: `musouT:0` 추가 · `updateEnts` 의 `if(e.lungeT>0)…` 옆에 `if(e.musouT>0) e.musouT=Math.max(0,e.musouT-dt);` · `bossExec(W,e,k)` 첫머리(`e.lungeT=…` 옆)에 **`e.musouT=0.45;`** (모든 보스 패턴 발동 순간 특수 포즈로 0.45초).
-- 4포즈 모습: **idle** 서 있는 자세 · **run** 앞으로 기울어 달리는 자세(속도선 포함) · **attack** 무기를 치켜든/내려치는 예고 자세 · **musou** 일격·폭발 포즈.
-- `enemyMotion(e)`(v3-2 `ENEMY_MOTION` bob·tilt·windup·lunge)·`HIT_FLASH` 반투명 플래시·`lungeT` 는 **그대로**. `drawEnemySprite` 의 `if(o.white||o.color||o.clone) return false;` 가드 유지.
-- 데이터 불변: `ENEMY`·`STAGES`(보스 id·이름·hp·band·패턴)·`GOLD_BOSS` 그대로. 스테이지 카드의 보스 그림(`UI.buildStages`)도 자동으로 4포즈 idle 프레임을 쓴다.
-- 검증 (EN3): `soldier`·`spear`·`archer`·`iron`·`dragon` 의 `frames` 4키가 **서로 다른 (sx,sy)**: idle (0,0) · run (512,0) · attack (0,512) · musou (512,512) · 각 src 가 문서 C/A 표와 일치 · `drawEnemySprite` 로 4포즈 각각 그려 픽셀 해시 서로 다름 · `enemySpritePose` 단위 검사(tell→attack·lungeT>0→musou·moving→run·그외 idle·보스 musouT>0→musou) · 실제 `G` 에서 적 이동 중 `run` 사분면이 캔버스에 그려짐(±) · 예고 `attack` · 발동 직후 `musou` · 보스 `slam`/`charge` 발동 뒤 `musouT>0`·`musou` 포즈 · `shield`·`bamboo` 는 단일 포즈 그대로 · `spriteSlots().enemies` 7키 유지.
+- JS 변경 **0** (`renderTitle` 의 꽃잎 14개가 이미 화면 전체 — `v.cw×v.ch` — 에 떠서 `.tcopy`·블러 위로 지나간다). `#scTitle.art` 클래스·`TITLE_ART` 로직 그대로.
+- `overflow:hidden`(`#scTitle`) 유지 → `transform:scale(1.22)` 블러 배경이 화면 밖으로 넘쳐도 스크롤 0.
+- **금지**: 가로 3뷰포트에 `.tcopy`·`#titleFill` 보이기 · 키아트를 어둡게 덮는 스크림(키아트 위) · 카피를 키아트 로고/얼굴 위에 겹치기 · `title-keyart.jpg` 재저장.
 
 ---
 
-## 7. 고화질 VFX 4종 연동 — `assets/vfx-murim-musou.png`
+## 6. 기존 기준 유지 (회귀 0) — v3-4 에서 기대값이 바뀌는 항목
 
-`SPRITE_VFX` 에 4키를 추가하고, 게임의 22무기 중 **테마가 맞는 4무기**의 기술3·무쌍 시작에 그 고화질 VFX 를 띄운다(나머지 무기는 v3-1 그대로 `skill3`·`musou`).
-
-```js
-/* v3-3 §7 고화질 VFX 4키 — 1024×1024 2×2 시트의 각 512×512 칸 */
-const SPRITE_VFX = {
-  skill1:{ …v3-2 그대로… }, skill2:{ … }, skill3:{ … }, musou:{ … }, 'musou-finish':{ … },
-  'vfx-dragon':{ src:'./assets/vfx-murim-musou.png', blend:'lighter', anchor:[0.5,0.52], scale:1.55, life:0.55,
-                 frames:[{sx:0, sy:0, sw:512, sh:512}] },       // 황금 용 — 돈독한 금빛 폭발
-  'vfx-tiger':{  src:'./assets/vfx-murim-musou.png', blend:'lighter', anchor:[0.5,0.52], scale:1.55, life:0.55,
-                 frames:[{sx:512, sy:0, sw:512, sh:512}] },     // 불꽃 호랑이
-  'vfx-tang':{   src:'./assets/vfx-murim-musou.png', blend:'lighter', anchor:[0.5,0.52], scale:1.55, life:0.55,
-                 frames:[{sx:0, sy:512, sw:512, sh:512}] },     // 진한 에메랄드 만천화우 폭풍
-  'vfx-taiji':{  src:'./assets/vfx-murim-musou.png', blend:'source-over', anchor:[0.5,0.52], scale:1.55, life:0.55,
-                 frames:[{sx:512, sy:512, sw:512, sh:512}] }    // 흑백 태극 음양진 — 검은 먹 + 흰 획이라 source-over
-};
-/* v3-3 §7 무기 → 고화질 VFX 테마 (없으면 일반 skill3·musou 슬롯) */
-const VFX_THEME = { slin:'vfx-dragon', greatsword:'vfx-tiger', huashan:'vfx-tang', wudang:'vfx-taiji' };
-```
-| 무기 (`id`) | 테마 | 근거 |
-|---|---|---|
-| `slin` 달마검법 | `vfx-dragon` 황금 용 | 소림 검의 금빛 달마 |
-| `greatsword` 라이온하트 | `vfx-tiger` 불꽃 호랑이 | 불꽃 오라 |
-| `huashan` 매화검법 | `vfx-tang` 만천화우 폭풍 | 꽃잎·암영 폭풍 |
-| `wudang` 태극검법 | `vfx-taiji` 흑백 태극진 | 태극음양 |
-
-- **적용 지점** (v3-2 호출 위치 그대로, 키만 바꿈):
-  - 기술3 (`startSkill` 의 `vfxSlotFx(W,'skill'+(i+1),…)`, 현재 `index.html` `skillGradeFx(W,w,sk,i); vfxSlotFx(W,'skill'+(i+1),p.x+Math.cos(p.dir)*50,p.y-30,p.dir);`) → `const vk=(i===2&&VFX_THEME[w.id])?VFX_THEME[w.id]:'skill'+(i+1); vfxSlotFx(W,vk,…)`.
-  - 무쌍 시작 (`startMusou` 의 `vfxSlotFx(W,'musou',p.x,p.y-40,0,{w:w.id})`) → `vfxSlotFx(W, VFX_THEME[w.id]||'musou', p.x, p.y-40, 0, {w:w.id})`.
-  - `musou-finish`·`combo` 는 그대로(v3-2).
-- `drawVfxSprite` 의 `w=F.sw*s*0.25` → 512×512·scale 1.55 → 약 198px 크기. `blend`·`anchor`·`life` 는 위 값 그대로. **새 키들은 `scale`·`life` 필드를 슬롯에 직접 보관**하므로 `drawVfxSprite` 코드는 수정 불필요.
-- **v3-4 예고**: `batch2`·`weapons3` 아이콘 12종·새 문파(개방·하북팽가·사천당가 등)는 이번에 안 들어간다 — 4개 테마 키는 그때 그대로 재사용한다.
-- 검증 (VFX2): `SPRITE_VFX` 키 9개(`skill1·skill2·skill3·musou·musou-finish·vfx-dragon·vfx-tiger·vfx-tang·vfx-taiji`) · 4키 src=`./assets/vfx-murim-musou.png`·frames 각 사분면(0,0)(512,0)(0,512)(512,512)·sw=sh=512 · `blend` tiger/dragon/tang=`lighter`, taiji=`source-over` · `spriteSlots().vfx.length===9` · `slin` 기술3 → `fxLog` 에 `vsprite:vfx-dragon`, `musou` → `vsprite:vfx-dragon` · `wudang` → `vsprite:vfx-taiji` · `huashan` → `vsprite:vfx-tang` · `greatsword` → `vsprite:vfx-tiger` · 그 외 무기 예: `cheonma` 는 그대로 `vsprite:skill3`·`vsprite:musou` · `drawVfxSprite(ctx,W,'vfx-taiji',…)` 가 픽셀을 바꾼다(회색 바탕 차이 >0) · v3-1 `VFX1` 5종 검사는 그대로 PASS(키 5종 존재·blend 조건 유지).
+- **데이터 불변**: **기존 22무기**의 id·name·weaponName·sect·c1·c2·ink·accent·desc·stats·look·combo 3타·skills 3·musou·dash·sfx·price **한 글자도 불변** · `OUTFITS` 9 · `STAGES` 3(보스 id·이름·hp·band·패턴) · `ENEMY` 4 · `DIFF` 3 · `GOLD_*` · `LEVEL_COST` · `SAVE_KEY` · `window.__game` 기존 이름.
+- **v3-3 기능 그대로**: 상점 두 구역 정렬 · 기본 복장 `basic` + 자동 복장(매핑 11) · `ATK_MOTION`·`atkBodyPose`(예비→돌진→히트스톱·반동)·고스트 3 · `MOVE_FX` 발밑 이펙트 · 4포즈 적/보스 5종 · 고화질 VFX 4키(`vfx-dragon`·`vfx-tiger`·`vfx-tang`·`vfx-taiji`)·`SPRITE_VFX` 9키 · 타이틀 키아트 `T1`(가로) · 점프·3콤보·반투명 피격 플래시·적 모션·3스테이지 배경·세로 지면선 0.68·골드/상점/레벨/기술 해금·이펙트 위계·슬롯 구조·bench.
+- **테스트 중 기대값이 바뀌는 것** (v3-4 테스트에서 갱신, 근거는 이 문서):
+  - `V0`·`L5`·`P1`·`P2`·`S3`: 버전 `v3-4` · `CACHE_NAME 'sh-stickman-v3-4'` · **PRECACHE 53항목(자산 이미지 47: png 46 + jpg 1 · 아이콘 3 · 문서 3)** · `tests/baseline-v3-4.json` 존재(`baseline-v3-3/2/1/0` 보존) · `verify-v3-3.js` 제거 · README v3-4 절 · 배지 4곳 `v3-4`.
+  - `SP0`·`SP0b`·`SP0c` → **`SP0c` 에셋 47장(+ 미사용 4)**: §준비된 자산 A·C·D 표의 **신규 14개**(바이트·SHA-256) + 기존 33장 = 47장 · `sprite-boss-bamboo.png` 1024×1024 RGBA·`alpha==0` RGB≠0 0·`greenExcess>10` 0·사분면 테두리 0·despilled 34,510 · `sprite-basic-swing.png` 1024×1024 RGBA·`alpha==0` RGB≠0 0·`greenExcess>10` 0·테두리 0·despilled 12,503 · `wpn-*.png` 24장 256×256 RGBA(신규 12장 SHA-256 표) · `index.html` 참조 **47종**(`title-keyart` 문자열 2회 — img+css) · `sw.js` PRECACHE 자산 47(목록 정확) · `sprite-enemies-2.png` 참조 0(파일 존재·SHA 불변) · ref 3장 참조 0.
+  - `SP10`: `spriteSlots()` → `outfits` 9 · `enemies` 7 · `vfx` 9 · **`swing` `['basic']`**.
+  - `EN1`: 적 7키 — **6키(`soldier`·`spear`·`archer`·`iron`·`dragon`·`bamboo`)는 4포즈 서로 다른 사분면**, `shield` 만 단일 · `bamboo.src==='./assets/sprite-boss-bamboo.png'` · `bamboo.idleH===385` · `bamboo.frames` = §2-1 값 · `drawEnemySprite` 7종 true · `white`/`color`/`clone` false · 발밑 앵커 ±4.
+  - `EN2`: 스테이지 1 보스 `bamboo` = 새 4포즈 시트(흑마 도인) 렌더 · `sprite-enemies-2.png` 요청 0 · 나머지 그대로.
+  - `EN3`: 4포즈 **6종**(`soldier`·`spear`·`archer`·`iron`·`dragon`·`bamboo`) — frames 4키 사분면·src 표 일치·4포즈 해시 다름·`enemySpritePose` 단위·실제 `G` 전환·보스 `musouT` 0.45·`bamboo` 도 `run`/`attack`/`musou`/`idle` 전환 · `shield` 단일 · enemies 7.
+  - `SP2`·`SP6`·`SP1`·`SP4`·`SP5`(렌더 해시): `basic` 복장의 **attack 포즈 렌더가 바뀜**(휘두르기 4프레임) → `baseline-v3-4.json` 새로 측정(조건 "복장 9종 서로 다름·4포즈 해시 다름" 유지). 나머지 복장 8종 attack 해시는 baseline-v3-3 과 동일해야 한다(회귀 확인).
+  - `W1`·`W2`·`W3`·`W4`·`W7`·`W8`·`I6`·`I7`·`W5`·`W7b`·`W6`·`N1`·`SH1`·`SH2`·`SH3`·`SH4`·`SK1`·`SK2`·`FX1`·`L6`·`S4`: **22 → 34무기 · 66 → 102기술 · 22 → 34무쌍 · 22 → 34보법** · `WEAPONS.length===34` · `ink` 중복 0(34종 서로 다름) · fx `type:tag` 집합 34개 서로 다름·크기 ≥5 · `N1` **34무기×3슬롯×4뷰포트 = 408 라벨** 교차·잘림 0 · `SH4` `.sitem` 34 · 정렬 §4-3 · 탭 `21/5/8` · 카드 34.
+  - `DF2`: `outfitForWeapon` **34종 전수** — 매핑 11종 그대로 + 나머지 23종(`basic`) · 나머지 조건 그대로.
+  - `VFX2`: `VFX_THEME` **8키** — 기존 4 + `tagubong→vfx-dragon`·`ohodanmundo→vfx-tiger`·`bido→vfx-tang`·`baekubuchae→vfx-taiji` · 새 4무기 기술3·무쌍 `vsprite:vfx-*` 로그 · 그 외(예: `cheonma`·`swaegeom`)는 `vsprite:skill3`·`vsprite:musou` 그대로.
+  - `T1`(가로 3뷰포트): 그대로 PASS + `#titleFill`·`.tcopy` `display:none` 확인 추가. **`T2`**(세로) 신규(§7).
+  - `OFF1`·`P1`·`P2`·`P3`·`P4`·`P5`: PRECACHE 53 · 오프라인에서 신규 14장 캐시 200 · `sprite-boss-bamboo`·`sprite-basic-swing`(1024)·`wpn-*` 24(256) · 오프라인 `bamboo` 4포즈·`basic` 휘두르기 4프레임 표시 · `console.error` 0.
+  - `L1`·`L2`·`A1`: `console.error` 0 · `pageerror` 0 · 외부 요청 0 · `http(s)://` 0 · ref 3장 요청 0 · `imgs` 로드 = 사용 이미지 47(+icons 3·manifest).
+  - `G7`(bench): `bench(600) updateMs ≤ 5` 유지(콤보·기술 34종 늘어난 뒤에도) · `G1~G8`·`I1~I7`·`SC1~SC6`·`EC1~3`·`GR0/1/2`·`UI1/2`·`BG1`·`J1`·`FL1`·`EM1`·`VFX1`·`B1/B2`·`C*`: v3-3 기대값 그대로(무기 수 관련만 위 갱신).
 
 ---
 
-## 8. 타이틀 키아트 — `assets/title-keyart.jpg` 로 타이틀 화면 교체
+## 7. `tests/verify-v3-4.js` — 신규·갱신 검사 (권장 id, 같은 내용이면 이름은 달라도 됨)
 
-**보스 지시**: 하단 가짜 UI/텍스트를 제거한 정본 키아트(골든 붓글씨 「졸라맨 무쌍 무림」 + 붉은 달 + 까만 원형 머리·발광 눈빛 3인방)를 타이틀 배경으로. 기존 코드로 그리던 캔버스 로고/달/세로 무늬 배경은 숨기고(우측 버튼 뒤 세로 줄무늬도 이걸로 완전 해소), 실제 버튼 5개만 **하단 가로 1줄 또는 우하단**에 깔끔하게 — **3인방 얼굴·로고를 가리지 않게**.
+- **`V0`** 버전·문서: `APP_VER='v3-4'`·배지 4곳 `v3-4`·`CACHE_NAME='sh-stickman-v3-4'`·PRECACHE 53항목(자산 47)·`manifest` 불변·`index.html`/`sw.js`/`manifest` `http(s)://` 0·`tests/baseline-v3-4.json` 존재(`v3-3/2/1/0` 보존)·README v3-4 절·`verify-v3-3.js` 제거·`TASK-v3-3-done.md` SHA-256 `8bd67bc0…` 불변·`TASK.md` 안 옛 이름 금지 문구 외 게임 데이터 0.
+- **`SP0c`** 에셋(§6): 신규 14장 바이트·SHA-256(§준비된 자산 표) + 기존 33장 불변 · `sprite-boss-bamboo`/`sprite-basic-swing` 1024 RGBA·`alpha==0` RGB≠0 0·`greenExcess>10` 0·테두리 alpha 0 · `wpn-*.png` 24장 256×256 · `index.html` 참조 47종 · PRECACHE 자산 47 · `sprite-enemies-2` 참조 0 · ref 3 참조 0.
+- **`SP10`** 슬롯: `spriteSlots()` → `outfits` 9 · `enemies` 7 · `vfx` 9 · `swing` `['basic']`.
+- **`SW1`** 기본 캐릭터 휘두르기 4프레임(§3) — **신규**:
+  - `SPRITE_SWING.basic` = `{src:'./assets/sprite-basic-swing.png', idleH:263, frames:{windup{0,0,415,255}, horiz{512,0,406,190}, vert{0,512,406,240}, thrust{512,512,402,195}}}` 정확 일치 · 로드 `ok===true`·이미지 1024×1024.
+  - `swingFrameFor` 단위: `('basic', 0, 'windup')==='windup'` · `('basic', 0, 'strike')==='horiz'` · `(1,'strike')==='vert'` · `(2,'recoil')==='thrust'` · `('huashan',0,'windup')===null` · `('basic',5,'strike')==='thrust'`(클램프).
+  - 실제 `G`: `basic` 복장 1타 → `p.sw.t<0.05` 무렵 프레임 `windup`(해시가 예비·돌진에서 서로 다름) · 명중 `strike` 구간 `horiz` · 2타 `vert` · 3타 `thrust` — 4개 해시 모두 다름 · 예비(0.025s)와 돌진(hitT−0.01) 캔버스 해시가 서로 다르고 v3-3 `basic attack` 단일 프레임 해시와 다름.
+  - **다른 복장 불변**: `huashan` 복장 1타 strike 프레임 해시 === `baseline-v3-3.json` 의 해당 해시(v3-3 그대로) · `basic` 의 idle·run·musou 프레임 해시 === baseline-v3-3 그대로(`sprite-basic.png` 그대로 씀).
+  - 크기 정합: `SPRITE_H/SPRITE_SWING.basic.idleH` = 0.3194±0.001 · 그려진 `basic` 4프레임의 머리 원 지름이 idle(`sprite-basic.png`, k=84/428)과 ±8% 이내(실측 또는 상수 검산) · 발바닥 높이 = 지면선 ±4 world px (4프레임 모두).
+  - 스크린샷: `swing-windup.png`·`swing-horiz.png`·`swing-vert.png`·`swing-thrust.png`.
+- **`WPN34`** 신규 무기 12종(§4) — **신규**:
+  - `WEAPONS.length===34` · `ids` 순서 = 기존 22 + §4-1 12 · 각 12종의 `name·weaponName·sect·cat·group·c1·c2·ink·accent·weaponPrice·look.type·stats 7값·skills 3(name/short/kind/hits/dmgMul/cd)·musou.name·dash.name·spark·sfx` 가 §4-1·§4-2 표와 **정확 일치**.
+  - `SHOP_PRICE` 34키 · 값 표 일치 · `weaponPrice` 34종.
+  - 확정명: `weaponName` `swaegeom==='쇄겸'`·`pangwanpil==='판관필'`·`cheolchu==='철추'`·`singyeonggung==='신경궁'`·`wollyun==='월륜'`·`bido==='비도'` · **옛 이름 6개(`사슬낫`·`먹붓`·`망치`·`신궁`·`차크람`·`만천화우`) 이 `index.html`·데이터 어디에도 0건**(`WEAPONS` 직렬화 + HTML 문자열 검사).
+  - 탭: `#tabCn small` 21 · `#tabWest small` 5 · `#tabSpecial small` 8 · `WEAPONS.filter(cat==='cn').length===21`·`west 5`·`special 8` · `group==='murim'` 6.
+  - `WEAPON_ICON` 24키 · `WICON` 24 ok · `drawWeaponVisual` 24 true / 10 false · 새 12종 카드·상점 캔버스 해시가 벡터와 다름.
+  - `VFX_THEME` 8키(§4-4) · `tagubong`/`ohodanmundo`/`bido`/`baekubuchae` 기술3·무쌍 `vsprite:vfx-*`.
+  - `outfitForWeapon` 새 12종 모두 `'basic'` · 매핑 11 + basic 23.
+  - 새 `look.type` 11종 `drawWeapon` 예외 0(12무기 데모·실제 `G` 드로잉 예외 0, `W1~W4` 34종에 포함).
+  - 스크린샷: `weapons-tab-cn-21.png`·`weapons-tab-special-8.png`·`shop-34.png`·`weapon-card-<id>.png`(신규 12종 중 대표 4~6장).
+- **`W1`~`W8`·`I6`·`I7`·`W5`·`W7b`·`N1`** 34무기·102기술 갱신(§6) — 34종 전수 콤보 3타·102기술 전부 `hits===skill.hits`·34무쌍·34보법·`ink` 34 고유·fx 집합 34 고유·408 라벨.
+- **`SH4`** 상점(갱신): `.sitem` 34 · 새 저장 owned `[slin(장착), huashan]`·shop 32종 §4-3 순서 정확(가격 비내림차순) · 구매 후 상단 이동 · `grantAllWeapons(3)` → owned 34·shop 0 `.sempty`.
+- **`DF2`** 기본 복장·자동 복장(갱신): `outfitForWeapon` 34종(매핑 11 · basic 23) · 나머지 조건 그대로.
+- **`EN1`·`EN2`·`EN3`** 갱신(§2·§6): `bamboo` 4포즈 · 4포즈 6종 · `sprite-enemies-2` 미사용 · `bamboo` 실제 `G` 4포즈 전환 · 스크린샷 `boss-4pose-bamboo.png`.
+- **`T1`** 타이틀 키아트 가로 3뷰포트(유지 + `#titleFill`·`.tcopy` `display:none`) · **`T2`** 세로 폰 타이틀 — **신규**:
+  - 390×844 portrait: `#titleFill` computed `display:block`·`background-image` 에 `title-keyart.jpg` · `.tcopy` `display:flex`·텍스트 `먹선이 춤추는 무림`·`34무기 · 102기술` · `.tcopy` rect 뷰포트 안 · **top ≥ 키아트 아래변(≈219)−2** · **bottom ≤ 버튼 top−4** · 키아트·버튼·카피 겹침 0 · 버튼 5개 그대로 하단 세로(≥56px·hit·무스크롤) · `#scTitle.art::after` 그라디언트 존재.
+  - **빈 공간이 더 이상 단색이 아니다**: 키아트 아래~버튼 위 구간(화면 y 25%~65%)을 스크린샷에서 표본(예: 40점) → RGB 표준편차 ≥ 8 (v3-3 은 #070A22/#0E1236 단색 → std ≈ 2~4) 이고 평균 밝기가 단색보다 밝다 · `#tcv` 꽃잎 픽셀 존재.
+  - 768×1024 portrait(태블릿 세로)도 동일 기준(키아트 432px 아래~버튼 위) 겹침 0·무스크롤.
+  - 가로 844×390·1024×768·1280×800: `#titleFill`·`.tcopy` `display:none` · 버튼 하단 1줄·로고·얼굴 안 가림(v3-3 `T1` 그대로 PASS).
+  - 스크린샷 `title-390x844.png`·`title-768x1024.png`·`title-1024.png`·`title-844x390.png`·`title-1280x800.png` 를 사람이 직접 열어 빈 공간·카피·겹침 확인.
+- **`REG`** v3-3 회귀: §6 목록 그대로(v3-3 103검사 전부 — 갱신 기대값 §6 대로 치환).
 
-### 8-1. 정본 배치
-
-- HTML `#scTitle` 첫 자식으로 `<img id="titleKeyart" src="./assets/title-keyart.jpg" alt="" aria-hidden="true" draggable="false">` 추가. (기존 `#tcv`·`.tleft/.logo`·`.tbtns`·`.vb#verBadge` 는 그대로 둔다.)
-- CSS:
-  ```css
-  #scTitle{background:#070A22;overflow:hidden}
-  #titleKeyart{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 34%;z-index:0;pointer-events:none;user-select:none}
-  #scTitle.art #tcv{z-index:0}
-  #scTitle.art .tleft{display:none}                /* 키아트에 금빛 로고가 있으므로 HTML 로고·부제·인장 숨김 */
-  #scTitle.art .tbtns{position:absolute;z-index:2;left:50%;bottom:calc(10px + var(--sab));transform:translateX(-50%);
-    width:auto;max-width:calc(100vw - 24px);flex-direction:row;align-items:stretch;gap:8px;padding:6px 8px;
-    background:rgba(7,10,28,.62);border-radius:16px;backdrop-filter:blur(2px)}
-  #scTitle.art .tbtns .row{display:flex;gap:8px;flex:0 0 auto}
-  #scTitle.art #btnStart{min-height:56px;font-size:22px;padding:0 18px;white-space:nowrap}
-  #scTitle.art .tbtns .btn{min-height:50px;white-space:nowrap;font-size:15px;padding:0 12px}
-  ```
-  - **가로·태블릿 화면(844×390 · 1024×768 · 1280×800)**: 버튼 5개**가 하단 가로 1줄**(`▶ 출격` · `🛒 무기 상점` · `📖 놀이 방법` · `⚙ 설정` · `📲 앱 설치`) — 화면 아래 띠(바위·꽃잎 영역, 원본 y≈640~720)만 살짝 덮고 **로고(y≈20~260)와 3인방 얼굴(y≈290~400)은 가리지 않는다.** 844×390 에서는 버튼 높이 ≥44px·가로 넘침 0(`overflow-x` 0, 줄바꿈 금지 — 폭이 모자라면 `font-size:13px`·`padding:0 8px`·`gap:6px`).
-  - **세로 폰(390×844)**: 키아트를 **상단에 가로 꽉 차게**(`#titleKeyart{inset:calc(0px + var(--sat)) 0 auto 0;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:center}` → 390×219, 3인방 얼굴·로고 전체 보임) + 아래는 기존 배경색(#070A22→#0E1236 그라디언트). 버튼은 **하단**에 v3-2 처럼 세로 배치 — 아래 미디어 쿼리로 덮는다:
-    ```css
-    @media (orientation:portrait){
-      #scTitle.art #titleKeyart{inset:calc(0px + var(--sat)) 0 auto 0;width:100%;height:auto;aspect-ratio:16/9;object-position:center}
-      #scTitle.art .tbtns{left:12px;right:12px;bottom:calc(14px + var(--sab));transform:none;width:auto;max-width:none;
-        flex-direction:column;background:transparent;backdrop-filter:none;padding:0;gap:10px}
-    }
-    ```
-    얼굴·로고와 겹침 0.
-  - `#scTitle .vb`(버전 배지)는 기존 자리 그대로.
-- JS:
-  - `let TITLE_ART={img:null,ok:false,failed:false};` 초기화에서 `new Image()` 로 `./assets/title-keyart.jpg` 로드; `onload → TITLE_ART.ok=true; $('scTitle').classList.add('art');` `onerror → failed`.
-  - `renderTitle()`: **`TITLE_ART.ok` 이면 절차 배경(`UI.tbg`/`buildTitleBg`)·타이틀 영웅 `drawFigure` 를 그리지 않는다.** `#tcv` 에는 **흩날리는 꽃잎(기존 14개)** 만 그린다(캔버스 로고·달·산·폭포·절벽·매화가지·세로 무늬·타이틀 영웅 전부 제거). `TITLE_ART.ok===false`(로드 실패)일 때만 기존 `buildTitleBg`+영웅 폴백 그대로.
-  - `resizeAll()` 의 타이틀 처리(`if(screen==='title'){UI.tview=fitCanvas(tcv,900); UI.tbgKey='';}`) 그대로.
-  - 이제 `TITLE_SPRITE_OUTFIT` 은 타이틀에 안 그려진다(폴백 전용) — 변수는 남겨도 된다.
-- **금지**: `title-keyart.jpg` 변형·재저장·다른 파일로 바꾸기 · 키아트 위에 HTML 로고/부제(`.logo`) 다시 보이기 · 키아트를 흐리게/어둡게 덮는 그라디언트(가독성용 버튼 뒤 스크림만 허용).
-- **검증 (T1 · 타이틀)**: 4뷰포트 — `#titleKeyart` 로드 OK(`naturalWidth===1280`) · CSS `object-fit` cover · `#scTitle.art` 클래스 · `.tleft` `display:none`(로고 숨김) · `#tcv` 에 절차 달/영웅 없음(캔버스 픽셀: 달 색(#C8321F) 큰 원 0 — 또는 `renderTitle` 내 `buildTitleBg` 호출 0) · 버튼 5개(`#btnStart`·`#btnShopTitle`·`#btnHelp`·`#btnSettings`·`#btnInstall`) 모두 보이고 뷰포트 안 · **버튼 bbox ∩ (키아트 로고·얼굴 영역) = ∅** — 가로 3뷰포트: 버튼 윗변 > 화면 높이×0.80(하단 1줄); 세로 390×844: 버튼 윗변>0.62×ch 이고 키아트 상단 219px 아래 · 버튼 겹침 0 · 크기 ≥44(가로 ≥44) · hit · 무스크롤 · 스크린샷 `title-1024.png`·`title-844x390.png`·`title-390x844.png`·`title-1280x800.png` 를 사람이 직접 열어 **로고·3인방 얼굴 안 가림** 확인.
+**스크린샷 추가**: 위 각 검사 스크린샷 + 기존(4뷰포트·3스테이지·콤보·피격·적 모션·오프라인·타이틀 4뷰포트).
 
 ---
 
-## 9. 기존 기준 유지 (회귀 0) — v3-3 에서 기대값이 바뀌는 항목
-
-- **데이터 불변**: `WEAPONS` 22종(66기술·22무쌍·22보법·색·스탯·콤보 이름/kind/reach/arc/kb/dmgMul) · `OUTFITS` 9종 · `STAGES` 3(보스 id·이름·hp·band·패턴) · `ENEMY` 4 · `DIFF` 3 · `GOLD_*`·`SHOP_PRICE`·`LEVEL_COST` · `SAVE_KEY` · `window.__game` 기존 이름. `S2`·`S5`·`O1`·`G4` 정본 표 그대로 PASS.
-- **v3-2 기능 그대로**: 점프(조이스틱 위·히스테리시스·물리 64.5/0.587) · 3콤보 `횡→종→찌르기` 궤적/태그 · 반투명 피격 플래시(`HIT_FLASH`) · 적군 모션(`ENEMY_MOTION`·`enemyMotion`·`lungeT`) · 3스테이지 배경 PNG(`BGIMG[theme]`·`moonBgGeom`·`screenFracPortrait 0.68`) · 적 7키 · VFX 5종 · 세로 폰 지면선 0.68 · 무쌍 컷인 토스트 지연 · 골드/상점/레벨/기술 해금 · 이펙트 위계 · 슬롯 구조 · bench.
-- **테스트 중 기대값이 바뀌는 것** (v3-3 테스트에서 갱신, 근거는 이 문서):
-  - `V0`·`L5`·`P1`·`P2`·`S3`: 버전 `v3-3` · `CACHE_NAME 'sh-stickman-v3-3'` · **PRECACHE 이미지 34장** · `tests/baseline-v3-3.json` 존재(`baseline-v3-2/1/0` 보존) · `verify-v3-2.js` 제거 · README v3-3 절.
-  - `SP0`·`SP0b` → **`SP0` 에셋 33장(+ref 3)**: 준비된 자산 A·C·D·E 표의 **19개 파이트·SHA-256** + 기존 14장 = 33장(사용 이미지) 검증 · 4포즈 5장 1024×1024 RGBA·`alpha==0` RGB≠0 0·`greenExcess>10` 0·`dragon run` 테두리 40px(나머지 테두리 0) · `wpn-*.png` 12장 256×256 RGBA · `vfx-murim-musou.png` 1024×1024 RGBA · `title-keyart.jpg` 1280×720 RGB · `index.html` 참조 34 = 배경 3 + 영웅 9 + 적 시트 5(`sprite-boss-iron`·`sprite-boss-dragon`·`sprite-enemy-soldier`·`sprite-enemy-archer`·`sprite-enemy-spear`) + `sprite-enemies-1`·`sprite-enemies-2` + `vfx-skills-musou`·`vfx-murim-musou` + `wpn-*.png` 12 + `title-keyart.jpg` 1 · `sw.js` PRECACHE 34 · ref 3장 참조 0.
-  - `SP10`: `spriteSlots()` → `outfits` 9 · `enemies` 7(그대로) · **`vfx` 9**(+4).
-  - `EN1`: 적 7키 — 이제 **5키(`soldier`·`spear`·`archer`·`iron`·`dragon`)는 4포즈 서로 다른 사분면**, `shield`·`bamboo` 는 단일 포즈(4키 같은 칸) · `drawEnemySprite` 7종 true · `white`/`color`/`clone` false · 발밑 앵커 ±4px(각 포즈 `bottomY` 기준).
-  - `EN2`: 2차 4종 화면 검사 — `archer`·`spear`·`dragon` 이 새 4포즈 시트(`sprite-enemy-archer`·`sprite-enemy-spear`·`sprite-boss-dragon`)로, `bamboo` 는 `sprite-enemies-2.png` 그대로 · `iron`(철갑 대장군)도 4포즈 새 시트 · 머리(투구·삿갓) 구멍 0 유지 · `EN3`(§6) 신규.
-  - `SP3` → **타이틀 키아트**: 기존 "타이틀 새 저장 → 천마 스프라이트 해시" 검사는 v3-3 에서 **폐기**(타이틀 영웅을 안 그린다) → `T1`(§8) 로 대체. `DF1` 은 아래처럼 갱신.
-  - `DF1`·`O2`·`O3`·`O4`·`SP4`·`L8a`·`G6`·`EC3`(복장 기본·이전): 새 저장 `basic` · 패널 순서 **basic 먼저 + `#oAuto` 자동 카드** · `#oGrid .ocard` 10개(9복장 + 자동) → 복장 카드 셀렉터는 `#oGrid .ocard[data-outfit]:not(#oAuto)` 또는 `:not(.auto)` 로 · `selectOutfit` 은 `outfitAuto=false` · v1 세이브 이전 기대 `outfit === outfitForWeapon(weapon)` (v1 무기 `huashan` → `huashan`·자동 true) · `{}/깨진 JSON` → `basic` · v2 `basic` → 자동→매핑 · `cheonma` 세이브 → 자동 이전 · 명시 복장(예 `gilgamesh`) 유지 · `SP4` 9카드 해시는 `baseline-v3-3.json` 새로.
-  - `SH1`: 상점 두 구역(`#shopOwned`·`#shopUnowned`, 구역 제목 「👑 내 보유 무기」「🛒 무기 상점」) · `.sitem` 22개 총합 유지 · 정렬(§2-2 예) · 4뷰포트 뷰포트 안·무스크롤·버튼 ≥44 · `SH2` 카탈로그 `sec` 필드 추가·순서 · `SH3` 유지 + **`SH4` 신규**(두 구역 정렬·구매 후 상단 이동·장착 중 먼저·모두 보유 시 `.sempty`·고화질 아이콘 12 로드·`drawWeaponVisual` 12 true/10 false·카드/상점 캔버스 해시 baseline-v3-3).
-  - `R1`·`R2`·`SP1`·`SP2`·`SP5`·`SP6`·`L6`·`SP4`(렌더 해시): 무기 카드·상점 아이콘 12종이 PNG 로 바뀌고, 적 5종 포즈·3콤보 자세가 바뀌며, 복장 기본값이 basic → **`tests/baseline-v3-3.json` 새로 측정**(조건 "9종 서로 다름·서로 다른 해시" 등은 그대로).
-  - `CB1`: v3-2 검사 중 **바뀌는 것** — "연타 히트스톱 0" → **명중 시 45~55ms(빗나가면 0)** · "1타 전진 ≤8" → `atkBodyPose` windup `fwd<0`·strike `fwd>0` 별도 확인 · "3타 무입력 전진 40~120" 유지 · 3콤보 `swingAngles`·`combo*` 태그·hop 6~16·3타 폭>1타 유지. + **`CB2`**(§4-3) 신규.
-  - `FX1`(§4-3): 연타 `hs` 45~55(명중)·`shake 0`·파티클 4~14 · `ghost` 는 파티클 수 제외 · 기술·무쌍 수치 그대로.
-  - `EM1`: `enemyMotion` 수치 그대로 + **`enemySpritePose`·`musouT`·4포즈 순환**은 `EN3` 에서 · `EM1` 의 "drawEnt 가 이동 시 `run`·예고 시 `attack`" 유지 · 공격 직후 `'musou'` 추가.
-  - `VFX1`: 5키 그대로 PASS · 새 4키는 `VFX2`(§7).
-  - `OFF1`·`P1`·`P2`·`B1`·`B2`: PRECACHE 34장 · 오프라인에서 신규 19장 캐시 200 · 스테이지 배경 3장·영웅 9·적 시트 5+2·VFX 2·wpn 12·title-keyart 캐시 · 오프라인 타이틀 키아트 표시(캐시된 jpg) · `console.error` 0.
-  - `L8b`·`L8`·`L3`·`N2`·`L4`: 타이틀 레이아웃 변경(§8 T1) — `N2`(타이틀 부제 화면 안)는 **폐기**(부제 숨김) → `T1` 로 대체 · 타이틀 무스크롤·버튼 hit 등은 유지 · 가로 844×390 타이틀 버튼 5개 ≥44px.
-  - `L1`·`L2`·`A1`: `console.error` 0 · `pageerror` 0 · 외부 요청 0 · `http(s)://` 0(주석 포함) · ref 3장 요청 0 · `imgs` 로드 = 기존 15 + 신규 19 = **34장**(+icons 3·manifest).
-  - `G7`(bench): `bench(600) updateMs ≤ 5` · `G8`·`W1~W8`·`I1~I7`·`SC1~SC6`·`SK1~2`·`EC1~3`·`UI2`·`GR0/1/2`·`BG1`·`J1`·`FL1`·`C*`: v3-2 기대값 그대로(복장·아이콘·타이틀 관련만 위 갱신).
-
----
-
-## 10. `tests/verify-v3-3.js` — 신규·갱신 검사 (권장 id, 같은 내용이면 이름은 달라도 됨)
-
-- **`V0`** 버전·문서: `APP_VER='v3-3'`·배지 4곳 `v3-3`·`CACHE_NAME='sh-stickman-v3-3'`·PRECACHE 이미지 34장·`manifest` 불변·`index.html`/`sw.js`/`manifest` `http(s)://` 0·`tests/baseline-v3-3.json` 존재(`v3-2/1/0` 보존)·README v3-3 절·`verify-v3-2.js` 제거.
-- **`SP0`** 에셋 33장(+ref 3): 준비된 자산 표 19개(바이트·SHA-256) + 기존 14장 · `sprite-boss-iron/dragon`·`sprite-enemy-soldier/archer/spear` 1024×1024 RGBA · `alpha==0` RGB≠0 0 · `greenExcess>10` 0 · `dragon run` 테두리 40px · `wpn-*.png` 12장 256×256 · `vfx-murim-musou.png` · `title-keyart.jpg` 1280×720 RGB · `index.html` 참조 34 · PRECACHE 34 · ref 참조 0.
-- **`SP10`** 슬롯: `spriteSlots()` → `outfits` 9 · `enemies` 7 · `vfx` 9.
-- **`EN3`** 4포즈 5종(§6): `frames` 4키 서로 다른 사분면 · `src` 표 대응 · 4포즈 캔버스 해시 서로 다름 · `enemySpritePose` 단위 검사 · 실제 `G` 에서 run/attack/musou/idle 전환 · 보스 `musouT` · `shield`·`bamboo` 단일 유지 · 스크린샷 `enemy-4pose-soldier.png`·`boss-4pose-iron.png`·`boss-4pose-dragon.png`·`enemy-4pose-archer.png`·`enemy-4pose-spear.png`.
-- **`SH4`** 상점 정렬·아이콘(§2): 두 구역 `#shopOwned`·`#shopUnowned` · owned(장착 중 먼저 → 가격 asc)·shop(가격 비내림차순) · `getShopSections()` · 구매 후 상단 이동 · `grantAllWeapons` → shop 빈 안내 · `WEAPON_ICON` 12·`WICON` 12 ok·`drawWeaponVisual` 12 true / 10 false · 상점·카드 캔버스 12종 해시가 벡터와 다름 · 스크린샷 `shop-two-sections.png`·`shop-owned-1024.png`·`weapon-cards-icons.png`.
-- **`DF2`** 기본 복장·자동 복장(§3): 새 저장 `outfit==='basic'`·`outfitAuto===false` · `outfitForWeapon` 22종 전수(매핑 11/기본 11) · `huashan` 장착 → `huashan` · `slin` → `shaolin` · `knightsword` 구매 → `arthur` · `arondight`→`lancelot`·`greatsword`→`lionheart`·`ea`→`gilgamesh`·`cheonma`→`cheonma`·`yeouibong`→`wukong`·`sonlimgwon`→`shaolin`·`wudang`→`basic` · 수동 `selectOutfit('cheonma')` → `outfitAuto===false`·새로고침 유지 · `setOutfitAuto(true)` → 현재 무기 복장 · 구 세이브 이전 표(§3-3) 6줄 전부 · `#oAuto` 카드·9 복장 카드 순서 basic 먼저 · `sprite-basic.png` SHA-256 불변(흰 도복 정본) · 스크린샷 `outfit-panel-auto.png`·`start-basic-1024.png`·`auto-outfit-arthur.png`.
-- **`CB2`** 타격 모션(§4-3): `ATK_MOTION`·`atkBodyPose` · windup/strike/recoil/recover 수치 · 명중 히트스톱 45~55·허공 0 · 고스트 3장(2~3)·`fxLog` `ghost`/`atk:ghost` · 캔버스 4프레임 해시 다름 · 22무기 전수 step 0/1/2 적중·예외 0 · 무기 각 `playerWeaponAng`: 예비 구간 `a[0]` 고정·명중 시 `a[1]` 도달 · 스크린샷 `atk-windup.png`·`atk-strike.png`·`atk-recoil.png` (1타·2타·3타 각각).
-- **`MOVE1`** 발밑 이펙트(§5): 달리기 `run:dust`·`run:spark`·`run:ghost` 수·`p.walk` 속도·run 바운스 ≥2px · 대시 `dash:dust`·`dash:spark`·`afterimage` ≥3 · 점프 `jump:takeoff`·`jump:land` ring·`jump-up`·`jump-land` ≥8·`jump:debris` · `bench(600)` updateMs ≤5 · 스크린샷 `run-dust.png`·`dash-trail.png`·`jump-land-ring.png`.
-- **`VFX2`** 고화질 VFX 4종(§7): 키 9·src·frames·blend·scale·life · 4무기 skill3/musou `vsprite:vfx-*` · 그 외 무기 일반 슬롯 · 픽셀 변화 · 스크린샷 `vfx-dragon.png`·`vfx-tiger.png`·`vfx-tang.png`·`vfx-taiji.png`.
-- **`T1`** 타이틀 키아트(§8): 4뷰포트 — `#titleKeyart` 로드 1280·`#scTitle.art`·`.tleft` 숨김·`buildTitleBg` 미호출·버튼 5개·버튼 ∩ (로고·얼굴) = ∅·무스크롤·hit·≥44 · 스크린샷 `title-1024.png`·`title-844x390.png`·`title-390x844.png`·`title-1280x800.png`.
-- **`REG`** v3-2 회귀: §9 목록 그대로(v3-2 96검사 전부 — 갱신 기대값 §9 대로 치환).
-
-**스크린샷 추가**: 위 각 검사 스크린샷 + 기존(4뷰포트·3스테이지·콤보·피격·적 모션·오프라인).
-
----
-
-## 11. 파일
+## 8. 파일
 
 - **수정**: `index.html` · `sw.js` · `README.md` · `REPORT.md`(새로 쓴다) · `PROPOSALS.md`(갱신)
-- **신규**: `tests/verify-v3-3.js` · `tests/baseline-v3-3.json` · `TASK-v3-2-done.md`(이미 `TASK.md` 에서 이름만 변경, 바이트 동일)
-- **삭제**: `tests/verify-v3-2.js` (→ v3-3 로 이동)
-- **불변**: `TASK.md`(새 발주서 원문) · `TASK-v3-2-done.md` · `TASK-v3-1-done.md` · `TASK-v3-0-done.md` · `TASK-v2-2-done.md` · `TASK-v2-1-done.md` · `TASK-v2-0-done.md` · `TASK-v1-0-done.md` · `tests/baseline-v3-0/1/2.json` · `CLAUDE.md` · `manifest.webmanifest` · **`assets/*.png`·`*.jpg` 전부(기존 18 + 신규 19 = 37장)** · 아이콘 3장 · `tools/make_icons.mjs`
+- **신규**: `tests/verify-v3-4.js` · `tests/baseline-v3-4.json` · `TASK-v3-3-done.md`(이미 `TASK.md` 에서 이름만 변경, 바이트 동일)
+- **삭제**: `tests/verify-v3-3.js` (→ v3-4 로 이동)
+- **불변**: `TASK.md`(새 발주서 원문) · `TASK-v3-3-done.md` · `TASK-v3-2-done.md` · `TASK-v3-1-done.md` · `TASK-v3-0-done.md` · `TASK-v2-2-done.md` · `TASK-v2-1-done.md` · `TASK-v2-0-done.md` · `TASK-v1-0-done.md` · `tests/baseline-v3-0/1/2/3.json` · `CLAUDE.md` · `manifest.webmanifest` · **`assets/*.png`·`*.jpg` 전부(기존 37 + 신규 14 = 51장)** · 아이콘 3장 · `tools/make_icons.mjs`
 
 ---
 
-## 12. 60분 마일스톤 (단계마다 `git add -A && git commit` — 타임아웃에도 진행이 남게)
+## 9. 60분 마일스톤 (단계마다 `git add -A && git commit` — 타임아웃에도 진행이 남게)
 
 | 경과 | 할 일 | 커밋 메시지 예 |
 |---|---|---|
-| 0:00~0:05 | `verify-v3-2`→`verify-v3-3` `git mv`·치환 · 버전 범프(APP_VER·배지 4·CACHE_NAME·PRECACHE 34장) · README 골격 | `TASK 008: v3-3 버전·검증 스크립트·PRECACHE 34장` |
-| 0:05~0:15 | **§2 상점 두 구역·정렬 + 고화질 아이콘 12종**(`getShopSections`·`#shopOwned/#shopUnowned`·`WEAPON_ICON`·`drawWeaponVisual`) · **§3 기본 basic + 무기 자동 복장**(`WEAPON_OUTFIT`·`outfitForWeapon`·이전 규칙·`#oAuto`) | `TASK 008: 상점 두 구역·고화질 무기 아이콘·기본 복장+자동 변신` |
-| 0:15~0:28 | **§4 타격 모션**(`ATK_MOTION`·`atkBodyPose`·히트스톱·반동·고스트) · **§5 발밑 이펙트**(`MOVE_FX`·run/dash/jump) | `TASK 008: 예비→돌진→히트스톱·반동 타격 모션·발밑 이펙트` |
-| 0:28~0:38 | **§6 4포즈 5종**(`SPRITE_ENEMIES` 5줄 교체·`enemySpritePose`·`musouT`) · **§7 고화질 VFX 4종**(`SPRITE_VFX`+4·`VFX_THEME`) · **§8 타이틀 키아트** | `TASK 008: 4포즈 보스·적군 5종·고화질 VFX·타이틀 키아트` |
-| 0:38~0:52 | `verify-v3-3` 신규 검사(`SP0`·`SH4`·`DF2`·`CB2`·`MOVE1`·`EN3`·`VFX2`·`T1`) + 갱신(`V0`·`SP10`·`EN1`·`EN2`·`CB1`·`FX1`·`EM1`·`DF1`·`O2/O3/O4`·`SP1~6`·`R1/R2`·`SH1~3`·`G6`·`EC3`·`OFF1`·`P1/P2`·`N2`·`L5`·`REG`) 작성·실행·FAIL 0 수정 | `TASK 008: verify-v3-3 신규·갱신 검사 PASS` |
-| 0:52~1:00 | 4뷰포트·신규 기능 스크린샷 눈 확인 → `baseline-v3-3.json` 측정·커밋 → `REPORT.md`·`PROPOSALS.md` → 최종 커밋 | `TASK 008: 검증 PASS·REPORT` |
+| 0:00~0:05 | `verify-v3-3`→`verify-v3-4` `git mv`·치환 · 버전 범프(APP_VER·배지 4·CACHE_NAME·PRECACHE 53·문구 34무기 102기술·탭 21/5/8) · README 골격 | `TASK 009: v3-4 버전·검증 스크립트·PRECACHE 47장` |
+| 0:05~0:18 | **§4 신규 무기 12종**(WEAPONS_RAW 12줄·SHOP_PRICE·WEAPON_ICON 24·VFX_THEME 8·look.type 11 case·tab/카드 태그·weaponsUsed 34) | `TASK 009: 신규 무기 12종 — 34무기·102기술·확정명(쇄겸·판관필·철추·신경궁·월륜·비도)` |
+| 0:18~0:28 | **§2 `bamboo` 4포즈 교체**(SPRITE_ENEMIES 1줄) · **§3 `SPRITE_SWING`·`swingFrameFor`·drawHeroSprite 프레임 선택** | `TASK 009: 흑마 도인 4포즈·기본 캐릭터 휘두르기 4프레임` |
+| 0:28~0:38 | **§5 세로 폰 타이틀 보강**(#titleFill·.tcopy·마스크·그라디언트) | `TASK 009: 세로 폰 타이틀 블러 배경·카피 보강` |
+| 0:38~0:52 | `verify-v3-4` 신규 검사(`SW1`·`WPN34`·`T2`) + 갱신(`V0`·`SP0c`·`SP10`·`EN1~3`·`W1~8`·`SH1~4`·`DF2`·`VFX2`·`I6/I7`·`N1`·`SK1/2`·`T1`·`OFF1`·`P1/P2`·`L5`·`REG`) 작성·실행·FAIL 0 수정 | `TASK 009: verify-v3-4 신규·갱신 검사 PASS` |
+| 0:52~1:00 | 4뷰포트·신규 기능 스크린샷 눈 확인 → `baseline-v3-4.json` 측정·커밋 → `REPORT.md`·`PROPOSALS.md` → 최종 커밋 | `TASK 009: 검증 PASS·REPORT` |
 
-- **순서 엄수**: 상점·복장(§2·§3) → 타격 모션·발밑(§4·§5) → 4포즈·VFX·타이틀(§6·§7·§8) → 검증. 55분이 넘으면 미세 조정을 멈추고 검증·REPORT부터 끝낸다.
-- `REPORT.md` (`CLAUDE.md` §3 형식) 필수: §1~§8 대응표 / `verify-v3-3.js` 명령과 `PASS n / FAIL m` / **상점 두 구역 실측 표**(owned·shop 순서) / **아이콘 12 로드 표** / **복장 자동 매핑 표 + 이전 규칙 실측** / **타격 모션 실측**(windup·strike·recoil `fwd/rot/sx/sy` 22무기 표본·히트스톱 ms·고스트 수·해시) / **발밑 이펙트 실측**(태그별 개수·바운스 px) / **4포즈 실측 표**(`SPRITE_ENEMIES` 최종 값) / **VFX 4종 매핑·`fxLog`** / **타이틀 4뷰포트 배치 실측** / `bench`·fps / 스크린샷 경로와 눈 확인 내용 / 변경 파일·커밋 해시 / 이 브랜치(`claude/task-<7자리>`) / 미확인(실기기 60fps·소리·실제 설치·실기기 터치감·`#32`·`#33` 4프레임 애니메이션 도착 후 모습).
-- `PROPOSALS.md` 3~7개 (범위 밖 아이디어: 이시스 `#33` 기본 캐릭터 휘두르기 4프레임을 `attack` 프레임 애니메이션으로 연결, `#32` 흑마 도인 4포즈 `bamboo` 교체, 나머지 10무기 고화질 아이콘 의뢰, 신규 무기 계열 12종 아이콘(사슬낫·거문고 등)으로 WEAPONS 확장, 발밑 이펙트 강도 설정 옵션, 나머지 12무기 자동 복장 신설).
+- **순서 엄수**: 무기 12종(§4) → `bamboo`·휘두르기(§2·§3) → 타이틀(§5) → 검증. 55분이 넘으면 미세 조정을 멈추고 검증·REPORT부터 끝낸다.
+- `REPORT.md` (`CLAUDE.md` §3 형식) 필수: §1~§5 대응표 / `verify-v3-4.js` 명령과 `PASS n / FAIL m` / **신규 무기 12종 표**(id·확정명·가격·stats·기술 3·무쌍·보법·VFX 테마 실측) / **상점 정렬 32종 실측 순서** / **`SPRITE_ENEMIES.bamboo` 최종 값** + 4포즈 해시 / **`SPRITE_SWING.basic` 최종 값** + 4프레임 해시·머리 지름 실측 / **타이틀 4+1뷰포트 배치 실측**(키아트 아래변·카피 top/bottom·버튼 top·빈 영역 std) / `bench`·fps / 스크린샷 경로와 눈 확인 내용 / 변경 파일·커밋 해시 / 이 브랜치(`claude/task-<7자리>`) / 미확인(실기기 60fps·소리·실제 설치·실기기 터치감·새 무기 12종 실기기 플레이 밸런스).
+- `PROPOSALS.md` 3~7개 (범위 밖 아이디어: 새 무기 12종 전용 복장(개방·하북팽가·사천당가·빙궁 등) 신설, `look.type` 11종 전용 `weaponRef` 장식 강화, `basic` 외 나머지 복장 휘두르기 4프레임 의뢰, 흑마 도인 `idle` 칸 속도선 조각 정리, 세로 타이틀 꽃잎 20개 확대, 새 무기 전용 무쌍 VFX 4종 추가 의뢰).
 
 ---
 
-## 13. Git · 보고
+## 10. Git · 보고
 
-- 자동워커가 `origin/main` 의 이 `TASK.md` 커밋에서 **`claude/task-<커밋 앞 7자리>`** 브랜치를 만들어 시작한다. **`main` push·merge 금지**(`CLAUDE.md` §2). 커밋 메시지 `TASK 008: …`.
+- 자동워커가 `origin/main` 의 이 `TASK.md` 커밋에서 **`claude/task-<커밋 앞 7자리>`** 브랜치를 만들어 시작한다. **`main` push·merge 금지**(`CLAUDE.md` §2). 커밋 메시지 `TASK 009: …`.
 - push 는 자동워커가 이 브랜치만 한다. `TASK.md`·`TASK-*-done.md`·`CLAUDE.md`·`assets/*` 수정 금지, 스크린샷·임시 파일 커밋 금지.
 
 ---
 
-## 14. 하지 말 것
+## 11. 하지 말 것
 
-- `WEAPONS`·`OUTFITS`·`STAGES`(보스 id·이름·hp·band·패턴)·`ENEMY`·`DIFF`·`GOLD_*`·`SHOP_PRICE`·`LEVEL_COST` 데이터 값 변경. **새 무기·새 복장 추가 금지**(22·9 그대로).
-- `assets/*.png`·`*.jpg` 37장 수정·재저장·삭제, ref 3장 로드·참조, **`batch2`·`weapons3` 아이콘 12종을 저장소에 넣기**(예비 자산 — 이번 범위 아님).
-- **`sprite-basic.png` 를 검은 도복으로 바꾸기**(정본 유지 — "까만 원형 머리 + 발광 눈빛" 기준을 지킨다) · 적·보스 얼굴에 눈 외의 얼굴 그리기 · 이미지 재생성.
-- 상점을 한 목록·분류순으로 남기기 · 미구매 정렬을 가격순이 아니게 · 보유 무기를 하단에 두기 · 22종이 아닌 일부만 표시.
-- 무기 아이콘 10종(폴백 대상)을 억지로 다른 그림으로 바꾸기.
-- 새 저장을 `cheonma`/`shaolin` 으로 시작 · 무기 장착 시 자동 복장 안 바뀌게 · 수동 선택 불가로 만들기 · `selectOutfit` 후 새로고침에 자동으로 덮어쓰기.
-- **타격 모션에서 판정 시점(`sw.dur*0.35`)·shape·대미지·사거리·arc·kb·dmgMul 변경**, 22무기 중 예외, 빗나간 스윙에 히트스톱, 연타에 흔들림 추가, 연타 파티클 14 초과, 고스트를 파티클 예산 밖에서 무한 생성(스윙당 2~3장 고정).
-- **적·보스 4포즈를 위해 `ENEMY`·보스 패턴·텔레그래프 시간·판정·hp·spd 변경**, `lungeT`·`musouT`·`hop` 같은 시각 필드로 판정하기 · `shield`·`bamboo` 를 없는 4포즈 파일로 참조(404 → console.error).
-- 발밑 이펙트를 예산 무시 없는 무한 파티클로(런 루프 상한 유지) · 점프 이륙/착지 `jump-up`·`jump-land` 기존 태그 지우기.
-- 타이틀: 절차 달·산·폭포·로고를 키아트 위에 그대로 남기기 · 키아트 위에 HTML 로고·부제 다시 보이기 · 키아트를 어둡게 덮는 그라디언트 · 버튼이 얼굴·로고 가리기 · `title-keyart.jpg` 재저장.
+- **기존 22무기 데이터 변경** · `OUTFITS`·`STAGES`(보스 id·이름·hp·band·패턴)·`ENEMY`·`DIFF`·`GOLD_*`·`LEVEL_COST` 데이터 값 변경 · 신규 무기 외의 새 무기·새 복장 추가(34·9 그대로) · **새 `skill kind`·새 `musou kind` 만들기**(기존 것만 재사용).
+- **확정명 대신 옛 이름(사슬낫·먹붓·망치·신궁·차크람·만천화우) 쓰기** · 확정명을 다른 이름으로 바꾸기 · `weaponName` 이 아닌 `name` 에만 확정명 넣기.
+- 신규 무기 12종 중 일부를 빼거나 순서·가격·수치를 바꾸기 · `SHOP_PRICE` 에서 빠뜨리기 · 새 12종 아이콘을 벡터 폴백으로 남기기.
+- `assets/*.png`·`*.jpg` 51장 수정·재저장·삭제 · `sprite-enemies-2.png` 삭제 · ref 3장 로드·참조 · `sprite-basic.png` 를 고치거나 검은 도복으로 바꾸기.
+- **`bamboo` 를 `sprite-enemies-2.png` 로 남기기** · `bamboo` 앵커·`idleH` 를 §2-1 과 다르게 · `bamboo` 를 단일 포즈로 두기 · `SPRITE_ENEMIES` 7키 밖으로 빼기.
+- **`SPRITE_SWING.basic.idleH` 에 428(정본 값)을 쓰기**(→ 0.61배로 작아짐) · 다른 복장(huashan 등)의 `attack` 프레임을 바꾸기 · `basic` 의 idle·run·musou 를 이 시트로 바꾸기 · 예비(`windup`) 프레임을 1타에만 쓰거나 2·3타에 `horiz` 재사용 · 판정 시점(`dur*0.35`)·대미지·사거리·arc·kb 변경.
+- **가로 3뷰포트 타이틀 변경**(버튼 하단 1줄·로고·얼굴 안 가림 그대로) · 세로 폰에 카피를 키아트 로고·얼굴 위에 겹치기 · 키아트 위 어두운 스크림 · `title-keyart.jpg` 재저장 · `#titleFill`·`.tcopy` 가 가로에서도 보이게.
+- `PRECACHE` 에 `sprite-enemies-2.png` 남기기 · `PRECACHE` 53항목과 다른 목록 · 새 이미지 14장 중 빠뜨리기 · 자산 이미지 47장 외 추가.
 - 외부 CDN·외부 이미지·웹폰트·`http(s)://`·`fetch`/XHR/WebSocket.
-- 유혈·상처·사망·공포 묘사, 6세에게 무서운 문구.
-- 기존 기능 삭제(별·해금·난이도·무기 데모·복장·보스 패턴·쉬움 자동 보조·상점·레벨 해금·골드·컷인 토스트 지연·조이스틱 위 점프·3콤보).
-- `TASK.md`·`TASK-*-done.md`·`CLAUDE.md` 수정, 스크린샷·임시 파일 커밋, `verify-v3-2.js` 를 남긴 채 새 테스트만 붙이기, `baseline-v3-0/1/2.json` 삭제.
-- `main` push·force push·브랜치 삭제. 미완성(기본 천마·자동 복장 없음·히트스톱 없음·4포즈 없다·타이틀 절차 배경 남음)인 채 "완료" 보고.
+- 유혈·상처·사망·공포 묘사, 6세에게 무서운 문구 (`판관필`·`철추`·`쇄겸` 설명도 밝고 귀엽게 — 위 desc 그대로).
+- 기존 기능 삭제(별·해금·난이도·무기 데모·복장·보스 패턴·쉬움 자동 보조·상점·레벨 해금·골드·컷인 토스트 지연·조이스틱 위 점프·3콤보·상점 두 구역·자동 복장·고스트·히트스톱).
+- `TASK.md`·`TASK-*-done.md`·`CLAUDE.md` 수정, 스크린샷·임시 파일 커밋, `verify-v3-3.js` 를 남긴 채 새 테스트만 붙이기, `baseline-v3-0/1/2/3.json` 삭제.
+- `main` push·force push·브랜치 삭제. 미완성(흑마 도인 단일 포즈·휘두르기 4프레임 없음·무기 34종 아님·세로 타이틀 빈 공간 그대로)인 채 "완료" 보고.
 
 ---
 
-## 15. 마무리 확인 (커밋 전 스스로)
+## 12. 마무리 확인 (커밋 전 스스로)
 
-1. `node tests/verify-v3-3.js ../_qa/shots/sh-stickman-v3-3` → **FAIL 0**.
-2. 4뷰포트(390×844 · 844×390 · 1024×768 · 1280×800) + 신규 기능 스크린샷 직접 열어 눈 확인:
-   - **상점**: 맨 위 「👑 내 보유 무기」에 내가 가진 것만(장착 중 맨 위), 그 아래 「🛒 무기 상점」에 싼 것→비싼 것 순. 12종은 고화질 아이콘 PNG, 나머지 10종은 기존 도형(깨짐 0).
-   - **기본 복장**: 새 저장은 `basic`(흰 도복·남색 트림·까만 원형 머리·은청 눈빛). 매화검 장착 → 화산파, 소림검 → 소림 승복, 엑스칼리버 → 아더왕… 자동 변신. 복장 패널 맨 앞 `🔁 무기 연동 자동`.
-   - **타격 모션**: 칼을 뒤로 확 젖혔다가(예비) 앞으로 몸을 실으며(돌진·기울임·늘어남·고스트 잔상 2~3장) 내려치고, 맞는 순간 0.05초 멈칫 + 뒤로 반동. 1타 횡·2타 종·3타 찌르기 확연히 다름.
-   - **발밑 이펙트**: 달리면 발밑에 먼지 구름·빛가루가 이어지고 잔상이 남고, 점프 이륙·착지에 충격파 링 + 돌먼지가 퍼진다. 미끄러지는 정지 그림 느낌 0.
-   - **4포즈**: 철갑 대장군·타락 흑기사·산적 도적·궁수·창병이 이동=달리는 포즈, 예고=무기 드는 포즈, 발동=일격 포즈, 가만히=대기 포즈. 초록 테두리 0. `shield`·`bamboo` 그대로.
-   - **고화질 VFX**: 달마검법 기술3·무쌍 → 황금 용 · 라이온하트 → 불꽃 호랑이 · 매화검법 → 만천화우 폭풍 · 태극검법 → 흑백 태극진.
-   - **타이틀**: 화면 가득 키아트(골든 로고 + 붉은 달 + 3인방), 버튼 5개가 아래 가로 1줄(가로·태블릿)/하단(세로 폰) — 얼굴·로고 안 가림. 절차 달·세로 무늬 0.
-   - 나머지 화면 v3-2 그대로 + 무스크롤·겹침 0·`console.error`/`pageerror` 0.
-3. `git status` 깨끗 · 브랜치 `claude/task-<7자리>` · `REPORT.md`·`PROPOSALS.md`·`tests/baseline-v3-3.json` 커밋 완료 · `TASK.md`·`TASK-v3-2-done.md`·`CLAUDE.md`·`assets/*` 무변경.
+1. `node tests/verify-v3-4.js ../_qa/shots/sh-stickman-v3-4` → **FAIL 0**.
+2. 4뷰포트(390×844 · 844×390 · 1024×768 · 1280×800) + 768×1024 + 신규 기능 스크린샷 직접 열어 눈 확인:
+   - **신규 무기 12종**: 무기 고르기 탭 `중국 무협 21` / `특수 무기 8` 에 12종이 고화질 아이콘과 확정 이름(타구봉·오호단문도·빙심 쌍환·백우부채·방천화극·거문고 / 쇄겸·판관필·철추·신경궁·월륜·비도)으로 보인다. 상점은 싼 것→비싼 것 순(340 타구봉 … 600 비도 … 700 묠니르). 각 무기 데모·콤보 3타·기술 3·무쌍이 정상 동작, 든 무기 그림이 깨지지 않는다. 옛 이름 0.
+   - **흑마 도인 4포즈**: 스테이지 1 보스가 가만히=삿갓 대기, 이동=앞으로 기운 달리기, 예고=검 치켜들기, 패턴 발동=보라 검기 폭발 — 초록 테두리 0. 방패병만 기존 단일.
+   - **기본 캐릭터 휘두르기**: `basic` 복장으로 1타 → 칼을 뒤로 젖힌 ①준비 → 앞으로 내밀며 ②횡베기, 2타 ③종베기(위→아래), 3타 ④찌르기(런지). 캐릭터 크기·머리가 idle 과 같고 발이 지면선에 붙는다. 다른 복장은 그대로.
+   - **세로 폰 타이틀(390×844)**: 키아트(상단 16:9) 아래가 붉은 달빛·꽃빛이 어린 블러 배경으로 이어지고, 가운데 「먹선이 춤추는 무림」「34무기 · 102기술」 카피가 달빛 후광 위에 떠 있다. 하단 버튼 5개 그대로, 빈 남색 공간 0. 가로·태블릿 타이틀은 v3-3 그대로.
+   - 나머지 화면 v3-3 그대로 + 무스크롤·겹침 0·`console.error`/`pageerror` 0.
+3. `git status` 깨끗 · 브랜치 `claude/task-<7자리>` · `REPORT.md`·`PROPOSALS.md`·`tests/baseline-v3-4.json` 커밋 완료 · `TASK.md`·`TASK-v3-3-done.md`·`CLAUDE.md`·`assets/*` 무변경.
