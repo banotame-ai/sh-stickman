@@ -4,7 +4,7 @@
 중국 무협 21종 · 서양 전설 무구 5종 · 특수 무기 8종 — **무기 34종 · 기술 102가지 · 무쌍 34가지 · 보법 대시 34가지 · 복장 9종**.
 
 - **배포(예정)**: https://banotame-ai.github.io/sh-stickman/ (GitHub Pages, 하위 경로 `/sh-stickman/`)
-- **버전**: `v3-4` · 서비스워커 캐시 `sh-stickman-v3-4` (TASK 009 — 흑마 도인 v2 4포즈·기본 캐릭터 휘두르기 4프레임·신규 무기 12종(34무기·102기술, 확정명 쇄겸·판관필·철추·신경궁·월륜·비도)·세로 폰 타이틀 보강) · 이전 `v3-3`(TASK 008 — 상점 두 구역·고화질 아이콘 12종·기본 복장 basic+자동 복장·타격 모션·발밑 이펙트·4포즈 적·VFX 4종·타이틀 키아트)
+- **버전**: `v3-5` · 서비스워커 캐시 `sh-stickman-v3-5` (TASK 010 — 남은 무기 아이콘 10종 투입, **전 무기 고화질 아이콘 34/34 · 벡터 폴백 0**) · 이전 `v3-4`(TASK 009 — 흑마 도인 v2 4포즈·기본 캐릭터 휘두르기 4프레임·신규 무기 12종(34무기·102기술, 확정명 쇄겸·판관필·철추·신경궁·월륜·비도)·세로 폰 타이틀 보강) · 그 전 `v3-3`(TASK 008 — 상점 두 구역·고화질 아이콘 12종·기본 복장 basic+자동 복장·타격 모션·발밑 이펙트·4포즈 적·VFX 4종·타이틀 키아트)
 - **대상 기기**: 태블릿 1024×768 · 폰 390×844 세로 / 844×390 가로 · 1280×800 · 60fps 목표
 - **기술**: 단일 `index.html`(인라인 CSS+JS, Canvas 2D) · 외부 CDN/폰트/요청 0 · Web Audio 합성 효과음 · `localStorage` 전용 · 오프라인 PWA
 - **설치**: 타이틀 `📲 앱 설치` 또는 크롬 `⋮ → 앱 설치` / 삼성 인터넷 `≡ → 현재 페이지 추가 → 홈 화면`
@@ -20,6 +20,8 @@
 ## 내용
 
 - **무기 34종**: 구대문파 검법(소림·무당·화산·아미·곤륜·청성·점창·공동·종남)·천마검·청룡도·소림권/각/장·여의봉 / 엑스칼리버·아론다이트·라이온하트·뒤랑달·에아 / 쌍절곤·묠니르 배틀액스. 무기마다 기술 3개(정확한 타수·쿨타임)·무쌍 컷인·보법 이름 글씨·먹선/빛 VFX·3층 효과음.
+- **v3-5 새 모습**:
+  - **전 무기 아이콘 34/34 — 벡터 폴백 0** — 남아 있던 10종(소림 검·아미 금정검·곤륜 검·청성 청죽검·점창 직검·공동 흑철검·종남 성운검·황금 권갑·황금 발목대·금강 손갑)도 고화질 아이콘 그림이 되어, 무기 고르기 카드·상점 34종이 모두 같은 그림체예요. 벡터 그림(`drawWeaponIcon`)은 아이콘을 불러오기 전/실패했을 때만 쓰여요.
 - **v3-4 새 모습**:
   - **신규 무기 12종(보스 확정명)** — 중국 무협 탭 「무림 문파·세가 무기」 6종: 타구봉(개방·340)·오호단문도(하북팽가·360)·빙심 쌍환(설산 빙궁·380)·백우부채(도사·400)·거문고(음률·420)·방천화극(무신·460) / 특수 무기 탭 6종: **쇄겸**(440)·**판관필**(480)·**철추**(500)·**신경궁**(520)·**월륜**(560)·**비도**(사천당가·600). 탭 **21·5·8**, 고화질 아이콘 **24종**, 새 무기 그림(`look.type`) 11종. 타구봉→황금 용 · 오호단문도→불꽃 호랑이 · 비도→에메랄드 꽃비 폭풍 · 백우부채→흑백 태극진 고화질 VFX.
   - **흑마 도인 4포즈** — 스테이지 1 보스 「대나무 도깨비 대장」이 삿갓 대기 · 앞으로 기운 달리기 · 검 치켜들기(예고) · 보라 검기 폭발(패턴) 4포즈로 바뀌어요. 이제 방패병만 단일 그림.
@@ -49,7 +51,7 @@
 ## 파일
 
 - `index.html` — 단일 파일 앱 (`window.__game` 테스트 핸들 포함)
-- `sw.js` — 서비스워커 (`sh-stickman-v3-4`, 항목별 프리캐시·unredirect·HTML network-first 3초·오프라인 카드)
+- `sw.js` — 서비스워커 (`sh-stickman-v3-5`, 항목별 프리캐시·unredirect·HTML network-first 3초·오프라인 카드)
 - `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`, `.nojekyll`
 - `assets/bg-moonlight.png`·**`assets/bg-stage2-autumn.png`**·**`assets/bg-stage3-citadel.png`** — 스테이지 1·2·3 배경(제공 이미지 1280×720, 돌길 556/606/688 공통, 프리캐시)
 - `assets/sprite-cheonma.png`·`sprite-wukong.png`·`sprite-arthur.png`·**`sprite-basic.png`·`sprite-hwasan.png`(→ `huashan`)·`sprite-shaolin.png`·`sprite-lancelot.png`·`sprite-lionheart.png`·`sprite-gilgamesh.png`** — 영웅 런타임 스프라이트 9장(1024×1024, 2×2 = 4포즈)
@@ -57,13 +59,15 @@
 - `assets/sprite-enemies-1.png` — 이제 `shield`(갑옷 보병)만 · `assets/sprite-enemies-2.png` — **v3-4 부터 미사용**(파일만 보존, 참조·프리캐시 0) · `assets/vfx-skills-musou.png` — 기술·무쌍 VFX 5종
 - **v3-3 고화질 무기 아이콘 12장** `assets/wpn-<무기 id>.png`(256×256) · **`assets/vfx-murim-musou.png`**(고화질 VFX 4종 2×2) · **`assets/title-keyart.jpg`**(타이틀 키아트 1280×720)
 - **v3-4 신규 14장**: `assets/sprite-boss-bamboo.png`(흑마 도인 v2 4포즈) · `assets/sprite-basic-swing.png`(기본 도복 휘두르기 4프레임) · 무기 아이콘 12장 `wpn-tagubong`·`wpn-ohodanmundo`·`wpn-bingsimssanghwan`·`wpn-baekubuchae`·`wpn-bangcheonhwageuk`·`wpn-geomungo`·`wpn-swaegeom`·`wpn-pangwanpil`·`wpn-cheolchu`·`wpn-singyeonggung`·`wpn-wollyun`·`wpn-bido`
-- `sw.js` `PRECACHE` **53항목** = 문서 3 + 아이콘 3 + 자산 이미지 **47장**(배경 3 + 영웅 9 + 4포즈 적/보스 6 + 방패병 시트 1 + 휘두르기 1 + VFX 2 + 무기 아이콘 24 + 타이틀 키아트 1) · 미사용 4장(ref 3 + `sprite-enemies-2`)
+- **v3-5 신규 10장**: 무기 아이콘 `wpn-slin`·`wpn-emei`·`wpn-kunlun`·`wpn-cheongseong`·`wpn-jeomchang`·`wpn-kongdong`·`wpn-jongnam`·`wpn-sonlimgwon`·`wpn-sonlimgak`·`wpn-sonlimjang`(256×256 RGBA 투명) → 무기 아이콘 **34장**
+- `assets/` **61파일** = 사용 이미지 **57** + 미사용 4
+- `sw.js` **PRECACHE 63**항목 = 문서 3 + 아이콘 3 + 자산 이미지 **57장**(배경 3 + 영웅 9 + 4포즈 적/보스 6 + 방패병 시트 1 + 휘두르기 1 + VFX 2 + 무기 아이콘 34 + 타이틀 키아트 1) · 미사용 4장(ref 3 + `sprite-enemies-2`)
 - `assets/outfits-ref.png`(복장)·`assets/weapons-ref.png`(HANDOFF-008 무기 10종)·`assets/enemies-ref.png`(HANDOFF-009 적·보스 6종) — 디자인 참고용, 앱에서 불러오지 않음(프리캐시 ❌)
 - `tools/make_icons.mjs` — 아이콘 생성 (`node tools/make_icons.mjs`)
-- `tests/verify-v3-4.js` — Playwright 검증: `node tests/verify-v3-4.js ../_qa/shots/sh-stickman-v3-4`
-- `tests/baseline-v3-4.json` — v3-4 기준 해시(복장 9종 스프라이트·무기 그림·적/보스 그림). 그림을 일부러 바꾸면 `node tests/verify-v3-4.js <폴더> --baseline-v3` 로 다시 측정해 커밋합니다. `tests/baseline-v3-3.json`·`tests/baseline-v3-2.json`·`v3-1`·`v3-0` 은 이전 시점 증거로 남겨 둡니다.
+- `tests/verify-v3-5.js` — Playwright 검증: `node tests/verify-v3-5.js ../_qa/shots/sh-stickman-v3-5`
+- `tests/baseline-v3-5.json` — v3-5 기준 해시(복장 9종 스프라이트·무기 그림·적/보스 그림 + **무기 아이콘 34종 렌더 해시 `icons`**). 그림을 일부러 바꾸면 `node tests/verify-v3-5.js <폴더> --baseline-v3` 로 다시 측정해 커밋합니다. `tests/baseline-v3-4.json`·`tests/baseline-v3-3.json`·`tests/baseline-v3-2.json`·`v3-1`·`v3-0` 은 이전 시점 증거로 남겨 둡니다.
 
-## 새 아트 투입 방법 — v3-1 에서 채워지고 v3-2 2차 시트·배경, v3-3 4포즈 적 5종·무기 아이콘·VFX 4종·타이틀 키아트, v3-4 흑마 도인 4포즈·basic 휘두르기 4프레임·무기 아이콘 24종까지 투입
+## 새 아트 투입 방법 — v3-1 에서 채워지고 v3-2 2차 시트·배경, v3-3 4포즈 적 5종·무기 아이콘·VFX 4종·타이틀 키아트, v3-4 흑마 도인 4포즈·basic 휘두르기 4프레임·무기 아이콘 24종, v3-5 무기 아이콘 34종(전 무기)까지 투입
 
 `index.html` 의 스프라이트 슬롯 표 4개(`SPRITE_OUTFITS`·`SPRITE_ENEMIES`·`SPRITE_VFX`·`SPRITE_SWING`)가 채워져 있습니다(정본 수치: [`TASK.md`](TASK.md) §7, 이전 [`TASK-v3-1-done.md`](TASK-v3-1-done.md) §2~§4). 배경은 `BG_SRC`(테마 → PNG) 표 하나로 바꿉니다.
 
@@ -73,7 +77,7 @@
 | `SPRITE_ENEMIES` (7) | `soldier`·`spear`·`archer`·`iron`·`dragon`·`bamboo` (4포즈 6종) / `shield` | `sprite-enemy-*.png`·`sprite-boss-*.png` / `sprite-enemies-1.png` | 4포즈 5종은 칸마다 다른 포즈 — `enemySpritePose`: 이동 run · 예고 attack · 공격 직후(`lungeT`)·보스 패턴 직후(`musouT` 0.45초) musou · 그 외 idle. shield·bamboo 는 단일 칸 |
 | `SPRITE_VFX` (9) | `skill1`·`skill2`·`skill3`·`musou`·`musou-finish` · `vfx-dragon`·`vfx-tiger`·`vfx-tang`·`vfx-taiji` | `vfx-skills-musou.png` · `vfx-murim-musou.png` | `VFX_THEME` 으로 slin·greatsword·huashan·wudang 의 기술3·무쌍 시작에 고화질 4종 · taiji 만 `source-over` |
 | `SPRITE_SWING` (1) | `basic` — `windup`·`horiz`·`vert`·`thrust` | `sprite-basic-swing.png` | v3-4: basic 복장 연타 공격 프레임만 대신(예비 → 1타 횡·2타 종·3타 찌르기) · `idleH 263`(머리 지름을 정본 idle 과 맞춘 값 — 428 을 쓰면 0.61배로 작아짐) · `swingFrameFor(outfit, step, phase)` |
-| `WEAPON_ICON` (24) | huashan·cheonma·cheongryongdo·yeouibong·nunchaku·wudang·knightsword·arondight·greatsword·rapier·ea·battleaxe + v3-4 tagubong·ohodanmundo·bingsimssanghwan·baekubuchae·bangcheonhwageuk·geomungo·swaegeom·pangwanpil·cheolchu·singyeonggung·wollyun·bido | `wpn-<id>.png` | 상점·무기 카드 `drawWeaponVisual` — 없는 무기는 벡터 `drawWeaponIcon` 폴백 |
+| `WEAPON_ICON (34)` | huashan·cheonma·cheongryongdo·yeouibong·nunchaku·wudang·knightsword·arondight·greatsword·rapier·ea·battleaxe + v3-4 tagubong·ohodanmundo·bingsimssanghwan·baekubuchae·bangcheonhwageuk·geomungo·swaegeom·pangwanpil·cheolchu·singyeonggung·wollyun·bido + v3-5 slin·emei·kunlun·cheongseong·jeomchang·kongdong·jongnam·sonlimgwon·sonlimgak·sonlimjang | `wpn-<id>.png` | 상점·무기 카드·무기 데모 `drawWeaponVisual` — 34/34 전 무기 PNG, 벡터 `drawWeaponIcon` 은 로드 전/실패 시 폴백 |
 
 **흑마 도인 4포즈(#32)가 오면**: `SPRITE_ENEMIES.bamboo` 의 `src`·`idleH`·`frames` 4칸만 새 시트 실측값으로 바꾸고 `sw.js` `PRECACHE` 에 한 줄 추가하면 됩니다 — `enemySpritePose` 가 이미 4포즈를 넘겨요(코드 추가 0). **무기 아이콘을 더 넣을 때**: `assets/wpn-<id>.png`(256×256 투명) + `WEAPON_ICON` 한 줄 + `PRECACHE` 한 줄.
 
@@ -85,4 +89,4 @@
 
 ## 업데이트 방법
 
-HTML을 바꾸면 `APP_VER`(`v3-4` → `v3-5`)와 `sw.js` `CACHE_NAME`(`sh-stickman-v3-4` → `sh-stickman-v3-5`)을 함께 올립니다.
+HTML을 바꾸면 `APP_VER`(`v3-5` → `v3-6`)와 `sw.js` `CACHE_NAME`(`sh-stickman-v3-5` → `sh-stickman-v3-6`)을 함께 올립니다.

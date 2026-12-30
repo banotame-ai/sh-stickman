@@ -1,5 +1,5 @@
 /* 졸라맨 무쌍 — 서비스워커 (오프라인 5대 규칙) */
-const CACHE_NAME = 'sh-stickman-v3-4';
+const CACHE_NAME = 'sh-stickman-v3-5';
 const PRECACHE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png',
   './assets/bg-moonlight.png', './assets/bg-stage2-autumn.png', './assets/bg-stage3-citadel.png', './assets/sprite-cheonma.png', './assets/sprite-wukong.png', './assets/sprite-arthur.png',
   './assets/sprite-basic.png', './assets/sprite-hwasan.png', './assets/sprite-shaolin.png',
@@ -11,7 +11,9 @@ const PRECACHE = ['./', './index.html', './manifest.webmanifest', './icon-192.pn
   './assets/wpn-huashan.png', './assets/wpn-cheonma.png', './assets/wpn-cheongryongdo.png', './assets/wpn-yeouibong.png', './assets/wpn-nunchaku.png', './assets/wpn-wudang.png',
   './assets/wpn-knightsword.png', './assets/wpn-arondight.png', './assets/wpn-greatsword.png', './assets/wpn-rapier.png', './assets/wpn-ea.png', './assets/wpn-battleaxe.png',
   './assets/wpn-tagubong.png', './assets/wpn-ohodanmundo.png', './assets/wpn-bingsimssanghwan.png', './assets/wpn-baekubuchae.png', './assets/wpn-bangcheonhwageuk.png', './assets/wpn-geomungo.png',
-  './assets/wpn-swaegeom.png', './assets/wpn-pangwanpil.png', './assets/wpn-cheolchu.png', './assets/wpn-singyeonggung.png', './assets/wpn-wollyun.png', './assets/wpn-bido.png'];
+  './assets/wpn-swaegeom.png', './assets/wpn-pangwanpil.png', './assets/wpn-cheolchu.png', './assets/wpn-singyeonggung.png', './assets/wpn-wollyun.png', './assets/wpn-bido.png',
+  './assets/wpn-slin.png', './assets/wpn-emei.png', './assets/wpn-kunlun.png', './assets/wpn-cheongseong.png', './assets/wpn-jeomchang.png', './assets/wpn-kongdong.png',
+  './assets/wpn-jongnam.png', './assets/wpn-sonlimgwon.png', './assets/wpn-sonlimgak.png', './assets/wpn-sonlimjang.png'];
 
 // 규칙 2: 리다이렉트 응답은 새 Response 로 감싼다
 async function unredirect(res) {
