@@ -345,7 +345,7 @@ background:radial-gradient(circle,rgba(255,255,255,.10),rgba(20,24,48,.55) 70%);
     <div class="row"><button class="btn sm" id="btnHelp">📖 놀이 방법</button><button class="btn sm" id="btnSettings">⚙ 설정</button></div>
     <button class="btn sm" id="btnInstall">📲 앱 설치</button>
   </div>
-  <div class="vb" id="verBadge">v3-4</div>
+  <div class="vb" id="verBadge">v3-5</div>
 </section>
 
 <section id="scWeapons" class="screen inkbg">
@@ -380,7 +380,7 @@ background:radial-gradient(circle,rgba(255,255,255,.10),rgba(20,24,48,.55) 70%);
     <div id="oGrid"></div>
     <div class="ohint">무기를 바꾸면 그 무기에 맞는 복장으로 자동으로 갈아입어요. 직접 고르면 그 복장으로 유지돼요.</div>
   </div>
-  <div class="vb vbw">v3-4</div>
+  <div class="vb vbw">v3-5</div>
 </section>
 
 <section id="scStages" class="screen inkbg">
@@ -388,11 +388,11 @@ background:radial-gradient(circle,rgba(255,255,255,.10),rgba(20,24,48,.55) 70%);
   <div id="stCards"></div>
   <div class="seg" id="diffSeg"><button data-d="easy">수호 쉬움</button><button data-d="normal">일반</button><button data-d="hard">도전</button></div>
   <div id="stMsg">앞 스테이지를 먼저 깨요!</div>
-  <div class="vb vbs">v3-4</div>
+  <div class="vb vbs">v3-5</div>
 </section>
 
 <section id="scPlay" class="screen">
-  <div class="hud" id="hudL"><div id="hpHearts"></div><div id="hudStage">스테이지 1</div><div id="hudGold">🪙 0</div><div class="vb" id="verBadgePlay">v3-4</div></div>
+  <div class="hud" id="hudL"><div id="hpHearts"></div><div id="hudStage">스테이지 1</div><div id="hudGold">🪙 0</div><div class="vb" id="verBadgePlay">v3-5</div></div>
   <div class="hud" id="hudC"><div id="hudWave">1-1 / 4</div><div id="bossBar"><div id="bossName">보스</div><div id="bossHp"><i></i><u style="left:66%"></u><u style="left:33%"></u></div></div></div>
   <div class="hud" id="hudR"><div id="hudCombo">0 연타!</div><button id="btnPause" aria-label="일시정지">⏸</button></div>
   <div id="banner"></div><div id="smallBanner"></div>
@@ -477,7 +477,7 @@ background:radial-gradient(circle,rgba(255,255,255,.10),rgba(20,24,48,.55) 70%);
 /* =========================================================
    ① 상수 · 데이터 (WEAPONS 34 · 102기술 · OUTFITS 9 · STAGES · DIFF · ENEMY)
    ========================================================= */
-const APP_VER='v3-4';
+const APP_VER='v3-5';
 const SAVE_KEY='stickmanMusou_v1';
 const TAU=Math.PI*2, D2R=Math.PI/180;
 const INKC='#14161f', INK2='#0E1220', HILITE='#3C4666';
@@ -3830,7 +3830,7 @@ function getShopCatalog(){
   return S.owned.map(w=>[w,'owned']).concat(S.shop.map(w=>[w,'shop'])).map(([w,sec])=>{const lv=SAVE.owned[w.id]||0, price=weaponPrice(w.id), lc=lv&&lv<MAX_WLV?LEVEL_COST[lv+1]:null;
     return {id:w.id,name:w.name,price,owned:lv>0,lv,maxLv:MAX_WLV,levelCost:lc,canBuy:!lv&&SAVE.gold>=price,canLevel:!!lc&&SAVE.gold>=lc,equipped:SAVE.weapon===w.id,sec};});
 }
-/* v3-3 §2-3 + v3-4 §4-4 고화질 무기 아이콘 PNG 24종 — WEAPONS 34종 중 아이콘이 있는 24종. 나머지 10종은 기존 벡터 drawWeaponIcon 폴백 */
+/* v3-5 §2 고화질 무기 아이콘 PNG 34종 — WEAPONS 34종 전부. 벡터 drawWeaponIcon 은 로드 전/실패 시 폴백 */
 const WEAPON_ICON = {
   huashan:'./assets/wpn-huashan.png', cheonma:'./assets/wpn-cheonma.png', cheongryongdo:'./assets/wpn-cheongryongdo.png',
   yeouibong:'./assets/wpn-yeouibong.png', nunchaku:'./assets/wpn-nunchaku.png', wudang:'./assets/wpn-wudang.png',
@@ -3839,7 +3839,11 @@ const WEAPON_ICON = {
   tagubong:'./assets/wpn-tagubong.png', ohodanmundo:'./assets/wpn-ohodanmundo.png', bingsimssanghwan:'./assets/wpn-bingsimssanghwan.png',
   baekubuchae:'./assets/wpn-baekubuchae.png', bangcheonhwageuk:'./assets/wpn-bangcheonhwageuk.png', geomungo:'./assets/wpn-geomungo.png',
   swaegeom:'./assets/wpn-swaegeom.png', pangwanpil:'./assets/wpn-pangwanpil.png', cheolchu:'./assets/wpn-cheolchu.png',
-  singyeonggung:'./assets/wpn-singyeonggung.png', wollyun:'./assets/wpn-wollyun.png', bido:'./assets/wpn-bido.png'
+  singyeonggung:'./assets/wpn-singyeonggung.png', wollyun:'./assets/wpn-wollyun.png', bido:'./assets/wpn-bido.png',
+  slin:'./assets/wpn-slin.png', emei:'./assets/wpn-emei.png', kunlun:'./assets/wpn-kunlun.png',
+  cheongseong:'./assets/wpn-cheongseong.png', jeomchang:'./assets/wpn-jeomchang.png', kongdong:'./assets/wpn-kongdong.png',
+  jongnam:'./assets/wpn-jongnam.png', sonlimgwon:'./assets/wpn-sonlimgwon.png', sonlimgak:'./assets/wpn-sonlimgak.png',
+  sonlimjang:'./assets/wpn-sonlimjang.png'
 };
 const WICON = {};   // id → { img, ok, failed }
 let wiconT=0;
@@ -3941,7 +3945,7 @@ const UI={
       const cv=document.createElement('canvas'); cv.width=168; cv.height=120; const g=cv.getContext('2d');
       const bgr=g.createLinearGradient(0,0,0,120); bgr.addColorStop(0,mixDark(w.accent,0.6)); bgr.addColorStop(1,'#10142c'); g.fillStyle=bgr; g.fillRect(0,0,168,120);
       g.strokeStyle=hexA(w.accent,0.35); g.lineWidth=10; g.beginPath(); g.arc(84,60,40,-2.4,1.2); g.stroke();
-      drawWeaponVisual(g,w.id,0,0,168,120);   // v3-3 §2-3 고화질 아이콘(12종) · 나머지 벡터
+      drawWeaponVisual(g,w.id,0,0,168,120);   // v3-5 §2 고화질 아이콘 34종
       b.appendChild(cv); const nm=document.createElement('div'); nm.className='cn'; nm.textContent=w.name; b.appendChild(nm);
       const tg=document.createElement('div'); tg.className='tg'; tg.textContent=tag; b.appendChild(tg);
       const pk=document.createElement('div'); pk.className='pick'; pk.textContent='고른 무기'; b.appendChild(pk);
